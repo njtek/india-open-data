@@ -16,6 +16,10 @@ on:
         description: "Older releases and WSS pages to fetch in this run, back to April 2016"
         required: false
         default: "100"
+      reparse:
+        description: "Parse every kept page again first (after a parser fix)"
+        type: boolean
+        default: false
 
 concurrency:
   group: data-branch
@@ -47,6 +51,9 @@ jobs:
           done=false
           if [ "${{ github.event.schedule }}" = "33 7 * * 1-6" ]; then done=$(python scripts/ran_today.py mirror/liquidity); fi
           echo "done=$done" >> "$GITHUB_OUTPUT"
+      - name: Parse kept pages again
+        if: inputs.reparse && steps.today.outputs.done != 'true'
+        run: python -m indiaopendata.liquidity.crawl --data mirror/liquidity --reparse
       - name: Read RBI
         id: crawl
         if: steps.today.outputs.done != 'true'

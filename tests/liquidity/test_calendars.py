@@ -30,3 +30,10 @@ def test_fx_swap(fixture_html):
     assert swap.buy_sell
     assert swap.near_leg == date(2026, 5, 29)
     assert swap.far_leg == date(2029, 5, 29)
+
+
+def test_gsec_week_starting_midweek_settles_on_the_next_monday():
+    from indiaopendata.liquidity.parse.calendars import GSecWeek
+
+    week = GSecWeek(date(2026, 4, 1), date(2026, 4, 3), 29000.0)  # Wednesday to Friday
+    assert week.settles_on == date(2026, 4, 6)
