@@ -34,4 +34,5 @@ jobs:
           DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
         run: python -m indiaopendata.mandi.pull --data mirror/mandi
       - name: Publish to the data branch
-        run: scripts/data_branch.sh publish mirror "mandi: $(date -u +%FT%TZ)"
+        run: |
+          scripts/data_branch.sh publish mirror "mandi: $(date -u +%FT%TZ)"
