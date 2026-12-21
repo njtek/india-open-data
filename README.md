@@ -1,17 +1,18 @@
 # india-open-data
 
-Open mirrors of public Reserve Bank of India pages, and the records parsed from them, refreshed
-every day by GitHub Actions. The code is MIT licensed. The data is RBI's: see [DATA_NOTICE.md](DATA_NOTICE.md).
+Open mirrors of public Reserve Bank of India pages and Agmarknet mandi prices, and the records parsed
+from them, refreshed every day by GitHub Actions. The code is MIT licensed. The data is RBI's: see [DATA_NOTICE.md](DATA_NOTICE.md).
 
 ## Datasets
 
-Both live on the `data` branch, which holds only the newest copy (it is rebuilt as one commit on
+All live on the `data` branch, which holds only the newest copy (it is rebuilt as one commit on
 every run, so the repository does not grow with each day's list pages).
 
 | Folder | What | When (IST) |
 |-|-|-|
 | `rbi-regs/` | RBI notifications, Master Directions (groups 403 and 419), draft directions, drafts, FAQs and the withdrawn-circulars list, for commercial banks, from 2016 | 06:17 daily, backup 10:47 |
 | `liquidity/` | Money Market Operations, T-bill and G-sec calendars, FX swaps, WSS tables and Bulletin forward-book pages, from April 2016 | 10:33 Monday to Saturday, backup 13:03 |
+| `mandi/` | Agmarknet daily wholesale (mandi) prices from data.gov.in, every market row, from December 2026 | 13:17 and 20:47 daily |
 
 Each folder has a `status.json`: `finished_at` (UTC), and `ok`, which is true only when the run
 read every list and page it meant to. Readers should check it before trusting the day's data.
@@ -30,6 +31,14 @@ read every list and page it meant to. Readers should check it before trusting th
 - `raw/<key>/`: the same page layout, for press releases, WSS and Bulletin pages.
 - `parsed/*.jsonl`: one JSON record per line (money market operations, auctions, calendars, swaps,
   WSS tables, forward books, G-sec outstanding).
+
+### `mandi/`
+
+- `raw/YYYY/YYYY-MM-DD.csv.gz`: every market row for that arrival date (state, district, market, commodity,
+  variety, grade, min, max and modal price in Rs per quintal), as data.gov.in served it.
+- `commodity_daily.csv`: per date and commodity, the number of markets and the median and mean modal price.
+- data.gov.in serves only the current day, so history starts with the first run and grows daily.
+  The workflow needs a free data.gov.in key in the `DATA_GOV_API_KEY` repository secret.
 
 ## Reading the data
 
@@ -52,6 +61,7 @@ cd india-open-data && git sparse-checkout set liquidity/parsed
 pip install -e ".[dev]"
 python -m indiaopendata.rbiregs.mirror --out mirror/rbi-regs --back-to 2025 --docs 5
 python -m indiaopendata.liquidity.crawl --data mirror/liquidity --max-releases 5
+DATA_GOV_API_KEY=... python -m indiaopendata.mandi.pull --data mirror/mandi
 pytest -q
 ```
 

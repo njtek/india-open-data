@@ -12,3 +12,9 @@ So the `rbi-regs/` and `liquidity/raw/` pages are kept byte for byte as RBI serv
 Nothing here is official: for any decision, read the original on RBI's website.
 
 This project is not affiliated with or endorsed by the Reserve Bank of India.
+
+## Agmarknet mandi prices (`mandi/`)
+
+Source: Agmarknet, Directorate of Marketing and Inspection, Ministry of Agriculture and Farmers Welfare,
+published on the Open Government Data Platform India (https://data.gov.in) under the Government Open
+Data License - India. Rows are kept as served; `commodity_daily.csv` is computed from them.

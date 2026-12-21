@@ -1,0 +1,37 @@
+name: Agmarknet mandi prices
+# Saves data.gov.in's daily Agmarknet snapshot into the data branch, folder mandi/. data.gov.in serves
+# only the current day, so each run adds the newest days; two runs a day catch late market reports.
+on:
+  schedule:
+    - cron: "47 7 * * *"    # 13:17 IST
+    - cron: "17 15 * * *"   # 20:47 IST
+  workflow_dispatch:
+
+concurrency:
+  group: data-branch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install .
+      - name: Check out the data branch
+        run: scripts/data_branch.sh checkout mirror
+      - name: Read data.gov.in
+        env:
+          DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
+        run: python -m indiaopendata.mandi.pull --data mirror/mandi
+      - name: Publish to the data branch
+        run: scripts/data_branch.sh publish mirror "mandi: $(date -u +%FT%TZ)"
