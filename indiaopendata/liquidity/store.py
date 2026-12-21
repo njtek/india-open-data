@@ -96,6 +96,13 @@ class Store:
     def fx_swaps(self) -> list[FxSwap]:
         return [_decode(FxSwap, item) for row in self._read("fx_swap") for item in row["items"]]
 
+    # CGA's Union Government Accounts at a Glance, one per month.
+    def save_cga(self, record: Any) -> int:
+        return self._upsert("cga_accounts", "as_on", [_encode(record)])
+
+    def cga_months(self) -> set[str]:
+        return {row["as_on"] for row in self._read("cga_accounts")}
+
     # Weekly Statistical Supplement tables and RBI's forward book, one row per date.
     def save_dated(self, name: str, record: Any, page_id: int) -> int:
         return self._upsert(name, "as_on", [{**_encode(record), "page_id": page_id}])
