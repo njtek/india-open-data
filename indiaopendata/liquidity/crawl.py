@@ -23,6 +23,7 @@ from indiaopendata.liquidity.parse.calendars import parse_fx_swap, parse_gsec_ca
 from indiaopendata.liquidity.parse.forwards import NotForwardBook, parse_forward_book
 from indiaopendata.liquidity.parse.listing import ListedRelease, form_fields, parse_press_release_list
 from indiaopendata.liquidity.parse.mmo import NotMoneyMarketOperations, parse_mmo
+from indiaopendata.liquidity.parse.notices import parse_notice
 from indiaopendata.liquidity.parse.outstanding import NotOutstandingList, parse_outstanding
 from indiaopendata.liquidity.parse.release import parse_release
 from indiaopendata.liquidity.parse.wss import NotWssTable, parse_rbi_balance_sheet, parse_reserve_money
@@ -46,7 +47,11 @@ READ_KINDS = (
     ReleaseKind.TBILL_CALENDAR,
     ReleaseKind.DATED_SECURITIES_CALENDAR,
     ReleaseKind.FX_SWAP,
+    ReleaseKind.GSEC_BUYBACK,
+    ReleaseKind.GSEC_SWITCH,
+    ReleaseKind.RBI_SURPLUS,
 )
+NOTICE_KINDS = (ReleaseKind.GSEC_BUYBACK, ReleaseKind.GSEC_SWITCH, ReleaseKind.RBI_SURPLUS)
 
 
 def months(start: date, end: date) -> list[date]:
@@ -85,6 +90,9 @@ def read_release(fetcher: PoliteFetcher, store: Store, listed: ListedRelease) ->
         elif kind is ReleaseKind.FX_SWAP:
             swap = parse_fx_swap(html)
             items = [swap] if swap is not None else []
+        elif kind in NOTICE_KINDS:
+            notice = parse_notice(html)
+            items = [notice] if notice is not None else []
         else:
             return False
         if items:

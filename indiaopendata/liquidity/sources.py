@@ -20,6 +20,9 @@ class ReleaseKind(StrEnum):
     FX_SWAP = "fx_swap"
     OMO = "omo"
     CRR = "crr"
+    GSEC_BUYBACK = "gsec_buyback"
+    GSEC_SWITCH = "gsec_switch"
+    RBI_SURPLUS = "rbi_surplus"
 
 
 # Title patterns, checked in order. Titles are RBI's own; matching is case-insensitive.
@@ -33,6 +36,10 @@ _KINDS: tuple[tuple[ReleaseKind, re.Pattern[str]], ...] = (
         re.compile(r"(issuance|indicative) calendar (for|of) (marketable dated securities|market borrowings)", re.I),
     ),
     (ReleaseKind.FX_SWAP, re.compile(r"(usd|us dollar)\s*/?\s*inr .*swap", re.I)),
+    # Government operations that move the Centre's cash at RBI. State Government switches are left out.
+    (ReleaseKind.GSEC_BUYBACK, re.compile(r"buy\s*-?\s*back .*government of india", re.I)),
+    (ReleaseKind.GSEC_SWITCH, re.compile(r"switch .*government of india", re.I)),
+    (ReleaseKind.RBI_SURPLUS, re.compile(r"(transfer of )?surplus .*(central government|government of india)", re.I)),
     (ReleaseKind.OMO, re.compile(r"open market operations?|\bomo\b", re.I)),
     (ReleaseKind.CRR, re.compile(r"cash reserve ratio|\bcrr\b", re.I)),
 )
