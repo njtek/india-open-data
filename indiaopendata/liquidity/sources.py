@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 from enum import StrEnum
 
 BASE = "https://www.rbi.org.in/Scripts"
-ALLOWED_HOSTS = frozenset({"rbi.org.in", "www.rbi.org.in", "rbidocs.rbi.org.in"})
+ALLOWED_HOSTS = frozenset({"rbi.org.in", "www.rbi.org.in", "rbidocs.rbi.org.in", "cga.nic.in", "cga.gov.in"})
 PRESS_RELEASES_URL = f"{BASE}/BS_PressReleaseDisplay.aspx"
 # "List of Government of India Securities outstanding" (Data Releases), updated monthly.
 GSEC_OUTSTANDING_URL = f"{BASE}/BS_ViewContent.aspx?Id=1956"
@@ -71,3 +72,13 @@ def bulletin_page_url(page_id: int) -> str:
     if not isinstance(page_id, int) or isinstance(page_id, bool) or page_id <= 0:
         raise ValueError(f"Bulletin page ids are positive integers, got {page_id!r}")
     return BULLETIN_PAGE_URL.format(page_id=page_id)
+
+
+# Controller General of Accounts: "Union Government Accounts at a Glance", one page per month, for
+# the fiscal year to date. July 2026 is MonthAccount/72026/DATA2627.htm (month, year, fiscal years).
+CGA_ACCOUNTS_URL = "https://cga.nic.in/writereaddata/MonthAccount/{month}{year}/DATA{fy}.htm"
+
+
+def cga_accounts_url(month: date) -> str:
+    first = month.year if month.month >= 4 else month.year - 1
+    return CGA_ACCOUNTS_URL.format(month=month.month, year=month.year, fy=f"{first % 100:02d}{(first + 1) % 100:02d}")

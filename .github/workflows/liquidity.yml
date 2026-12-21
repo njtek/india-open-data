@@ -1,5 +1,6 @@
 name: RBI liquidity data
-# Reads RBI's money market, T-bill, G-sec calendar, FX swap, WSS and Bulletin pages into the data
+# Reads RBI's money market, T-bill, G-sec calendar, FX swap, WSS and Bulletin pages, and CGA's monthly
+# accounts, into the data
 # branch, folder liquidity/ (raw pages under raw/, parsed records under parsed/).
 on:
   schedule:
@@ -53,7 +54,7 @@ jobs:
         run: >-
           python -m indiaopendata.liquidity.crawl --data mirror/liquidity --from 2016-04 --recent-years 3
           --max-releases "$RELEASES" --max-wss-pages "$RELEASES"
-          --backfill-releases "$BACKFILL" --backfill-wss-pages "$BACKFILL" --max-bulletin-pages 30
+          --backfill-releases "$BACKFILL" --backfill-wss-pages "$BACKFILL" --max-bulletin-pages 30 --max-cga-pages 24
       - name: Note how the run went
         if: always() && steps.today.outputs.done != 'true'
         run: python -m indiaopendata.liquidity.finish --data mirror/liquidity --crawl-ok "${{ steps.crawl.outcome == 'success' }}"
