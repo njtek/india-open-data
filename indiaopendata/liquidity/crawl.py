@@ -17,12 +17,14 @@ from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 
-from indiaopendata.liquidity.fetch import PoliteFetcher
+from indiaopendata.liquidity.fetch import FetchError, PoliteFetcher
 from indiaopendata.liquidity.http import HttpBackend
 from indiaopendata.liquidity.parse.calendars import parse_fx_swap, parse_gsec_calendar, parse_tbill_calendar
+from indiaopendata.liquidity.parse.cga import NotCgaAccounts, parse_cga_accounts
 from indiaopendata.liquidity.parse.forwards import NotForwardBook, parse_forward_book
 from indiaopendata.liquidity.parse.listing import ListedRelease, form_fields, parse_press_release_list
 from indiaopendata.liquidity.parse.mmo import NotMoneyMarketOperations, parse_mmo
+from indiaopendata.liquidity.parse.notices import parse_notice
 from indiaopendata.liquidity.parse.outstanding import NotOutstandingList, parse_outstanding
 from indiaopendata.liquidity.parse.release import parse_release
 from indiaopendata.liquidity.parse.wss import NotWssTable, parse_rbi_balance_sheet, parse_reserve_money
@@ -33,6 +35,7 @@ from indiaopendata.liquidity.sources import (
     WSS_FIRST_KNOWN_ID,
     ReleaseKind,
     bulletin_page_url,
+    cga_accounts_url,
     press_release_url,
     wss_page_url,
 )
@@ -46,7 +49,11 @@ READ_KINDS = (
     ReleaseKind.TBILL_CALENDAR,
     ReleaseKind.DATED_SECURITIES_CALENDAR,
     ReleaseKind.FX_SWAP,
+    ReleaseKind.GSEC_BUYBACK,
+    ReleaseKind.GSEC_SWITCH,
+    ReleaseKind.RBI_SURPLUS,
 )
+NOTICE_KINDS = (ReleaseKind.GSEC_BUYBACK, ReleaseKind.GSEC_SWITCH, ReleaseKind.RBI_SURPLUS)
 
 
 def months(start: date, end: date) -> list[date]:
@@ -85,6 +92,9 @@ def read_release(fetcher: PoliteFetcher, store: Store, listed: ListedRelease) ->
         elif kind is ReleaseKind.FX_SWAP:
             swap = parse_fx_swap(html)
             items = [swap] if swap is not None else []
+        elif kind in NOTICE_KINDS:
+            notice = parse_notice(html)
+            items = [notice] if notice is not None else []
         else:
             return False
         if items:
@@ -310,6 +320,40 @@ def crawl_outstanding(fetcher: PoliteFetcher, store: Store) -> Counter:
     return counts
 
 
+CGA_RECHECK_MONTHS = 2  # CGA revises the latest months, so these are read again after a week
+WEEK_S = 7 * DAY_S
+CGA_MAX_MISSING = 3  # stop after this many pages that would not load, so a CGA outage costs little time
+
+
+def crawl_cga(fetcher: PoliteFetcher, store: Store, max_pages: int, oldest: date, today: date) -> Counter:
+    """CGA's monthly accounts, newest first. A month is published about a month after it ends, so
+    the newest month tried is the one before last. Missing pages are counted, not fatal."""
+    counts: Counter = Counter()
+    kept = store.cga_months()
+    latest = date(today.year, today.month, 1) - timedelta(days=1)
+    latest = date(latest.year, latest.month, 1) - timedelta(days=1)  # the month before last, last day
+    for i, month in enumerate(months(oldest, latest)):
+        if counts["fetched"] >= max_pages or counts["missing"] >= CGA_MAX_MISSING:
+            break
+        end = (date(month.year + (month.month == 12), month.month % 12 + 1, 1) - timedelta(days=1)).isoformat()
+        recheck = i < CGA_RECHECK_MONTHS
+        if end in kept and not recheck:
+            continue
+        url = cga_accounts_url(month)
+        try:
+            html = fetcher.get(url, max_age_s=WEEK_S if recheck else None).text()
+        except FetchError:
+            counts["missing"] += 1
+            continue
+        counts["fetched"] += 1
+        try:
+            store.save_cga(parse_cga_accounts(html))
+            counts["ok"] += 1
+        except NotCgaAccounts:
+            counts["unparsed"] += 1
+    return counts
+
+
 def _month(text: str) -> date:
     year, month = text.split("-")
     return date(int(year), int(month), 1)
@@ -326,6 +370,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--max-releases", type=int, default=300, help="most releases to fetch in this run")
     parser.add_argument("--max-wss-pages", type=int, default=0, help="most WSS pages to fetch in this run")
     parser.add_argument("--max-bulletin-pages", type=int, default=0, help="most Bulletin pages to probe")
+    parser.add_argument("--max-cga-pages", type=int, default=0, help="most CGA monthly accounts pages to fetch")
     parser.add_argument("--skip-outstanding", action="store_true", help="don't read the G-sec outstanding list")
     parser.add_argument("--reparse", action="store_true", help="parse kept copies again; fetch nothing")
     args = parser.parse_args(argv)
@@ -351,6 +396,9 @@ def main(argv: list[str] | None = None) -> None:
         if not args.skip_outstanding:
             outstanding = crawl_outstanding(fetcher, store)
             counts.update({f"outstanding_{k}": v for k, v in outstanding.items()})
+        if args.max_cga_pages:
+            cga = crawl_cga(fetcher, store, args.max_cga_pages, _month(args.start), today)
+            counts.update({f"cga_{k}": v for k, v in cga.items()})
         if args.max_bulletin_pages:
             forwards = crawl_forwards(fetcher, store, args.max_bulletin_pages, _month(args.start), today)
             counts.update({f"bulletin_{k}": v for k, v in forwards.items()})

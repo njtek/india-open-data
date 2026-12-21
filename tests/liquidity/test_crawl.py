@@ -116,3 +116,23 @@ def test_unparsed_releases_are_read_again_from_the_kept_copy(tmp_path, fixture_h
     assert counts["mmo_unparsed_again"] == 1
     assert counts["fetched"] == 0
     assert [url for url, _ in backend.calls[calls:] if "prid=" in url] == []
+
+
+def test_cga_crawl_stops_after_missing_pages(tmp_path):
+    from datetime import date
+
+    from indiaopendata.liquidity.crawl import crawl_cga
+    from indiaopendata.liquidity.fetch import PoliteFetcher
+    from indiaopendata.liquidity.store import Store
+
+    class Down:
+        calls = 0
+
+        def get(self, url, timeout_s, form=None):
+            Down.calls += 1
+            raise OSError("offline")
+
+    fetcher = PoliteFetcher(Down(), tmp_path / "raw", min_interval_s=0, retries=1, sleep=lambda s: None)
+    counts = crawl_cga(fetcher, Store(tmp_path), 24, date(2016, 4, 1), date(2026, 12, 21))
+    assert counts["missing"] == 3 and counts["fetched"] == 0
+    assert Down.calls == 3

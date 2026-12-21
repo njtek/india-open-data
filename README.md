@@ -11,7 +11,7 @@ every run, so the repository does not grow with each day's list pages).
 | Folder | What | When (IST) |
 |-|-|-|
 | `rbi-regs/` | RBI notifications, Master Directions (groups 403 and 419), draft directions, drafts, FAQs and the withdrawn-circulars list, for commercial banks, from 2016 | 06:17 daily, backup 10:47 |
-| `liquidity/` | Money Market Operations, T-bill and G-sec calendars, FX swaps, WSS tables and Bulletin forward-book pages, from April 2016 | 10:33 Monday to Saturday, backup 13:03 |
+| `liquidity/` | Money Market Operations, T-bill and G-sec calendars, FX swaps, G-sec buybacks and switches, RBI's surplus transfer, WSS tables and Bulletin forward-book pages from RBI, and CGA's monthly Union Government accounts, from April 2016 | 10:33 Monday to Saturday, backup 13:03 |
 | `mandi/` | Agmarknet daily wholesale (mandi) prices from data.gov.in, every market row, from December 2026 | 13:17 and 20:47 daily |
 
 Each folder has a `status.json`: `finished_at` (UTC), and `ok`, which is true only when the run
@@ -30,7 +30,11 @@ read every list and page it meant to. Readers should check it before trusting th
 
 - `raw/<key>/`: the same page layout, for press releases, WSS and Bulletin pages.
 - `parsed/*.jsonl`: one JSON record per line (money market operations, auctions, calendars, swaps,
-  WSS tables, forward books, G-sec outstanding).
+  WSS tables, forward books, G-sec outstanding). `gsec_buyback`, `gsec_switch` and `rbi_surplus`
+  keep each notice's date, title, text, rupee amounts and dates, for the Centre's cash at RBI.
+  `cga_accounts` holds CGA's Union Government Accounts at a Glance for each month: Budget Estimate,
+  actual to date and share of the Budget Estimate for receipts, spending, the deficits, market
+  borrowing and the cash balance.
 
 ### `mandi/`
 

@@ -34,7 +34,7 @@ class GSecWeek:
     @property
     def settles_on(self) -> date:
         """Dated securities auctioned on Friday settle the next working day (Monday)."""
-        friday = self.week_start + timedelta(days=4)
+        friday = self.week_start + timedelta(days=(4 - self.week_start.weekday()) % 7)
         return friday + timedelta(days=3)
 
 
@@ -105,7 +105,7 @@ def parse_gsec_calendar(html: str) -> list[GSecWeek]:
         values = [amount(token) for token in after.split()]
         values = [v for v in values if v is not None]
         if values:
-            weeks.append(GSecWeek(week_start, week_end, values[-1]))
+            weeks.append(GSecWeek(week_start, week_end, values[0]))  # the amount column comes first
     return weeks
 
 
