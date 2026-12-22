@@ -1,0 +1,42 @@
+name: One-off NSE pull
+# One-off download for a private study, on this branch only (never merged). NSE's terms do not allow republishing, so
+# the files leave the runner only as an artifact encrypted to the reader's public key, kept one day.
+on:
+  push:
+    branches: [chore/one-off-nse-pull]
+permissions:
+  contents: read
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        range:
+          - 2012-02-20 2016-12-31
+          - 2017-01-01 2018-12-31
+          - 2019-01-01 2020-12-31
+          - 2021-01-01 2022-12-31
+          - 2023-01-01 2024-12-31
+          - 2025-01-01 2026-12-21
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/oneoff/nse_pull.py out 2016-08-08 ${{ matrix.range }}
+      - name: Encrypt
+        run: |
+          set -euo pipefail
+          tar cf - -C out . | zstd -q -6 > out.tar.zst
+          openssl rand -hex 32 > key.txt
+          openssl enc -aes-256-ctr -pbkdf2 -pass file:key.txt -in out.tar.zst -out out.enc
+          openssl pkeyutl -encrypt -pubin -inkey scripts/oneoff/reader_public_key.pem -in key.txt -out key.enc
+          name=$(echo "${{ matrix.range }}" | tr ' ' '_'); echo "NAME=$name" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: enc-${{ env.NAME }}
+          path: |
+            out.enc
+            key.enc
+          retention-days: 1
+          compression-level: 0
