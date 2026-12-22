@@ -34,3 +34,14 @@ def test_notice_keeps_amounts_and_dates():
     assert notice.amounts_crore == [10512.0, 25000.0, 269000.0]
     assert date(2026, 11, 24) in notice.dates
     assert parse_notice("<html></html>") is None
+
+
+def test_titles_name_open_market_operations():
+    for title in (
+        "RBI announces OMO Sale of Government of India Securities",
+        "Detailed Result: OMO Sale Auction held on Oct 13, 2026 and Settlement on Oct 14, 2026",
+        "RBI Announces Measures to Manage Liquidity Conditions",
+    ):
+        assert release_kind(title) is ReleaseKind.OMO, title
+    cut_offs = "Open Market Operation (OMO) – Sale of Government of India Securities held on Sep 17, 2026: Cut-Offs"
+    assert release_kind(cut_offs) is None
