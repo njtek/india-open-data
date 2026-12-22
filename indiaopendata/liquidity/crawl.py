@@ -52,8 +52,9 @@ READ_KINDS = (
     ReleaseKind.GSEC_BUYBACK,
     ReleaseKind.GSEC_SWITCH,
     ReleaseKind.RBI_SURPLUS,
+    ReleaseKind.OMO,
 )
-NOTICE_KINDS = (ReleaseKind.GSEC_BUYBACK, ReleaseKind.GSEC_SWITCH, ReleaseKind.RBI_SURPLUS)
+NOTICE_KINDS = (ReleaseKind.GSEC_BUYBACK, ReleaseKind.GSEC_SWITCH, ReleaseKind.RBI_SURPLUS, ReleaseKind.OMO)
 
 
 def months(start: date, end: date) -> list[date]:
