@@ -27,16 +27,20 @@ from indiaopendata.liquidity.parse.mmo import NotMoneyMarketOperations, parse_mm
 from indiaopendata.liquidity.parse.notices import parse_notice
 from indiaopendata.liquidity.parse.outstanding import NotOutstandingList, parse_outstanding
 from indiaopendata.liquidity.parse.release import parse_release
+from indiaopendata.liquidity.parse.sdds import NotReservesTemplate, parse_release_calendar, parse_reserves_template
 from indiaopendata.liquidity.parse.wss import NotWssTable, parse_rbi_balance_sheet, parse_reserve_money
 from indiaopendata.liquidity.sources import (
     FORWARD_BOOK_KNOWN_ID,
     GSEC_OUTSTANDING_URL,
     PRESS_RELEASES_URL,
+    SDDS_CALENDAR_KNOWN_ID,
     WSS_FIRST_KNOWN_ID,
     ReleaseKind,
     bulletin_page_url,
     cga_accounts_url,
     press_release_url,
+    sdds_calendar_url,
+    sdds_template_url,
     wss_page_url,
 )
 from indiaopendata.liquidity.store import Store
@@ -250,6 +254,47 @@ def crawl_forwards(fetcher: PoliteFetcher, store: Store, max_pages: int, oldest:
     return counts
 
 
+SDDS_DUE_DAYS = 62  # the next month's template is out about a month after that month ends
+SDDS_NEXT_IDS = 3  # calendar ids tried after the known one when a template is due and not found
+
+
+def crawl_reserves_template(fetcher: PoliteFetcher, store: Store, today: date, max_pages: int = 6) -> Counter:
+    """RBI's monthly reserves template (SDDS), for its net forward buckets. Reads the year's release
+    calendar (at most once in 6 hours) and fetches each listed template not kept yet, newest first,
+    trying at most `max_pages`. Pages that will not load are counted, not fatal: the Bulletin's
+    forward book is the backup."""
+    counts: Counter = Counter()
+    kept = store.template_pages()
+    newest = max((b.as_on for b in store.template_books()), default=None)
+    for i, sdds_id in enumerate(range(SDDS_CALENDAR_KNOWN_ID, SDDS_CALENDAR_KNOWN_ID + SDDS_NEXT_IDS + 1)):
+        if i and newest is not None and today <= newest + timedelta(days=SDDS_DUE_DAYS):
+            break  # nothing due: the known calendar is enough
+        try:
+            listed = parse_release_calendar(fetcher.get(sdds_calendar_url(sdds_id), max_age_s=LIST_MAX_AGE_S).text())
+        except FetchError:
+            counts["calendar_missing"] += 1
+            continue
+        for release in reversed(listed):
+            if release.page in kept or counts["fetched"] + counts["missing"] >= max_pages:
+                continue
+            try:
+                html = fetcher.get(sdds_template_url(release.page)).text()
+            except FetchError:
+                counts["missing"] += 1
+                continue
+            counts["fetched"] += 1
+            try:
+                book = parse_reserves_template(html, release.released_on)
+            except NotReservesTemplate:
+                counts["unparsed"] += 1
+                continue
+            store.save_template_book(book, release.page)
+            kept.add(release.page)
+            newest = max(newest or book.as_on, book.as_on)
+            counts["ok"] += 1
+    return counts
+
+
 def reparse(fetcher: PoliteFetcher, store: Store) -> Counter:
     """Parse every stored release again from its kept copy, after a parser fix. Fetches nothing new."""
     counts: Counter = Counter()
@@ -370,6 +415,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--to", dest="end", default=None, help="last month, YYYY-MM (default: this month)")
     parser.add_argument("--max-releases", type=int, default=300, help="most releases to fetch in this run")
     parser.add_argument("--max-wss-pages", type=int, default=0, help="most WSS pages to fetch in this run")
+    parser.add_argument("--reserves-template", action="store_true", help="read RBI's SDDS reserves template")
     parser.add_argument("--max-bulletin-pages", type=int, default=0, help="most Bulletin pages to probe")
     parser.add_argument("--max-cga-pages", type=int, default=0, help="most CGA monthly accounts pages to fetch")
     parser.add_argument("--skip-outstanding", action="store_true", help="don't read the G-sec outstanding list")
@@ -400,6 +446,9 @@ def main(argv: list[str] | None = None) -> None:
         if args.max_cga_pages:
             cga = crawl_cga(fetcher, store, args.max_cga_pages, _month(args.start), today)
             counts.update({f"cga_{k}": v for k, v in cga.items()})
+        if args.reserves_template:
+            template = crawl_reserves_template(fetcher, store, today)
+            counts.update({f"sdds_{k}": v for k, v in template.items()})
         if args.max_bulletin_pages:
             forwards = crawl_forwards(fetcher, store, args.max_bulletin_pages, _month(args.start), today)
             counts.update({f"bulletin_{k}": v for k, v in forwards.items()})

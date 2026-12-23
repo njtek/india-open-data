@@ -131,6 +131,17 @@ class Store:
         ]
         return sorted(lists, key=lambda found: found.as_on)
 
+    # RBI's reserves template (SDDS): the same net forward buckets as the Bulletin's forward book, out
+    # about four weeks sooner. One row per month end; `page` is the template's page name.
+    def save_template_book(self, book: ForwardBook, page: str) -> int:
+        return self._upsert("sdds_forward_book", "as_on", [{**_encode(book), "page": page}])
+
+    def template_books(self) -> list[ForwardBook]:
+        return [_decode(ForwardBook, row) for row in self._read("sdds_forward_book")]
+
+    def template_pages(self) -> set[str]:
+        return {str(r["page"]) for r in self._read("sdds_forward_book")}
+
     def forward_book_pages(self) -> dict[int, date]:
         """Bulletin page id of each forward book kept, with its 'as on' date."""
         return {int(r["page_id"]): date.fromisoformat(r["as_on"]) for r in self._read("forward_book")}
