@@ -39,7 +39,7 @@ _KINDS: tuple[tuple[ReleaseKind, re.Pattern[str]], ...] = (
     (ReleaseKind.FX_SWAP, re.compile(r"(usd|us dollar)\s*/?\s*inr .*swap", re.I)),
     # Government operations that move the Centre's cash at RBI. State Government switches are left out.
     (ReleaseKind.GSEC_BUYBACK, re.compile(r"buy\s*-?\s*back .*government of india", re.I)),
-    (ReleaseKind.GSEC_SWITCH, re.compile(r"switch .*government of india", re.I)),
+    (ReleaseKind.GSEC_SWITCH, re.compile(r"(switch|conversion) .*government of india", re.I)),
     (ReleaseKind.RBI_SURPLUS, re.compile(r"(transfer of )?surplus .*(central government|government of india)", re.I)),
     # OMO notices and results, G-SAP (the 2021 purchase programme) included, and the "measures to manage
     # liquidity" releases that set out several

@@ -24,6 +24,14 @@ on:
         description: "Seconds between requests to RBI (slower for a big one-off run)"
         required: false
         default: "2.5"
+      only:
+        description: "Read only these release kinds, such as omo,gsec_switch (blank: the usual run)"
+        required: false
+        default: ""
+      from:
+        description: "Oldest month for an 'only' run, YYYY-MM"
+        required: false
+        default: "2011-01"
       reparse:
         description: "Parse every kept page again first (after a parser fix)"
         type: boolean
@@ -46,6 +54,8 @@ jobs:
       BACKFILL: ${{ inputs.backfill || '100' }}
       BACKFILL_WSS: ${{ inputs.backfill_wss || inputs.backfill || '100' }}
       INTERVAL: ${{ inputs.interval || '2.5' }}
+      ONLY: ${{ inputs.only }}
+      FROM: ${{ inputs.from || '2011-01' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -68,10 +78,15 @@ jobs:
         id: crawl
         if: steps.today.outputs.done != 'true'
         # The last 3 years first; once they are in, older releases and WSS pages each run, back to 2016.
-        run: >-
-          python -m indiaopendata.liquidity.crawl --data mirror/liquidity --from 2016-04 --recent-years 3
-          --max-releases "$RELEASES" --max-wss-pages "$RELEASES"
-          --backfill-releases "$BACKFILL" --backfill-wss-pages "$BACKFILL_WSS" --interval "$INTERVAL" --max-bulletin-pages 30 --max-cga-pages 24
+        run: |
+          if [ -n "$ONLY" ]; then
+            python -m indiaopendata.liquidity.crawl --data mirror/liquidity --only "$ONLY" --from "$FROM" \
+              --max-releases "$RELEASES" --interval "$INTERVAL"
+          else
+            python -m indiaopendata.liquidity.crawl --data mirror/liquidity --from 2016-04 --recent-years 3 \
+              --max-releases "$RELEASES" --max-wss-pages "$RELEASES" --backfill-releases "$BACKFILL" \
+              --backfill-wss-pages "$BACKFILL_WSS" --interval "$INTERVAL" --max-bulletin-pages 30 --max-cga-pages 24
+          fi
       - name: Note how the run went
         if: always() && steps.today.outputs.done != 'true'
         run: python -m indiaopendata.liquidity.finish --data mirror/liquidity --crawl-ok "${{ steps.crawl.outcome == 'success' }}"
