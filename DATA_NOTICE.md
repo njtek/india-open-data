@@ -18,3 +18,8 @@ This project is not affiliated with or endorsed by the Reserve Bank of India.
 Source: Agmarknet, Directorate of Marketing and Inspection, Ministry of Agriculture and Farmers Welfare,
 published on the Open Government Data Platform India (https://data.gov.in) under the Government Open
 Data License - India. Rows are kept as served; `commodity_daily.csv` is computed from them.
+
+## Exchange rates (`fx/`)
+
+Source: European Central Bank euro reference rates, as served by Frankfurter (https://frankfurter.dev),
+converted by it to a US dollar base. They are for information only, not for trading.
