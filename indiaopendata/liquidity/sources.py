@@ -84,6 +84,27 @@ BULLETIN_PAGE_URL = BASE + "/BS_ViewBulletin.aspx?Id={page_id}"
 # RBI's site. Each month's table sits about 64 to 68 page ids after the month before.
 FORWARD_BOOK_KNOWN_ID = 24595
 
+# Template on International Reserves and Foreign Currency Liquidity (SDDS): one release calendar page a
+# fiscal year, linking each month's template. 285 is 2026-27, read on RBI's site; when a template is due
+# and not on it, the crawl tries the next few ids, where RBI's 2027-28 page should appear.
+SDDS_CALENDAR_URL = BASE + "/SDDS_ViewDetails.aspx?ID=7&SDDSID={sdds_id}"
+SDDS_CALENDAR_KNOWN_ID = 285
+SDDS_TEMPLATE_URL = BASE + "/Bs_sddsviewhtmldetails.aspx?pg={page}"
+_SDDS_PAGE = re.compile(r"^IMF\d{6,8}\.html$")
+
+
+def sdds_calendar_url(sdds_id: int) -> str:
+    if not isinstance(sdds_id, int) or isinstance(sdds_id, bool) or sdds_id <= 0:
+        raise ValueError(f"SDDS ids are positive integers, got {sdds_id!r}")
+    return SDDS_CALENDAR_URL.format(sdds_id=sdds_id)
+
+
+def sdds_template_url(page: str) -> str:
+    """The template's address, built from its page name (never a link copied from a page)."""
+    if not _SDDS_PAGE.match(page):
+        raise ValueError(f"Not a reserves template page name: {page!r}")
+    return SDDS_TEMPLATE_URL.format(page=page)
+
 
 def bulletin_page_url(page_id: int) -> str:
     if not isinstance(page_id, int) or isinstance(page_id, bool) or page_id <= 0:

@@ -85,7 +85,7 @@ jobs:
           else
             python -m indiaopendata.liquidity.crawl --data mirror/liquidity --from 2016-04 --recent-years 3 \
               --max-releases "$RELEASES" --max-wss-pages "$RELEASES" --backfill-releases "$BACKFILL" \
-              --backfill-wss-pages "$BACKFILL_WSS" --interval "$INTERVAL" --max-bulletin-pages 30 --max-cga-pages 24
+              --backfill-wss-pages "$BACKFILL_WSS" --interval "$INTERVAL" --reserves-template --max-bulletin-pages 30 --max-cga-pages 24
           fi
       - name: Note how the run went
         if: always() && steps.today.outputs.done != 'true'
