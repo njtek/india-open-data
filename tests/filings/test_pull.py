@@ -47,7 +47,7 @@ class Fake:
             "a.xml": b"<r><NameOfAcquirer>Big Limited</NameOfAcquirer></r>",
         }
 
-    def get(self, url):
+    def get(self, url, max_bytes=0):
         return self.pages.get(url.rsplit("/", 1)[-1])
 
 

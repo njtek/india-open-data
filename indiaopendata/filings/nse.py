@@ -17,6 +17,7 @@ from pypdf import PdfReader
 ARCHIVES = "https://nsearchives.nseindia.com/"
 USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) india-open-data/0.1"  # NSE drops agents that carry a URL
 MAX_BYTES = 8_000_000
+MAX_OFFER_BYTES = 40_000_000  # prospectuses are large
 MAX_PAGES = 6
 MAX_CHARS = 8000
 # Foreign promoters, foreign institutions, NRIs, foreign nationals and foreign companies.
@@ -37,7 +38,7 @@ class Client:
     def __init__(self, interval_s: float = 1.5, tries: int = 3, timeout_s: float = 40.0):
         self.interval_s, self.tries, self.timeout_s = interval_s, tries, timeout_s
 
-    def get(self, url: str) -> bytes | None:
+    def get(self, url: str, max_bytes: int = MAX_BYTES) -> bytes | None:
         url = safe_url(url)
         request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         last = ""
@@ -45,8 +46,8 @@ class Client:
             time.sleep(self.interval_s * (attempt * 4 + 1))
             try:
                 with urllib.request.urlopen(request, timeout=self.timeout_s) as response:  # noqa: S310 - host checked
-                    body = response.read(MAX_BYTES + 1)
-                return body if len(body) <= MAX_BYTES else None
+                    body = response.read(max_bytes + 1)
+                return body if len(body) <= max_bytes else None
             except urllib.error.HTTPError as exc:
                 if exc.code == 404:
                     return None

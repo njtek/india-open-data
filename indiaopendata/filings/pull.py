@@ -82,7 +82,7 @@ class Run:
             return None
         return {"company": name, "symbol": symbol, **{k: cap[k] for k in ("mcap_cr", "shares", "close")}}
 
-    def attachment(self, link: str) -> dict | None:
+    def attachment(self, link: str, max_bytes: int = nse.MAX_BYTES) -> dict | None:
         """The filing's fields or text; None when the run has read its limit."""
         kind = link.rsplit(".", 1)[-1].lower()
         if kind not in ("xml", "pdf"):
@@ -90,7 +90,7 @@ class Run:
         if self.counts["attachments"] >= self.limit:
             return None
         self.counts["attachments"] += 1
-        body = self.client.get(link) or b""
+        body = self.client.get(link, max_bytes) or b""
         if kind == "pdf":
             return {"text": nse.pdf_text(body)}
         return {"fields": nse.xbrl_fields(body)} if body else {}
@@ -107,7 +107,11 @@ class Run:
         key = record_id(item)
         if key in rows:
             return
-        extra = {} if feed == "corporate_action" else self.attachment(item["link"])
+        extra = (
+            {}
+            if feed == "corporate_action"
+            else self.attachment(item["link"], nse.MAX_OFFER_BYTES if feed == "offer_document" else nse.MAX_BYTES)
+        )
         if extra is None:
             self.counts["deferred"] += 1
             return
