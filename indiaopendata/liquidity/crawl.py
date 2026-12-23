@@ -285,7 +285,7 @@ def crawl_reserves_template(fetcher: PoliteFetcher, store: Store, today: date, m
         for release in reversed(listed):
             if release.page in kept or counts["fetched"] + counts["missing"] >= max_pages:
                 continue
-            try:
+            try:  # a page fetched before comes from its kept copy, with no request to RBI
                 html = fetcher.get(sdds_template_url(release.page)).text()
             except FetchError:
                 counts["missing"] += 1

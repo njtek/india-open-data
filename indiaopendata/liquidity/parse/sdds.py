@@ -2,9 +2,10 @@
 
 Section II.2 gives RBI's short (-) and long (+) positions in forwards and futures against the rupee,
 forward legs of currency swaps included, maturing up to 1 month, 1 to 3 months and 3 months to 1
-year, US$ million, at the month end. RBI publishes it about a month after the month ends, some four
-weeks before the same figures appear in the Bulletin's forward book (table 4A), which adds an "over
-1 year" bucket. The year's release calendar page links each month's template.
+year, US$ million, at the month end. Memo item IV.1(f) gives derivatives with more than a year to
+run, the Bulletin's "over 1 year" bucket. RBI publishes it about a month after the month ends, some
+four weeks before the same figures appear in the Bulletin's forward book (table 4A). The year's
+release calendar page links each month's template.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ _MONTH = re.compile(
     r"\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{4})\b"
 )
 _MONTHS = ("january february march april may june july august september october november december").split()
+_OVER_1Y = re.compile(r"^\(f\)\s*derivatives\b.*greater than one year", re.IGNORECASE)
 _BUCKETS = (r"^up\s*to\s*1\s*month", r"more\s*than\s*1\s*and\s*up\s*to\s*3\s*months", r"more\s*than\s*3\s*months")
 
 
@@ -62,8 +64,9 @@ def _month_end(text: str) -> date | None:
 
 
 def parse_reserves_template(html: str, released_on: date) -> ForwardBook:
-    """RBI's net forward position by maturity from one month's template, as a forward book with no
-    "over 1 year" bucket. Net = short positions plus long positions, as in the Bulletin's table."""
+    """RBI's net forward position by maturity from one month's template, as a forward book. Net = short
+    positions plus long positions, as in the Bulletin's table. "Over 1 year" is memo item 1(f), already
+    net; None when the template does not show it."""
     rows = table_rows(soup(html))
     as_on = next((d for cells in rows[:5] if (d := _month_end(" ".join(cells)))), None)
     if as_on is None:
@@ -89,4 +92,5 @@ def parse_reserves_template(html: str, released_on: date) -> ForwardBook:
     if len(sides) != 2 or any(v is None for side in sides for v in side):
         raise NotReservesTemplate("forward positions incomplete")
     nets = [round(short + long, 2) for short, long in zip(sides[0], sides[1], strict=True)]  # type: ignore[operator]
-    return ForwardBook(as_on, released_on, nets[0], nets[1], nets[2], None)
+    over_1y = next((last_amount(c[1:]) for c in rows[start:] if _OVER_1Y.search(" ".join(c[:1]))), None)
+    return ForwardBook(as_on, released_on, nets[0], nets[1], nets[2], over_1y)
