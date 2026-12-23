@@ -372,12 +372,13 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--max-wss-pages", type=int, default=0, help="most WSS pages to fetch in this run")
     parser.add_argument("--max-bulletin-pages", type=int, default=0, help="most Bulletin pages to probe")
     parser.add_argument("--max-cga-pages", type=int, default=0, help="most CGA monthly accounts pages to fetch")
+    parser.add_argument("--interval", type=float, default=2.5, help="least seconds between two requests to RBI")
     parser.add_argument("--skip-outstanding", action="store_true", help="don't read the G-sec outstanding list")
     parser.add_argument("--reparse", action="store_true", help="parse kept copies again; fetch nothing")
     args = parser.parse_args(argv)
     today = date.today()
     end = _month(args.end) if args.end else today
-    fetcher = PoliteFetcher(HttpBackend(), args.data / "raw")
+    fetcher = PoliteFetcher(HttpBackend(), args.data / "raw", min_interval_s=max(args.interval, 2.5))
     store = Store(args.data)
     if args.reparse:
         counts = reparse(fetcher, store)
