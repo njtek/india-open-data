@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -26,7 +27,7 @@ def test_template_gives_net_forwards_by_bucket(fixture_html):
     assert book.released_on == date(2026, 11, 30)
     # Short plus long: -18,725 + 2,286, -8,875 + 3,527 and -21,914 + 10,953 (US$ million).
     assert (book.up_to_1m, book.m1_to_3m, book.m3_to_1y) == (-16439.0, -5348.0, -10961.0)
-    assert book.over_1y is None
+    assert book.over_1y == -198633.0  # memo item 1(f), forwards with more than a year to run
 
 
 def test_other_pages_are_refused():
@@ -94,3 +95,22 @@ def test_crawl_tries_the_next_calendar_when_a_template_is_due(tmp_path, fixture_
     counts = crawl_reserves_template(_fetcher(tmp_path, backend), store, date(2027, 2, 1), max_pages=1)
     assert counts["ok"] == 1
     assert counts["calendar_missing"] == 3  # ids 286 to 288 do not load here; the run goes on
+
+
+def test_template_without_memo_item_has_no_over_1_year(fixture_html):
+    html = fixture_html("sdds_reserves_2026_10_31.html").replace("(f) derivatives", "(g) other items")
+    assert parse_reserves_template(html, date(2026, 11, 30)).over_1y is None
+
+
+def test_template_kept_without_over_1_year_is_read_again(tmp_path, fixture_html):
+    calendar = sdds_calendar_url(SDDS_CALENDAR_KNOWN_ID)
+    page = sdds_template_url("IMF30112026.html")
+    backend = Backend({calendar: fixture_html("sdds_reserves_calendar_2026_27.html"), page: ""})
+    store = Store(tmp_path)
+    old = parse_reserves_template(fixture_html("sdds_reserves_2026_10_31.html"), date(2026, 11, 30))
+    store.save_template_book(replace(old, over_1y=None), "IMF30112026.html")
+    assert store.template_pages() == set()
+    backend.pages[page] = fixture_html("sdds_reserves_2026_10_31.html")
+    crawl_reserves_template(_fetcher(tmp_path, backend), store, date(2026, 12, 23), max_pages=1)
+    assert store.template_pages() == {"IMF30112026.html"}
+    assert {b.as_on: b.over_1y for b in store.template_books()}[date(2026, 10, 31)] == -198633.0

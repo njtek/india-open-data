@@ -140,7 +140,8 @@ class Store:
         return [_decode(ForwardBook, row) for row in self._read("sdds_forward_book")]
 
     def template_pages(self) -> set[str]:
-        return {str(r["page"]) for r in self._read("sdds_forward_book")}
+        """Pages of templates kept in full. One kept without its over 1 year bucket is read again."""
+        return {str(r["page"]) for r in self._read("sdds_forward_book") if r.get("over_1y") is not None}
 
     def forward_book_pages(self) -> dict[int, date]:
         """Bulletin page id of each forward book kept, with its 'as on' date."""

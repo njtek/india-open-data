@@ -36,8 +36,8 @@ read every list and page it meant to. Readers should check it before trusting th
   `cga_accounts` holds CGA's Union Government Accounts at a Glance for each month: Budget Estimate,
   actual to date and share of the Budget Estimate for receipts, spending, the deficits, market
   borrowing and the cash balance. `sdds_forward_book` holds RBI's net forward position by maturity
-  (up to 1 month, 1 to 3 months, 3 months to 1 year, US$ million) from the reserves template, about
-  four weeks before the same figures reach the Bulletin's `forward_book`.
+  (up to 1 month, 1 to 3 months, 3 months to 1 year, and over 1 year from memo item 1(f), US$ million)
+  from the reserves template, about four weeks before the same figures reach the Bulletin's `forward_book`.
 
 ### `fx/`
 
