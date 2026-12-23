@@ -2,7 +2,7 @@ from datetime import date
 
 from indiaopendata.liquidity.crawl import crawl, crawl_recent_first, months, reparse
 from indiaopendata.liquidity.fetch import PoliteFetcher
-from indiaopendata.liquidity.sources import PRESS_RELEASES_URL, press_release_url
+from indiaopendata.liquidity.sources import PRESS_RELEASES_URL, ReleaseKind, press_release_url
 from indiaopendata.liquidity.store import Store
 
 
@@ -136,3 +136,12 @@ def test_cga_crawl_stops_after_missing_pages(tmp_path):
     counts = crawl_cga(fetcher, Store(tmp_path), 24, date(2016, 4, 1), date(2026, 12, 21))
     assert counts["missing"] == 3 and counts["fetched"] == 0
     assert Down.calls == 3
+
+
+def test_only_named_kinds_are_fetched(tmp_path, fixture_html):
+    backend = FakeBackend(_pages(fixture_html))
+    day = date(2025, 9, 1)
+    kinds = (ReleaseKind.TBILL_CALENDAR,)
+    counts = crawl(_fetcher(tmp_path, backend), Store(tmp_path), day, day, date(2025, 9, 20), 10, kinds)
+    assert counts["fetched"] == 1 and counts["tbill_calendar_ok"] == 1
+    assert [url for url, _ in backend.calls if "prid=" in url] == [press_release_url(61199)]

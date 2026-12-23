@@ -105,7 +105,15 @@ def read_release(fetcher: PoliteFetcher, store: Store, listed: ListedRelease) ->
         return False
 
 
-def crawl(fetcher: PoliteFetcher, store: Store, start: date, end: date, today: date, max_releases: int) -> Counter:
+def crawl(
+    fetcher: PoliteFetcher,
+    store: Store,
+    start: date,
+    end: date,
+    today: date,
+    max_releases: int,
+    kinds: tuple[ReleaseKind, ...] = READ_KINDS,
+) -> Counter:
     counts: Counter = Counter()
     rows = store.seen_rows()
     seen = {row["prid"] for row in rows if row["ok"]}
@@ -114,7 +122,7 @@ def crawl(fetcher: PoliteFetcher, store: Store, start: date, end: date, today: d
         if counts["fetched"] >= max_releases:
             counts["months_left"] += 1
             continue
-        listed = [r for r in list_month(fetcher, month, today) if r.kind in READ_KINDS]
+        listed = [r for r in list_month(fetcher, month, today) if r.kind in kinds]
         counts["months"] += 1
         for release in listed:
             if release.prid in seen:
@@ -373,6 +381,11 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--max-bulletin-pages", type=int, default=0, help="most Bulletin pages to probe")
     parser.add_argument("--max-cga-pages", type=int, default=0, help="most CGA monthly accounts pages to fetch")
     parser.add_argument("--interval", type=float, default=2.5, help="least seconds between two requests to RBI")
+    parser.add_argument(
+        "--only",
+        default="",
+        help="kinds to read, comma separated (such as omo,gsec_switch): every month from --from, and nothing else",
+    )
     parser.add_argument("--skip-outstanding", action="store_true", help="don't read the G-sec outstanding list")
     parser.add_argument("--reparse", action="store_true", help="parse kept copies again; fetch nothing")
     args = parser.parse_args(argv)
@@ -382,6 +395,9 @@ def main(argv: list[str] | None = None) -> None:
     store = Store(args.data)
     if args.reparse:
         counts = reparse(fetcher, store)
+    elif args.only:
+        kinds = tuple(ReleaseKind(k.strip()) for k in args.only.split(","))
+        counts = crawl(fetcher, store, _month(args.start), end, today, args.max_releases, kinds)
     else:
         counts = crawl_recent_first(
             fetcher,
