@@ -13,9 +13,25 @@ on:
         required: false
         default: "150"
       backfill:
-        description: "Older releases and WSS pages to fetch in this run, back to April 2016"
+        description: "Older releases and WSS pages to fetch in this run, back to April 2016 (0: new ones only)"
         required: false
-        default: "100"
+        default: "0"
+      backfill_wss:
+        description: "Older WSS pages to fetch (blank: same as backfill)"
+        required: false
+        default: ""
+      interval:
+        description: "Seconds between requests to RBI (slower for a big one-off run)"
+        required: false
+        default: "2.5"
+      only:
+        description: "Read only these release kinds, such as omo,gsec_switch (blank: the usual run)"
+        required: false
+        default: ""
+      from:
+        description: "Oldest month for an 'only' run, YYYY-MM"
+        required: false
+        default: "2011-01"
       reparse:
         description: "Parse every kept page again first (after a parser fix)"
         type: boolean
@@ -31,11 +47,15 @@ permissions:
 jobs:
   crawl:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 350
     env:
       GITHUB_TOKEN: ${{ github.token }}
       RELEASES: ${{ inputs.releases || '150' }}
-      BACKFILL: ${{ inputs.backfill || '100' }}
+      BACKFILL: ${{ inputs.backfill || '0' }}
+      BACKFILL_WSS: ${{ inputs.backfill_wss || inputs.backfill || '0' }}
+      INTERVAL: ${{ inputs.interval || '2.5' }}
+      ONLY: ${{ inputs.only }}
+      FROM: ${{ inputs.from || '2011-01' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -57,11 +77,16 @@ jobs:
       - name: Read RBI
         id: crawl
         if: steps.today.outputs.done != 'true'
-        # The last 3 years first; once they are in, older releases and WSS pages each run, back to 2016.
-        run: >-
-          python -m indiaopendata.liquidity.crawl --data mirror/liquidity --from 2016-04 --recent-years 3
-          --max-releases "$RELEASES" --max-wss-pages "$RELEASES"
-          --backfill-releases "$BACKFILL" --backfill-wss-pages "$BACKFILL" --reserves-template --max-bulletin-pages 30 --max-cga-pages 24
+        # The last 3 years are kept up to date. Older releases are fetched only when a manual run asks.
+        run: |
+          if [ -n "$ONLY" ]; then
+            python -m indiaopendata.liquidity.crawl --data mirror/liquidity --only "$ONLY" --from "$FROM" \
+              --max-releases "$RELEASES" --interval "$INTERVAL"
+          else
+            python -m indiaopendata.liquidity.crawl --data mirror/liquidity --from 2016-04 --recent-years 3 \
+              --max-releases "$RELEASES" --max-wss-pages "$RELEASES" --backfill-releases "$BACKFILL" \
+              --backfill-wss-pages "$BACKFILL_WSS" --interval "$INTERVAL" --reserves-template --max-bulletin-pages 30 --max-cga-pages 24
+          fi
       - name: Note how the run went
         if: always() && steps.today.outputs.done != 'true'
         run: python -m indiaopendata.liquidity.finish --data mirror/liquidity --crawl-ok "${{ steps.crawl.outcome == 'success' }}"

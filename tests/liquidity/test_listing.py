@@ -34,3 +34,12 @@ def test_release_kinds():
     )
     assert release_kind("Money Market Operations as on March 26, 2026") is ReleaseKind.MONEY_MARKET_OPERATIONS
     assert press_release_url(5).endswith("prid=5")
+
+
+def test_gsap_purchases_are_omos():
+    for title in (
+        "RBI announces Open Market Purchase of Government of India Securities under "
+        "G-sec Acquisition Programme (G-SAP 2.0)",
+        "G-SAP 1.0 Purchase Auction Result",
+    ):
+        assert release_kind(title) is ReleaseKind.OMO, title
