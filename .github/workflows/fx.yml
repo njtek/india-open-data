@@ -1,0 +1,39 @@
+name: Exchange rates
+# Adds each day's exchange rates (Frankfurter, ECB reference rates) to the data branch, folder fx/.
+# The ECB publishes around 16:00 CET on business days; the second run is a backup next morning.
+on:
+  schedule:
+    - cron: "7 16 * * 1-5"  # 21:37 IST
+    - cron: "7 1 * * 2-6"   # 06:37 IST, backup
+  workflow_dispatch:
+
+concurrency:
+  group: data-branch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install .
+      - name: Check out the data branch
+        run: scripts/data_branch.sh checkout mirror
+      - name: Read Frankfurter
+        id: pull
+        run: python -m indiaopendata.fx.pull --data mirror/fx
+      - name: Publish to the data branch
+        # A failed read still publishes status.json, so readers see that it failed.
+        if: success() || steps.pull.outcome == 'failure'
+        run: |
+          scripts/data_branch.sh publish mirror "fx: $(date -u +%FT%TZ)"
