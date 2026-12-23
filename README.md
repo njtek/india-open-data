@@ -13,6 +13,7 @@ every run, so the repository does not grow with each day's list pages).
 | `rbi-regs/` | RBI notifications, Master Directions (groups 403 and 419), draft directions, drafts, FAQs and the withdrawn-circulars list, for commercial banks, from 2016 | 06:17 daily, backup 10:47 |
 | `liquidity/` | Money Market Operations, T-bill and G-sec calendars, FX swaps, G-sec buybacks and switches, RBI's surplus transfer, WSS tables, Bulletin forward-book pages and the monthly reserves template (SDDS) from RBI, and CGA's monthly Union Government accounts, from April 2016 | 10:33 Monday to Saturday, backup 13:03 |
 | `fx/` | Exchange rates per US dollar (Frankfurter, ECB reference rates), from November 2026 | 21:37 Monday to Friday, backup 06:37 next day |
+| `filings/` | Encrypted NSE filings that may move foreign currency, for a private study | 09:03 to 23:33 every 3 hours |
 | `mandi/` | Agmarknet daily wholesale (mandi) prices from data.gov.in, every market row, from December 2026 | 13:17 and 20:47 daily |
 
 Each folder has a `status.json`: `finished_at` (UTC), and `ok`, which is true only when the run
@@ -43,6 +44,11 @@ read every list and page it meant to. Readers should check it before trusting th
 
 - `usd_daily.csv`: one row per business day, one column per currency (units per 1 USD). Each run adds
   only the newest days.
+
+### `filings/`
+
+- `YYYY-MM.jsonl.gz.enc` and `holdings.json.gz.enc`: encrypted, because NSE's terms do not allow republishing.
+  Only the holder of the `FILINGS_KEY` repository secret can read them.
 
 ### `mandi/`
 

@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Open mirrors of public RBI pages and the records parsed from them"
 requires-python = ">=3.12"
 license = "MIT"
-dependencies = ["beautifulsoup4", "lxml"]
+dependencies = ["beautifulsoup4", "lxml", "pypdf"]
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
