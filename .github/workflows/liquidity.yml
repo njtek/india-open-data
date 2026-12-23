@@ -16,6 +16,14 @@ on:
         description: "Older releases and WSS pages to fetch in this run, back to April 2016"
         required: false
         default: "100"
+      backfill_wss:
+        description: "Older WSS pages to fetch (blank: same as backfill)"
+        required: false
+        default: ""
+      interval:
+        description: "Seconds between requests to RBI (slower for a big one-off run)"
+        required: false
+        default: "2.5"
       reparse:
         description: "Parse every kept page again first (after a parser fix)"
         type: boolean
@@ -31,11 +39,13 @@ permissions:
 jobs:
   crawl:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 350
     env:
       GITHUB_TOKEN: ${{ github.token }}
       RELEASES: ${{ inputs.releases || '150' }}
       BACKFILL: ${{ inputs.backfill || '100' }}
+      BACKFILL_WSS: ${{ inputs.backfill_wss || inputs.backfill || '100' }}
+      INTERVAL: ${{ inputs.interval || '2.5' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -61,7 +71,7 @@ jobs:
         run: >-
           python -m indiaopendata.liquidity.crawl --data mirror/liquidity --from 2016-04 --recent-years 3
           --max-releases "$RELEASES" --max-wss-pages "$RELEASES"
-          --backfill-releases "$BACKFILL" --backfill-wss-pages "$BACKFILL" --max-bulletin-pages 30 --max-cga-pages 24
+          --backfill-releases "$BACKFILL" --backfill-wss-pages "$BACKFILL_WSS" --interval "$INTERVAL" --max-bulletin-pages 30 --max-cga-pages 24
       - name: Note how the run went
         if: always() && steps.today.outputs.done != 'true'
         run: python -m indiaopendata.liquidity.finish --data mirror/liquidity --crawl-ok "${{ steps.crawl.outcome == 'success' }}"
