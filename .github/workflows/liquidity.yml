@@ -13,9 +13,9 @@ on:
         required: false
         default: "150"
       backfill:
-        description: "Older releases and WSS pages to fetch in this run, back to April 2016"
+        description: "Older releases and WSS pages to fetch in this run, back to April 2016 (0: new ones only)"
         required: false
-        default: "100"
+        default: "0"
       backfill_wss:
         description: "Older WSS pages to fetch (blank: same as backfill)"
         required: false
@@ -51,8 +51,8 @@ jobs:
     env:
       GITHUB_TOKEN: ${{ github.token }}
       RELEASES: ${{ inputs.releases || '150' }}
-      BACKFILL: ${{ inputs.backfill || '100' }}
-      BACKFILL_WSS: ${{ inputs.backfill_wss || inputs.backfill || '100' }}
+      BACKFILL: ${{ inputs.backfill || '0' }}
+      BACKFILL_WSS: ${{ inputs.backfill_wss || inputs.backfill || '0' }}
       INTERVAL: ${{ inputs.interval || '2.5' }}
       ONLY: ${{ inputs.only }}
       FROM: ${{ inputs.from || '2011-01' }}
@@ -77,7 +77,7 @@ jobs:
       - name: Read RBI
         id: crawl
         if: steps.today.outputs.done != 'true'
-        # The last 3 years first; once they are in, older releases and WSS pages each run, back to 2016.
+        # The last 3 years are kept up to date. Older releases are fetched only when a manual run asks.
         run: |
           if [ -n "$ONLY" ]; then
             python -m indiaopendata.liquidity.crawl --data mirror/liquidity --only "$ONLY" --from "$FROM" \
