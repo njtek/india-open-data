@@ -1,0 +1,42 @@
+name: NSE filings
+# Reads NSE's RSS feeds and the filings that may move foreign currency into the data branch, folder filings/.
+# The files are encrypted with the FILINGS_KEY secret: NSE's terms do not allow republishing.
+# The announcements feed holds only recent filings, so it is read through the day.
+on:
+  schedule:
+    - cron: "33 3,6,9,12,15 * * *"  # 09:03, 12:03, 15:03, 18:03, 21:03 IST
+    - cron: "3 18 * * *"            # 23:33 IST
+  workflow_dispatch:
+
+concurrency:
+  group: data-branch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install .
+      - name: Check out the data branch
+        run: scripts/data_branch.sh checkout mirror
+      - name: Read NSE
+        id: pull
+        env:
+          FILINGS_KEY: ${{ secrets.FILINGS_KEY }}
+        run: python -m indiaopendata.filings.pull --data mirror/filings
+      - name: Publish to the data branch
+        # A failed read still publishes status.json. Only encrypted files and status.json are ever written.
+        if: success() || (steps.pull.outcome == 'failure' && hashFiles('mirror/filings/status.json') != '')
+        run: |
+          scripts/data_branch.sh publish mirror "filings: $(date -u +%FT%TZ)"

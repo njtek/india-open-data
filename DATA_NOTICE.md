@@ -19,6 +19,11 @@ Source: Agmarknet, Directorate of Marketing and Inspection, Ministry of Agricult
 published on the Open Government Data Platform India (https://data.gov.in) under the Government Open
 Data License - India. Rows are kept as served; `commodity_daily.csv` is computed from them.
 
+## NSE filings (`filings/`)
+
+The files are encrypted and are not offered for reuse. The source is the National Stock Exchange of India,
+whose terms do not allow republishing its content. `status.json` holds only times and counts.
+
 ## Exchange rates (`fx/`)
 
 Source: European Central Bank euro reference rates, as served by Frankfurter (https://frankfurter.dev),
