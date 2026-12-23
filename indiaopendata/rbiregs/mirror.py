@@ -241,8 +241,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--lists", default=",".join(DEFAULT_LISTS), help="other lists whose documents are mirrored")
     parser.add_argument(
         "--groups",
-        default=",".join(str(g) for g in sorted(MASTER_DIRECTION_GROUPS) if g in (403, 419)),
-        help="Master Direction groups to mirror",
+        default=",".join(str(g) for g in MASTER_DIRECTION_GROUPS),
+        help="Master Direction groups to mirror: commercial banks and every department whose directions bind them",
     )
     args = parser.parse_args(argv)
     lists = [name for name in args.lists.split(",") if name]
