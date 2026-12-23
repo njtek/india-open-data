@@ -41,12 +41,15 @@ _KINDS: tuple[tuple[ReleaseKind, re.Pattern[str]], ...] = (
     (ReleaseKind.GSEC_BUYBACK, re.compile(r"buy\s*-?\s*back .*government of india", re.I)),
     (ReleaseKind.GSEC_SWITCH, re.compile(r"switch .*government of india", re.I)),
     (ReleaseKind.RBI_SURPLUS, re.compile(r"(transfer of )?surplus .*(central government|government of india)", re.I)),
-    # OMO notices, detailed results and the "measures to manage liquidity" releases that set out several
+    # OMO notices and results, G-SAP (the 2021 purchase programme) included, and the "measures to manage
+    # liquidity" releases that set out several
     # OMOs. The cut-offs release of the same day repeats the detailed result, so it is left out.
     (
         ReleaseKind.OMO,
         re.compile(
-            r"^(?!.*cut-?\s?offs?).*(open market operations?|\bomo\b|measures .*liquidity|liquidity .*measures)", re.I
+            r"^(?!.*cut-?\s?offs?).*(open market (operations?|purchase|sale)|\bomo\b|g-?sap\b|acquisition programme"
+            r"|measures .*liquidity|liquidity .*measures)",
+            re.I,
         ),
     ),
     (ReleaseKind.CRR, re.compile(r"cash reserve ratio|\bcrr\b", re.I)),
