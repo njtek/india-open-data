@@ -13,6 +13,7 @@ every run, so the repository does not grow with each day's list pages).
 | `rbi-regs/` | RBI notifications, Master Directions (groups 403 and 419), draft directions, drafts, FAQs and the withdrawn-circulars list, for commercial banks, from 2016 | 06:17 daily, backup 10:47 |
 | `liquidity/` | Money Market Operations, T-bill and G-sec calendars, FX swaps, G-sec buybacks and switches, RBI's surplus transfer, WSS tables, Bulletin forward-book pages and the monthly reserves template (SDDS) from RBI, and CGA's monthly Union Government accounts, from April 2016 | 10:33 Monday to Saturday, backup 13:03 |
 | `fx/` | Exchange rates per US dollar (Frankfurter, ECB reference rates), from November 2026 | 21:37 Monday to Friday, backup 06:37 next day |
+| `inr/` | RBI's net forward position (IMF copy of RBI's reserves template, from 2007) and NSDL's monthly FPI net investment (from 2002), for FXForecaster's USD/INR models | 23:37 Sunday, backup 04:37 Monday |
 | `mandi/` | Agmarknet daily wholesale (mandi) prices from data.gov.in, every market row, from December 2026 | 13:17 and 20:47 daily |
 
 Each folder has a `status.json`: `finished_at` (UTC), and `ok`, which is true only when the run
@@ -43,6 +44,16 @@ read every list and page it meant to. Readers should check it before trusting th
 
 - `usd_daily.csv`: one row per business day, one column per currency (units per 1 USD). Each run adds
   only the newest days.
+
+### `inr/`
+
+- `forward_book.csv`: month end, US$ million, short positions negative. `short_1y`, `long_1y`, `net_1y`: forwards
+  and futures due within a year (template section II); `over_1y`: due after a year (memorandum section, the
+  same figure as `liquidity/parsed/sdds_forward_book.jsonl`'s `over_1y`); `net_total`: both. From the IMF's
+  IRFCL dataset (api.imf.org, no key), rewritten whole each run because the IMF revises it.
+- `fpi_monthly.csv`: net FPI investment by calendar month, INR crore: `equity`, `debt` (General Limit, VRR and FAR
+  routes), `total` (every route, mutual funds and AIFs included). The current month is partial; `up_to` gives
+  the last day it covers. From NSDL's calendar-year reports; later runs re-read this year and last.
 
 ### `mandi/`
 

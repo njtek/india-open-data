@@ -1,0 +1,39 @@
+name: Rupee signals
+# Adds RBI's forward book (IMF copy of the reserves template) and NSDL's monthly FPI flows to the data
+# branch, folder inr/, for FXForecaster's USD/INR models. Weekly, before FXForecaster's Monday 06:00 IST refresh.
+on:
+  schedule:
+    - cron: "7 18 * * 0"   # 23:37 IST Sunday
+    - cron: "7 23 * * 0"   # 04:37 IST Monday, backup (a cheap rerun: one IMF and two NSDL requests)
+  workflow_dispatch:
+
+concurrency:
+  group: data-branch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install .
+      - name: Check out the data branch
+        run: scripts/data_branch.sh checkout mirror
+      - name: Read IMF and NSDL
+        id: pull
+        run: python -m indiaopendata.inr.pull --data mirror/inr
+      - name: Publish to the data branch
+        # A failed read still publishes status.json, so readers see that it failed.
+        if: success() || steps.pull.outcome == 'failure'
+        run: |
+          scripts/data_branch.sh publish mirror "inr: $(date -u +%FT%TZ)"
