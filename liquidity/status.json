@@ -1,0 +1,22 @@
+{
+ "finished_at": "2026-12-26T11:35:34+00:00",
+ "ok": true,
+ "records": {
+  "bulletin_seen": 83,
+  "cga_accounts": 60,
+  "forward_book": 9,
+  "fx_swap": 16,
+  "gsec_buyback": 36,
+  "gsec_calendar": 21,
+  "gsec_outstanding": 3,
+  "gsec_switch": 119,
+  "mmo": 2767,
+  "omo": 217,
+  "sdds_forward_book": 7,
+  "seen": 3220,
+  "tbill_calendar": 27,
+  "wss_rbi_balance": 159,
+  "wss_reserve_money": 132,
+  "wss_seen": 2393
+ }
+}

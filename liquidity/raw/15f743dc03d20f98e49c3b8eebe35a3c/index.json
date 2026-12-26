@@ -1,0 +1,14 @@
+[
+ {
+  "fetched_at": "2026-12-18T11:15:15.566219+00:00",
+  "sha256": "cd2f2e50785a2de8e586eb34c895e376210c0615e2a22fd0a3c8be0f4d3ba070",
+  "file": "20261218T111515566219Z-cd2f2e50785a.html",
+  "url": "https://www.rbi.org.in/Scripts/WSSView.aspx?Id=28919"
+ },
+ {
+  "fetched_at": "2026-12-21T09:37:42.875639+00:00",
+  "sha256": "6ab2e9a50e679e9fee84dddf27780dfd1079e052ca0543d2e9c8151976ab1c3d",
+  "file": "20261221T093742875639Z-6ab2e9a50e67.html",
+  "url": "https://www.rbi.org.in/Scripts/WSSView.aspx?Id=28919"
+ }
+]

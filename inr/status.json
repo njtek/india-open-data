@@ -1,0 +1,13 @@
+{
+ "finished_at": "2026-12-26T17:24:36+00:00",
+ "latest_month": {
+  "forward_book": "2026-10",
+  "fpi": "2026-12"
+ },
+ "note": "",
+ "ok": true,
+ "sources": {
+  "forward_book": "IMF IRFCL (RBI reserves template)",
+  "fpi": "NSDL FPI calendar-year reports"
+ }
+}
