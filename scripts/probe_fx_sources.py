@@ -105,70 +105,44 @@ def get_h(url, accept, timeout=90):
         return getattr(exc, "code", 0) or 0, f"{type(exc).__name__}: {exc}"
 
 
+
 def imf_csv():
     import csv
     import io
     url = "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/IRFCL/+/IND.*.*.M"
     code, text = get_h(url, "application/vnd.sdmx.data+csv;version=2.0.0;labels=both")
-    print("IMF csv", code, len(text), text[:400].replace(chr(10), " | "))
-    if code != 200:
-        return
+    print("IMF csv", code, len(text))
     rows = list(csv.DictReader(io.StringIO(text)))
-    print("columns", list(rows[0].keys()))
+    cols = list(rows[0].keys())
+    print("columns", cols)
+    print("row0", rows[0])
+    ind = next(c for c in cols if c.startswith("INDICATOR"))
+    sec = next(c for c in cols if c.startswith("SECTOR"))
+    tp = next(c for c in cols if c.startswith("TIME_PERIOD"))
+    ov = next(c for c in cols if c.startswith("OBS_VALUE"))
+    extra = [c for c in cols if c.split(":")[0] in ("IRFCL_SECTION", "FI_MATURITY", "IRFCL_INSTR", "SCALE", "UNIT", "UNIT_MULT")]
     series = {}
     for r in rows:
-        key = tuple(v for k, v in r.items() if k not in ("TIME_PERIOD", "OBS_VALUE") and "ATTR" not in k.upper())
-        series.setdefault(key, []).append((r.get("TIME_PERIOD"), r.get("OBS_VALUE")))
-    for key, obs in series.items():
+        series.setdefault((r[ind], r[sec]), []).append((r[tp], r[ov], tuple(r[c] for c in extra)))
+    for key, obs in sorted(series.items()):
         obs.sort()
-        label = " ".join(key)
-        if re.search(r"orward|utures|hort|Official reserve assets|Foreign currency reserves", label, re.I):
-            print("  ", label[:230], "|", obs[0][0], obs[-1][0], "n", len(obs), "last", obs[-3:])
+        if re.search(r"orward|utures|Official reserve assets, *(US|Total)|^IRFCLDT1_IRFCL1_USD", key[0], re.I) or "FFS" in key[0] or "FFL" in key[0]:
+            print("  ", key[0][:200], "|", key[1][:30], "|", obs[0][0], obs[-1][0], "n", len(obs), "last", [o[:2] for o in obs[-2:]], obs[-1][2])
+    print("all indicator codes:", sorted({k[0].split(":")[0] for k in series})[:400])
 
 
-def dbn_ranges():
-    for c in ("M.IN.RAMFFS_USD.S1X", "M.IN.RAMFFL_USD.S1X", "M.IN.RAPFAFFS_USD.S1X", "M.IN.RAPFAFFL_USD.S1X", "M.IN.RAFA_USD.S1X"):
-        code, text = get(f"https://api.db.nomics.world/v22/series/IMF/IRFCL/{c}?observations=1", 60)
-        if code == 200:
-            s = json.loads(text)["series"]["docs"][0]
-            p, v = s["period"], s["value"]
-            nz = [x for x in zip(p, v) if x[1] not in (0, "NA", None)]
-            print("DBN", c, p[0], p[-1], "first nonzero", nz[:1], "last", list(zip(p, v))[-2:])
-            print("     around 2013:", [x for x in zip(p, v) if x[0].startswith("2013")][:12])
-
-
-def nsdl_cal():
+def nsdl_2026():
     url = "https://www.fpi.nsdl.co.in/web/Reports/Yearwise.aspx?RptType=6"
     code, text = get(url)
-    fields = dict(re.findall(r'<input type="hidden" name="([^"]+)" id="[^"]*" value="([^"]*)"', text))
-    print("NSDL hidden", list(fields))
-    body = urllib.parse.urlencode({**fields, "ddl": "2013", "__EVENTTARGET": "ddl"}).encode()
-    req = urllib.request.Request(url, data=body, headers={**UA, "Content-Type": "application/x-www-form-urlencoded"})
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:  # noqa: S310
-            t2 = r.read().decode("utf-8", "replace")
-    except Exception as exc:  # noqa: BLE001
-        print("post failed", exc)
-        return
-    rows = re.findall(r"<tr[^>]*>(.*?)</tr>", t2, re.S)
+    rows = re.findall(r"<tr[^>]*>(.*?)</tr>", text, re.S)
     for r in rows:
-        cell = re.sub(r"<[^>]+>|&nbsp;|\s+", " ", r).strip()
-        if re.match(r"(January|June|December|Calendar)", cell):
-            print("   ", cell[:250])
-    i = t2.find("June")
-    print("raw June snippet:", re.sub(r"\s+", " ", t2[i:i+900]))
-
-
-def sdds_old():
-    for i in list(range(200, 255, 5)) + [100, 150]:
-        code, text = get(f"https://www.rbi.org.in/Scripts/SDDS_ViewDetails.aspx?ID=7&SDDSID={i}", 40)
-        years = sorted(set(re.findall(r"20\d\d-\d\d", text)))[-2:]
-        pages = re.findall(r"IMF\d{6,8}\.html", text)
-        print(f"RBI SDDS {i}: {code} years={years} templates={len(pages)} {pages[:2]}")
+        cells = [re.sub(r"<[^>]+>|&nbsp;", " ", c).strip() for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", r, re.S)]
+        print("   ", len(cells), cells[:16])
+    print("radio/inputs:", re.findall(r'<input[^>]*type="(?:radio|submit)"[^>]*>', text)[:6])
 
 
 if __name__ == "__main__":
-    for fn in (imf_csv, dbn_ranges, nsdl_cal, sdds_old):
+    for fn in (imf_csv, nsdl_2026):
         print(f"===== {fn.__name__}")
         try:
             fn()
