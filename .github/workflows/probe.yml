@@ -14,6 +14,7 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install .
+      - run: python scripts/probe_fx_sources.py
       - run: python -m indiaopendata.inr.pull --data out/inr || true
       - run: head -3 out/inr/forward_book.csv; tail -15 out/inr/forward_book.csv; wc -l out/inr/*.csv; head -15 out/inr/fpi_monthly.csv; grep -E "^(2008|2013|2018|2022)-" out/inr/fpi_monthly.csv; tail -15 out/inr/fpi_monthly.csv; cat out/inr/status.json
       - uses: actions/upload-artifact@v4
