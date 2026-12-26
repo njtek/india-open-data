@@ -135,15 +135,16 @@ def parse_nsdl_year(text: str, year: int) -> dict[str, dict[str, str]]:
     up_to = re.search(r"up\s*to\s+(\d{1,2})[- ]([A-Za-z]{3})[- ](\d{4})", html.unescape(text))
     out: dict[str, dict[str, str]] = {}
     i = 0
+    names = [c.rstrip("* ").strip() for c in cells]  # the current month reads "December **"
     while i < len(cells):
-        if cells[i] in MONTHS:
+        if names[i] in MONTHS:
             nums = []
             j = i + 1
             while j < len(cells) and re.fullmatch(r"-?[\d,]+(\.\d+)?", cells[j]):
                 nums.append(float(cells[j].replace(",", "")))
                 j += 1
             if len(nums) >= 3:
-                month = f"{year}-{MONTHS.index(cells[i]) + 1:02d}"
+                month = f"{year}-{MONTHS.index(names[i]) + 1:02d}"
                 out[month] = {
                     "equity": f"{nums[0]:.0f}",
                     "debt": f"{sum(nums[k] for k in debt_idx if k < len(nums) - 1):.0f}",

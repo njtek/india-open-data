@@ -22,7 +22,7 @@ NEW = (
     "<td>Equity</td><td>Debt</td><td>Hybrid</td><td>Solution Oriented</td><td>Other</td><td>AIF</td></tr>"
     "<tr><td>January</td>"
     + "".join(f"<td>{v}</td>" for v in (-35962, -7308, 60, 13261, 232, 312, 42, 0, 0, 128, -4))
-    + "<td>-29240</td><tr><td>December</td>"
+    + "<td>-29240</td><tr><td>December **</td>"
     + "".join("<td>1</td>" for _ in range(11))
     + "<td>11</td></table>"
     "<p>** up to 24 Dec 2026</p>"
