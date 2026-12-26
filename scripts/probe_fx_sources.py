@@ -95,7 +95,6 @@ def amfi():
     print("AMFI", code, len(text))
 
 
-
 def get_h(url, accept, timeout=90):
     try:
         req = urllib.request.Request(url, headers={**UA, "Accept": accept})
@@ -105,10 +104,10 @@ def get_h(url, accept, timeout=90):
         return getattr(exc, "code", 0) or 0, f"{type(exc).__name__}: {exc}"
 
 
-
 def imf_csv():
     import csv
     import io
+
     url = "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/IRFCL/+/IND.*.*.M"
     code, text = get_h(url, "application/vnd.sdmx.data+csv;version=2.0.0;labels=both")
     print("IMF csv", code, len(text))
@@ -120,14 +119,35 @@ def imf_csv():
     sec = next(c for c in cols if c.startswith("SECTOR"))
     tp = next(c for c in cols if c.startswith("TIME_PERIOD"))
     ov = next(c for c in cols if c.startswith("OBS_VALUE"))
-    extra = [c for c in cols if c.split(":")[0] in ("IRFCL_SECTION", "FI_MATURITY", "IRFCL_INSTR", "SCALE", "UNIT", "UNIT_MULT")]
+    extra = [
+        c
+        for c in cols
+        if c.split(":")[0] in ("IRFCL_SECTION", "FI_MATURITY", "IRFCL_INSTR", "SCALE", "UNIT", "UNIT_MULT")
+    ]
     series = {}
     for r in rows:
         series.setdefault((r[ind], r[sec]), []).append((r[tp], r[ov], tuple(r[c] for c in extra)))
     for key, obs in sorted(series.items()):
         obs.sort()
-        if re.search(r"orward|utures|Official reserve assets, *(US|Total)|^IRFCLDT1_IRFCL1_USD", key[0], re.I) or "FFS" in key[0] or "FFL" in key[0]:
-            print("  ", key[0][:200], "|", key[1][:30], "|", obs[0][0], obs[-1][0], "n", len(obs), "last", [o[:2] for o in obs[-2:]], obs[-1][2])
+        if (
+            re.search(r"orward|utures|Official reserve assets, *(US|Total)|^IRFCLDT1_IRFCL1_USD", key[0], re.I)
+            or "FFS" in key[0]
+            or "FFL" in key[0]
+        ):
+            print(
+                "  ",
+                key[0][:200],
+                "|",
+                key[1][:30],
+                "|",
+                obs[0][0],
+                obs[-1][0],
+                "n",
+                len(obs),
+                "last",
+                [o[:2] for o in obs[-2:]],
+                obs[-1][2],
+            )
     print("all indicator codes:", sorted({k[0].split(":")[0] for k in series})[:400])
 
 
