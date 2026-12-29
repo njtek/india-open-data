@@ -1,0 +1,50 @@
+name: CAG state accounts
+# Mirrors CAG's State Accounts Report (every document listed; Monthly Key Indicators fetched) into the
+# data branch, folder cag-states/. CAG adds each state's month about six weeks after it ends.
+on:
+  schedule:
+    - cron: "47 4 * * 1"   # 10:17 IST Monday
+  workflow_dispatch:
+
+concurrency:
+  group: data-branch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install .
+      - run: sudo apt-get install -y -q poppler-utils
+      - name: Check out the data branch
+        run: scripts/data_branch.sh checkout mirror
+      - name: Read CAG
+        id: pull
+        run: |
+          python -m indiaopendata.cagstates.crawl --data mirror/cag-states --raw raw-new --max-docs 1300
+      - name: Read the tables, score the budgets and the quality of revenue and spending
+        if: success() || steps.pull.outcome == 'failure'
+        run: |
+          python -m indiaopendata.cagstates.mki --data mirror/cag-states
+          python -m indiaopendata.cagstates.score --data mirror/cag-states
+          python -m indiaopendata.cagstates.quality --data mirror/cag-states
+      - name: Add new files to the release
+        id: upload
+        if: success() || steps.pull.outcome == 'failure'
+        run: scripts/cag_raw_release.sh raw-new
+      - name: Publish to the data branch
+        # Only after the files are on the release, so the index never names a file that is not kept.
+        if: steps.upload.outcome == 'success'
+        run: |
+          scripts/data_branch.sh publish mirror "cag-states: $(date -u +%FT%TZ)"

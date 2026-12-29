@@ -44,3 +44,12 @@ converted by it to a US dollar base. They are for information only, not for trad
 Source: Association of Mutual Funds in India (https://www.amfiindia.com), the daily NAVs that each mutual fund
 publishes there, with past NAVs as served by mfapi.in (https://www.mfapi.in). They are for information only,
 not for trading or for valuing an investment.
+
+## CAG state accounts (`cag-states/` and the `cag-states-raw` release)
+
+Source: Office of the Comptroller and Auditor General of India and the State Accountants General
+(https://cag.gov.in/en/state-accounts-report). CAG's copyright policy allows its material to be reproduced
+free of charge, accurately and not in a misleading context, with the source prominently acknowledged; it
+does not cover material marked as a third party's copyright. The documents on the release are kept byte for
+byte as CAG served them; `text/` is their text, `parsed/` the figures read from it and `derived/` figures
+computed from those. Nothing here is official: for any decision, read the original on CAG's website.
