@@ -5,10 +5,6 @@ on:
   schedule:
     - cron: "47 4 * * 1"   # 10:17 IST Monday
   workflow_dispatch:
-  push:
-    # Preview runs while the first PR is open; removed before it merges.
-    branches: [feat/cag-state-accounts]
-    paths: ["indiaopendata/cagstates/**", ".github/workflows/cag-states.yml"]
 
 concurrency:
   group: data-branch
