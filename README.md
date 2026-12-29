@@ -15,6 +15,7 @@ every run, so the repository does not grow with each day's list pages).
 | `fx/` | Exchange rates per US dollar (Frankfurter, ECB reference rates), from November 2026 | 21:37 Monday to Friday, backup 06:37 next day |
 | `inr/` | RBI's net forward position (IMF copy of RBI's reserves template, from 2007) and NSDL's monthly FPI net investment (from 2002), for FXForecaster's USD/INR models | 23:37 Sunday, backup 04:37 Monday |
 | `mandi/` | Agmarknet daily wholesale (mandi) prices from data.gov.in, every market row, from December 2026 | 13:17 and 20:47 daily |
+| `agri/` | ERA5 soil moisture at one point in each main rabi state (Open-Meteo, from 2000), Brent crude in US dollars and rupees (FRED, from 2000) and CWC weekly reservoir storage (from April 2026), for PricePulseIndia's CPI forecast | 08:17 Saturday, backup 12:47 |
 | `bullion/` | Gold and silver prices in India, from the NAVs of gold and silver ETFs (AMFI), from each ETF's start | 23:07 Monday to Friday, backup 07:37 next day |
 
 Each folder has a `status.json`: `finished_at` (UTC), and `ok`, which is true only when the run
@@ -48,6 +49,19 @@ read every list and page it meant to. Readers should check it before trusting th
 
 - `usd_daily.csv`: one row per business day, one column per currency (units per 1 USD). Each run adds
   only the newest days.
+
+### `agri/`
+
+- `soil_moisture.csv`: `month`, `state`, `sm_0_7cm`, `sm_7_28cm`: monthly mean volumetric soil moisture (m3/m3) of the
+  top two ERA5 layers at one point per state (Punjab, Haryana, west and east Uttar Pradesh, Madhya Pradesh, Rajasthan,
+  Gujarat, Maharashtra, Bihar, West Bengal). The last three months are re-read each run, because ERA5 lags and is revised.
+  Data from Open-Meteo's archive, CC BY 4.0.
+- `crude.csv`: `month`, `brent_usd` (IMF monthly Brent, US$/bbl), `usd_inr` (Federal Reserve H.10, Rs per US$) and
+  `brent_inr` (their product, Rs/bbl). India's crude basket tracks Brent within a few dollars. Rewritten whole each run.
+- `reservoirs.csv`: one row per bulletin and region (`northern`, `eastern`, `western`, `central`, `southern`, `all_india`):
+  number of reservoirs, live capacity, live storage now, a year ago and the 10-year normal, all in BCM, from Table-01
+  of the Central Water Commission's weekly bulletin. Bulletin addresses end in a running number, so each run tries the
+  days after the last bulletin kept with the next few numbers.
 
 ### `inr/`
 
