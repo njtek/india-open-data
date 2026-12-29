@@ -1,0 +1,39 @@
+name: Agmarknet monthly report
+# Adds Agmarknet's monthly state-wise wholesale prices for the CPI food items PricePulseIndia has no other
+# feed for (edible oils, sugar, atta, ghee, fish, eggs...) to the data branch, folder agmarknet/.
+# The running month is month to date, so one run a day keeps it current.
+on:
+  schedule:
+    - cron: "7 8 * * *"  # 13:37 IST
+  workflow_dispatch:
+
+concurrency:
+  group: data-branch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install .
+      - name: Check out the data branch
+        run: scripts/data_branch.sh checkout mirror
+      - name: Read Agmarknet
+        id: pull
+        run: python -m indiaopendata.agmarknet.pull --data mirror/agmarknet
+      - name: Publish to the data branch
+        # A failed read still publishes status.json, so readers see that it failed.
+        if: success() || steps.pull.outcome == 'failure'
+        run: |
+          scripts/data_branch.sh publish mirror "agmarknet: $(date -u +%FT%TZ)"

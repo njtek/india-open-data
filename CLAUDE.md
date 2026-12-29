@@ -6,10 +6,11 @@ Read [CODEQUALITY.md](CODEQUALITY.md) before you plan work. This repository is p
 - `indiaopendata/rbiregs/`: fetcher, list and page parsers and bank-scope tags, shared with RBIRegHelper (keep in step).
 - `indiaopendata/liquidity/`: crawler, parsers and JSONL store, shared with LiquidityLens (keep in step); `finish.py` writes `status.json`.
 - `indiaopendata/mandi/pull.py`: data.gov.in Agmarknet daily snapshot into `mandi/` (read by PricePulseIndia).
+- `indiaopendata/agmarknet/pull.py`: Agmarknet 2.0 monthly state-wise report for extra CPI food items into `agmarknet/` (read by PricePulseIndia).
 - `indiaopendata/fx/pull.py`: Frankfurter daily USD rates into `fx/` (for FXForecaster).
 - `indiaopendata/inr/pull.py`: RBI forward book (IMF IRFCL) and NSDL monthly FPI flows into `inr/` (for FXForecaster).
 - `indiaopendata/prune.py`: keeps only the newest copy of list pages.
 - `scripts/data_branch.sh`: check out and publish the single-commit `data` branch; refuses a publish that loses files.
-- Workflows: `rbi-regs.yml`, `liquidity.yml`, `mandi.yml`, `fx.yml`, `inr.yml` (share the `data-branch` concurrency group), `ci.yml`.
+- Workflows: `rbi-regs.yml`, `liquidity.yml`, `mandi.yml`, `fx.yml`, `inr.yml`, `agmarknet.yml` (share the `data-branch` concurrency group), `ci.yml`.
 
 Test: `pip install -e ".[dev]" && ruff check . && ruff format --check . && pytest -q`

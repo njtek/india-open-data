@@ -15,6 +15,7 @@ every run, so the repository does not grow with each day's list pages).
 | `fx/` | Exchange rates per US dollar (Frankfurter, ECB reference rates), from November 2026 | 21:37 Monday to Friday, backup 06:37 next day |
 | `inr/` | RBI's net forward position (IMF copy of RBI's reserves template, from 2007) and NSDL's monthly FPI net investment (from 2002), for FXForecaster's USD/INR models | 23:37 Sunday, backup 04:37 Monday |
 | `mandi/` | Agmarknet daily wholesale (mandi) prices from data.gov.in, every market row, from December 2026 | 13:17 and 20:47 daily |
+| `agmarknet/` | Agmarknet's monthly state-wise wholesale price changes for food items without another daily feed (edible oils, sugar, atta, ghee, fish, eggs and others), from January 2023 | 13:37 daily |
 
 Each folder has a `status.json`: `finished_at` (UTC), and `ok`, which is true only when the run
 read every list and page it meant to. Readers should check it before trusting the day's data.
@@ -65,6 +66,14 @@ read every list and page it meant to. Readers should check it before trusting th
 - `commodity_daily.csv`: per date and commodity, the number of markets and the median and mean modal price.
 - data.gov.in serves only the current day, so history starts with the first run and grows daily.
   The workflow needs a free data.gov.in key in the `DATA_GOV_API_KEY` repository secret.
+
+### `agmarknet/`
+
+- `changes.csv`: month, commodity, Agmarknet commodity id, `change_pct` (median over states priced in both
+  months of the log-% change on the month before), `yoy_pct` (the same on a year earlier, as a %), `states`.
+  The running month is month to date.
+- From Agmarknet 2.0's monthly state-wise report (api.agmarknet.gov.in, no key). The first run reads every month
+  from January 2023; later runs read the last two months again.
 
 ## Reading the data
 
