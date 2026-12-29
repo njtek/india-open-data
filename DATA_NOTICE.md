@@ -19,10 +19,31 @@ Source: Agmarknet, Directorate of Marketing and Inspection, Ministry of Agricult
 published on the Open Government Data Platform India (https://data.gov.in) under the Government Open
 Data License - India. Rows are kept as served; `commodity_daily.csv` is computed from them.
 
+## Agmarknet monthly report (`agmarknet/`)
+
+Source: Agmarknet, Directorate of Marketing and Inspection, Ministry of Agriculture and Farmers Welfare
+(https://agmarknet.gov.in). `changes.csv` holds changes computed from its state-wise monthly prices.
+
 ## Exchange rates (`fx/`)
 
 Source: European Central Bank euro reference rates, as served by Frankfurter (https://frankfurter.dev),
 converted by it to a US dollar base. They are for information only, not for trading.
+
+## Farm and fuel signals (`agri/`)
+
+- Soil moisture: Copernicus ERA5 reanalysis, as served by Open-Meteo (https://open-meteo.com) under
+  CC BY 4.0. Monthly means are computed from its hourly values.
+- Crude oil: Brent from the IMF's Primary Commodity Prices and the rupee from the Federal Reserve's H.10
+  release, both as served by FRED, Federal Reserve Bank of St. Louis (https://fred.stlouisfed.org).
+  `brent_inr` is computed from them.
+- Reservoirs: Central Water Commission, Ministry of Jal Shakti, weekly reservoir storage bulletin
+  (https://cwc.gov.in). Only the Table-01 figures are kept, not the bulletins.
+
+## Gold and silver ETF NAVs (`bullion/`)
+
+Source: Association of Mutual Funds in India (https://www.amfiindia.com), the daily NAVs that each mutual fund
+publishes there, with past NAVs as served by mfapi.in (https://www.mfapi.in). They are for information only,
+not for trading or for valuing an investment.
 
 ## CAG state accounts (`cag-states/` and the `cag-states-raw` release)
 

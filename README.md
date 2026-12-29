@@ -16,6 +16,9 @@ every run, so the repository does not grow with each day's list pages).
 | `fx/` | Exchange rates per US dollar (Frankfurter, ECB reference rates), from November 2026 | 21:37 Monday to Friday, backup 06:37 next day |
 | `inr/` | RBI's net forward position (IMF copy of RBI's reserves template, from 2007) and NSDL's monthly FPI net investment (from 2002), for FXForecaster's USD/INR models | 23:37 Sunday, backup 04:37 Monday |
 | `mandi/` | Agmarknet daily wholesale (mandi) prices from data.gov.in, every market row, from December 2026 | 13:17 and 20:47 daily |
+| `agri/` | ERA5 soil moisture at one point in each main rabi state (Open-Meteo, from 2000), Brent crude in US dollars and rupees (FRED, from 2000) and CWC weekly reservoir storage (from April 2026), for PricePulseIndia's CPI forecast | 08:17 Saturday, backup 12:47 |
+| `bullion/` | Gold and silver prices in India, from the NAVs of gold and silver ETFs (AMFI), from each ETF's start | 23:07 Monday to Friday, backup 07:37 next day |
+| `agmarknet/` | Agmarknet's monthly state-wise wholesale price changes for food items without another daily feed (edible oils, sugar, atta, ghee, fish, eggs and others), from January 2023 | 13:37 daily |
 | `cag-states/` | CAG's Monthly Key Indicators for 31 states and UTs (Budget Estimate and actual to date for receipts, spending and deficits), from 2009-10, and each state's revenue forecast errors | 10:17 Monday |
 
 Each folder has a `status.json`: `finished_at` (UTC), and `ok`, which is true only when the run
@@ -50,6 +53,19 @@ read every list and page it meant to. Readers should check it before trusting th
 - `usd_daily.csv`: one row per business day, one column per currency (units per 1 USD). Each run adds
   only the newest days.
 
+### `agri/`
+
+- `soil_moisture.csv`: `month`, `state`, `sm_0_7cm`, `sm_7_28cm`: monthly mean volumetric soil moisture (m3/m3) of the
+  top two ERA5 layers at one point per state (Punjab, Haryana, west and east Uttar Pradesh, Madhya Pradesh, Rajasthan,
+  Gujarat, Maharashtra, Bihar, West Bengal). The last three months are re-read each run, because ERA5 lags and is revised.
+  Data from Open-Meteo's archive, CC BY 4.0.
+- `crude.csv`: `month`, `brent_usd` (IMF monthly Brent, US$/bbl), `usd_inr` (Federal Reserve H.10, Rs per US$) and
+  `brent_inr` (their product, Rs/bbl). India's crude basket tracks Brent within a few dollars. Rewritten whole each run.
+- `reservoirs.csv`: one row per bulletin and region (`northern`, `eastern`, `western`, `central`, `southern`, `all_india`):
+  number of reservoirs, live capacity, live storage now, a year ago and the 10-year normal, all in BCM, from Table-01
+  of the Central Water Commission's weekly bulletin. Bulletin addresses end in a running number, so each run tries the
+  days after the last bulletin kept with the next few numbers.
+
 ### `inr/`
 
 - `forward_book.csv`: month end, US$ million, short positions negative. `short_1y`, `long_1y`, `net_1y`: forwards
@@ -67,6 +83,23 @@ read every list and page it meant to. Readers should check it before trusting th
 - `commodity_daily.csv`: per date and commodity, the number of markets and the median and mean modal price.
 - data.gov.in serves only the current day, so history starts with the first run and grows daily.
   The workflow needs a free data.gov.in key in the `DATA_GOV_API_KEY` repository secret.
+
+### `bullion/`
+
+- `etf_daily.csv`: date, metal (`gold` or `silver`), AMFI scheme code and name, NAV (Rs per unit), for every
+  ETF that holds the metal itself (funds of funds and savings funds are left out).
+- `monthly.csv`: per month and metal, `change_pct`, the median over ETFs of the log-% change in the month's
+  mean NAV on the previous month's, with the number of ETFs and trading days. The running month is month to date.
+- Daily NAVs come from AMFI's `NAVAll.txt`. An ETF's history (first seen, or after a gap of more than five
+  days) comes once from mfapi.in, a keyless copy of AMFI's NAV history.
+
+### `agmarknet/`
+
+- `changes.csv`: month, commodity, Agmarknet commodity id, `change_pct` (median over states priced in both
+  months of the log-% change on the month before), `yoy_pct` (the same on a year earlier, as a %), `states`.
+  The running month is month to date.
+- From Agmarknet 2.0's monthly state-wise report (api.agmarknet.gov.in, no key). The first run reads every month
+  from January 2023; later runs read the last two months again.
 
 ### `cag-states/`
 
