@@ -1,0 +1,40 @@
+name: Farm and fuel signals
+# Adds ERA5 soil moisture for the rabi states, Brent crude in rupees and CWC reservoir storage to the data
+# branch, folder agri/, for PricePulseIndia's CPI forecast. Weekly, after CWC's Wednesday-to-Friday bulletin.
+on:
+  schedule:
+    - cron: "47 2 * * 6"   # 08:17 IST Saturday
+    - cron: "17 7 * * 6"   # 12:47 IST Saturday, backup
+  workflow_dispatch:
+
+concurrency:
+  group: data-branch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    # The first run reads soil moisture back to 2000 (one request per state and year).
+    timeout-minutes: 45
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install .
+      - name: Check out the data branch
+        run: scripts/data_branch.sh checkout mirror
+      - name: Read Open-Meteo, FRED and CWC
+        id: pull
+        run: python -m indiaopendata.agri.pull --data mirror/agri
+      - name: Publish to the data branch
+        # A failed part still publishes the others and status.json, so readers see what failed.
+        if: success() || steps.pull.outcome == 'failure'
+        run: |
+          scripts/data_branch.sh publish mirror "agri: $(date -u +%FT%TZ)"
