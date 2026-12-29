@@ -23,3 +23,9 @@ Data License - India. Rows are kept as served; `commodity_daily.csv` is computed
 
 Source: European Central Bank euro reference rates, as served by Frankfurter (https://frankfurter.dev),
 converted by it to a US dollar base. They are for information only, not for trading.
+
+## Gold and silver ETF NAVs (`bullion/`)
+
+Source: Association of Mutual Funds in India (https://www.amfiindia.com), the daily NAVs that each mutual fund
+publishes there, with past NAVs as served by mfapi.in (https://www.mfapi.in). They are for information only,
+not for trading or for valuing an investment.
