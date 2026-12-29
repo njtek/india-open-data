@@ -13,7 +13,7 @@ import re
 import urllib.parse
 from dataclasses import asdict, dataclass
 
-from bs4 import BeautifulSoup, NavigableString, Tag
+from bs4 import BeautifulSoup, Tag
 
 BASE = "https://cag.gov.in/en/state-accounts-report"
 DOC_HOSTS = ("d1jmc0u14z2tmp.cloudfront.net", "cag.gov.in")
@@ -25,7 +25,6 @@ TABS = {
     "fa&aa data": "faaa",
 }
 YEAR = re.compile(r"^\s*(20\d\d)\s*[-–]\s*(\d\d)(\d\d)?\s*$")
-SKIP_LABELS = {"download", "click here", "pdf", "excel", "view", ""}
 
 
 @dataclass(frozen=True)
@@ -72,13 +71,6 @@ def parse_states(html: str) -> list[State]:
     return list(seen.values())
 
 
-def _tab_of(node: Tag, tab_ids: dict[str, str]) -> str | None:
-    for parent in node.parents:
-        if isinstance(parent, Tag) and parent.get("id") in tab_ids:
-            return tab_ids[parent["id"]]
-    return None
-
-
 def _tab_ids(soup: BeautifulSoup) -> dict[str, str]:
     """{"tab-360": "mki"}: the panes the tab buttons point to (href="#tab-360" or data-bs-target)."""
     out: dict[str, str] = {}
@@ -98,51 +90,46 @@ def _kind(url: str) -> str:
     return "other"
 
 
-def _fiscal_year(text: str) -> str | None:
+def fiscal_year(text: str) -> str | None:
+    """ "2025 - 26" -> "2025-26"; None when the text is not a fiscal year heading."""
     match = YEAR.match(text)
-    if not match:
+    if not match or int(match[3] or match[2]) != (int(match[1]) + 1) % 100:
         return None
-    start = int(match[1])
-    end = match[3] or match[2]  # "2025 - 26" or "2025-2026"
-    if match[3]:
-        end = match[3]
-    if int(end) != (start + 1) % 100:
-        return None
-    return f"{start}-{(start + 1) % 100:02d}"
+    return f"{match[1]}-{(int(match[1]) + 1) % 100:02d}"
+
+
+def _text(el: Tag) -> str:
+    return " ".join(el.get_text(" ").split())
 
 
 def parse_documents(html: str, state: State, archive: bool) -> list[Document]:
+    """Every PDF or Excel link on one state page, with its tab, fiscal year heading and label.
+
+    A year group opens with a `div.accTrigger` ("2025 - 26"); each `li` under it is one document: its first
+    `h5` is the label, its links the files. Accounts at a Glance has no groups: its label is the year.
+    """
     soup = BeautifulSoup(html, "lxml")
-    tab_ids = _tab_ids(soup)
-    main = soup.find("main") or soup.body or soup
     out: list[Document] = []
     seen: set[str] = set()
-    year: dict[str, str] = {}
-    label: dict[str, str] = {}
-    for node in main.descendants:
-        if isinstance(node, NavigableString):
-            if not isinstance(node.parent, Tag) or node.parent.name in ("script", "style", "a"):
+    for pane_id, tab in _tab_ids(soup).items():
+        pane = soup.find(id=pane_id)
+        if pane is None:
+            continue
+        year = ""
+        for el in pane.find_all(["div", "li"]):
+            if el.name == "div" and "accTrigger" in (el.get("class") or []):
+                year = fiscal_year(_text(el)) or ""
                 continue
-            text = " ".join(str(node).split())
-            tab = _tab_of(node.parent, tab_ids) if tab_ids else None
-            fy = _fiscal_year(text)
-            key = tab or ""
-            if fy:
-                year[key] = fy
-            elif text.lower() not in SKIP_LABELS and len(text) <= 120:
-                label[key] = text
-            continue
-        if not (isinstance(node, Tag) and node.name == "a" and node.get("href")):
-            continue
-        url = urllib.parse.urljoin(BASE, node["href"].strip())
-        host = urllib.parse.urlparse(url).netloc
-        kind = _kind(url)
-        if host not in DOC_HOSTS or kind == "other" or url in seen:
-            continue
-        seen.add(url)
-        tab = _tab_of(node, tab_ids) if tab_ids else None
-        key = tab or ""
-        text = " ".join(node.get_text(" ").split())
-        doc_label = label.get(key, "") if text.lower() in SKIP_LABELS else text
-        out.append(Document(state.id, state.name, tab or "", year.get(key, ""), doc_label, url, kind, archive))
+            if el.name != "li":
+                continue
+            heading = el.find("h5")
+            label = _text(heading) if heading else ""
+            for a in el.find_all("a", href=True):
+                url = urllib.parse.urljoin(BASE, a["href"].strip())
+                kind = _kind(url)
+                if urllib.parse.urlparse(url).netloc not in DOC_HOSTS or kind == "other" or url in seen:
+                    continue
+                seen.add(url)
+                fy = year or fiscal_year(label) or ""
+                out.append(Document(state.id, state.name, tab, fy, label, url, kind, archive))
     return out

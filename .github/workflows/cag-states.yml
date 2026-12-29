@@ -20,7 +20,7 @@ permissions:
 jobs:
   pull:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 180
     env:
       GITHUB_TOKEN: ${{ github.token }}
     steps:
@@ -30,13 +30,19 @@ jobs:
           python-version-file: .python-version
           cache: pip
       - run: pip install .
+      - run: sudo apt-get install -y -q poppler-utils
       - name: Check out the data branch
         run: scripts/data_branch.sh checkout mirror
       - name: Read CAG
         id: pull
         run: |
-          python -m indiaopendata.cagstates.crawl --data mirror/cag-states ${{ github.event_name == 'push' && '--max-docs 6 --states 64,93' || '' }}
-      - name: Publish to the data branch
+          python -m indiaopendata.cagstates.crawl --data mirror/cag-states --raw raw-new --max-docs 1300
+      - name: Add new files to the release
+        id: upload
         if: success() || steps.pull.outcome == 'failure'
+        run: scripts/cag_raw_release.sh raw-new
+      - name: Publish to the data branch
+        # Only after the files are on the release, so the index never names a file that is not kept.
+        if: steps.upload.outcome == 'success'
         run: |
           scripts/data_branch.sh publish mirror "cag-states: $(date -u +%FT%TZ)"

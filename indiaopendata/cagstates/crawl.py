@@ -1,16 +1,21 @@
 """Mirror CAG's State Accounts Report documents into the `cag-states/` dataset.
 
-python -m indiaopendata.cagstates.crawl --data mirror/cag-states [--tabs mki,aag] [--states 64,93] [--max-docs N]
+python -m indiaopendata.cagstates.crawl --data mirror/cag-states --raw raw-new [--tabs mki] [--states 64,93]
 
-Files:
+Files under `--data` (published to the data branch):
 - `pages/<state>.html`, `pages/<state>-archive.html`, `pages/states.html`: the list pages, newest copy only.
-- `documents.jsonl`: every document the pages list, one per line, with `path`, `sha256` and `bytes` once held.
-- `raw/<state>/<tab>/<fiscal year>/<file>`: the documents, byte for byte. A link is fetched once: CAG
-  gives a corrected file a new address, so a new address is a new file and old ones are kept.
+- `documents.jsonl`: every document the pages list, one per line. Once held: `path`, `sha256`, `bytes`,
+  `asset` (the release asset that holds the file) and, for PDFs, `text` (the text file) and `text_chars`.
+- `text/<state>/<tab>/<fiscal year>/<file>.txt`: each PDF's text, read by `pdftotext -layout`.
 - `status.json`: when the run finished, how many documents are listed and held, and any failures.
 
-Finance Accounts and Appropriation Accounts are listed but not fetched by default: they run to tens of
-megabytes a state a year. Pass `--tabs` to fetch them.
+Files under `--raw` (this run's new documents only, byte for byte, at the document's `path`): the
+workflow adds them to the zip files of the `cag-states-raw` release, one per state, tab and fiscal year,
+so the data branch stays small. A link is fetched once: CAG gives a corrected file a new address, so a
+new address is a new file and old ones are kept.
+
+Only Monthly Key Indicators are fetched by default. The other tabs are listed; their files run to
+megabytes (Accounts at a Glance) or tens of megabytes (Finance Accounts) a state a year.
 """
 
 from __future__ import annotations
@@ -18,6 +23,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
+import shutil
+import subprocess
 import time
 import urllib.error
 import urllib.parse
@@ -52,7 +60,9 @@ class Polite:
                 time.sleep(wait)
             self.last = time.monotonic()
             try:
-                request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+                parts = urllib.parse.urlsplit(url)
+                safe = parts._replace(path=urllib.parse.quote(urllib.parse.unquote(parts.path)))
+                request = urllib.request.Request(urllib.parse.urlunsplit(safe), headers={"User-Agent": USER_AGENT})
                 with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310 - hosts checked above
                     body = response.read(MAX_BYTES + 1)
                 if len(body) > MAX_BYTES:
@@ -80,12 +90,41 @@ def _write_manifest(path: Path, rows: dict[str, dict[str, object]]) -> None:
 
 
 def doc_path(doc: Document, state: State) -> Path:
-    name = Path(urllib.parse.urlparse(doc.url).path).name
-    return Path("raw") / state.slug / (doc.tab or "other") / (doc.fiscal_year or "undated") / name
+    """`<state>/<tab>/<fiscal year>/<8 hex of the address>-<file name>`: older file names repeat."""
+    name = Path(urllib.parse.unquote(urllib.parse.urlparse(doc.url).path)).name
+    name = re.sub(r"[^A-Za-z0-9._-]+", "_", name).strip("_") or "document"
+    tag = hashlib.sha256(doc.url.encode("utf-8")).hexdigest()[:8]
+    return Path(state.slug) / (doc.tab or "other") / (doc.fiscal_year or "undated") / f"{tag}-{name}"
+
+
+def asset_name(path: Path) -> str:
+    """The release asset that holds a document: `<tab>_<state>_<fiscal year>.zip`."""
+    state, tab, year = path.parts[:3]
+    return f"{tab}_{state}_{year}.zip"
+
+
+def pdf_text(pdf: Path) -> str | None:
+    """The PDF's text with its layout kept, or None when `pdftotext` is missing or fails."""
+    if shutil.which("pdftotext") is None:
+        return None
+    try:
+        done = subprocess.run(  # noqa: S603 - fixed program, our own file
+            ["pdftotext", "-layout", "-enc", "UTF-8", str(pdf), "-"], capture_output=True, timeout=120, check=False
+        )
+    except subprocess.TimeoutExpired:
+        return None
+    return done.stdout.decode("utf-8", "replace") if done.returncode == 0 else None
+
+
+def fetch_order(doc: Document) -> tuple[int, int]:
+    """Year-end (March) reports first, newest year first: they are what the scores need."""
+    year = int(doc.fiscal_year[:4]) if doc.fiscal_year else 0
+    return (0 if doc.label.lower().startswith("march") else 1, -year)
 
 
 def crawl(
     data: Path,
+    raw: Path,
     get: Getter,
     tabs: set[str],
     only_states: set[str] | None = None,
@@ -103,6 +142,12 @@ def crawl(
         states = [s for s in states if s.id in only_states]
     manifest_path = data / "documents.jsonl"
     manifest = _read_manifest(manifest_path)
+    if (data / "raw").exists():  # the first preview kept files on the data branch; they now go to the release
+        shutil.rmtree(data / "raw")
+        for row in manifest.values():
+            if str(row.get("path", "")).startswith("raw/"):
+                for key in ("path", "sha256", "bytes", "fetched_at"):
+                    row.pop(key, None)
     listed: list[tuple[Document, State]] = []
     for state in states:
         for archive in (False, True):
@@ -119,6 +164,7 @@ def crawl(
                 failures.append(f"{state.name}: no documents found")
             listed += [(d, state) for d in docs]
     fetched = 0
+    listed.sort(key=lambda pair: fetch_order(pair[0]))
     for doc, state in listed:
         row = manifest.get(doc.url) or {}
         row.update(doc.to_dict())
@@ -133,9 +179,17 @@ def crawl(
             continue
         fetched += 1
         rel = doc_path(doc, state)
-        (data / rel).parent.mkdir(parents=True, exist_ok=True)
-        (data / rel).write_bytes(body)
+        (raw / rel).parent.mkdir(parents=True, exist_ok=True)
+        (raw / rel).write_bytes(body)
         row.update(path=rel.as_posix(), sha256=hashlib.sha256(body).hexdigest(), bytes=len(body))
+        row["asset"] = asset_name(rel)
+        if doc.kind == "pdf":
+            text = pdf_text(raw / rel)
+            if text is not None:
+                text_rel = Path("text") / rel.with_suffix(".txt")
+                (data / text_rel).parent.mkdir(parents=True, exist_ok=True)
+                (data / text_rel).write_text(text, encoding="utf-8")
+                row.update(text=text_rel.as_posix(), text_chars=len(text.strip()))
         row["fetched_at"] = datetime.now(UTC).isoformat(timespec="seconds")
         if fetched % 25 == 0:
             _write_manifest(manifest_path, manifest)
@@ -155,13 +209,14 @@ def crawl(
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--data", type=Path, required=True)
-    ap.add_argument("--tabs", default="mki,aag", help="tabs whose documents are fetched (others are only listed)")
+    ap.add_argument("--raw", type=Path, required=True, help="where this run's new documents go")
+    ap.add_argument("--tabs", default="mki", help="tabs whose documents are fetched (others are only listed)")
     ap.add_argument("--states", default="", help="comma-separated state ids (default: all)")
     ap.add_argument("--max-docs", type=int, default=None)
     args = ap.parse_args(argv)
     only = {s for s in args.states.split(",") if s} or None
     try:
-        summary = crawl(args.data, Polite(), set(args.tabs.split(",")), only, args.max_docs)
+        summary = crawl(args.data, args.raw, Polite(), set(args.tabs.split(",")), only, args.max_docs)
     except RuntimeError as exc:
         write_status(args.data, False, error=str(exc))
         print(f"failed: {exc}")
