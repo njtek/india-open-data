@@ -16,6 +16,7 @@ every run, so the repository does not grow with each day's list pages).
 | `inr/` | RBI's net forward position (IMF copy of RBI's reserves template, from 2007) and NSDL's monthly FPI net investment (from 2002), for FXForecaster's USD/INR models | 23:37 Sunday, backup 04:37 Monday |
 | `mandi/` | Agmarknet daily wholesale (mandi) prices from data.gov.in, every market row, from December 2026 | 13:17 and 20:47 daily |
 | `agri/` | ERA5 soil moisture at one point in each main rabi state (Open-Meteo, from 2000), Brent crude in US dollars and rupees (FRED, from 2000) and CWC weekly reservoir storage (from April 2026), for PricePulseIndia's CPI forecast | 08:17 Saturday, backup 12:47 |
+| `bullion/` | Gold and silver prices in India, from the NAVs of gold and silver ETFs (AMFI), from each ETF's start | 23:07 Monday to Friday, backup 07:37 next day |
 
 Each folder has a `status.json`: `finished_at` (UTC), and `ok`, which is true only when the run
 read every list and page it meant to. Readers should check it before trusting the day's data.
@@ -79,6 +80,15 @@ read every list and page it meant to. Readers should check it before trusting th
 - `commodity_daily.csv`: per date and commodity, the number of markets and the median and mean modal price.
 - data.gov.in serves only the current day, so history starts with the first run and grows daily.
   The workflow needs a free data.gov.in key in the `DATA_GOV_API_KEY` repository secret.
+
+### `bullion/`
+
+- `etf_daily.csv`: date, metal (`gold` or `silver`), AMFI scheme code and name, NAV (Rs per unit), for every
+  ETF that holds the metal itself (funds of funds and savings funds are left out).
+- `monthly.csv`: per month and metal, `change_pct`, the median over ETFs of the log-% change in the month's
+  mean NAV on the previous month's, with the number of ETFs and trading days. The running month is month to date.
+- Daily NAVs come from AMFI's `NAVAll.txt`. An ETF's history (first seen, or after a gap of more than five
+  days) comes once from mfapi.in, a keyless copy of AMFI's NAV history.
 
 ## Reading the data
 
