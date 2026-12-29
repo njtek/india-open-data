@@ -70,3 +70,11 @@ def test_old_plain_text_is_gzipped(tmp_path: Path) -> None:
     row = next(json.loads(line) for line in (data / "documents.jsonl").read_text().splitlines() if "old.pdf" in line)
     assert row["text"] == "text/a/x.txt.gz"
     assert gzip.decompress((data / row["text"]).read_bytes()) == b"hello"
+
+
+def test_scores_are_not_published(tmp_path: Path) -> None:
+    data = tmp_path / "data"
+    (data / "derived").mkdir(parents=True)
+    (data / "derived" / "forecast_scores.csv").write_text("x")
+    crawl(data, tmp_path / "raw", _getter([]), tabs=set(), only_states={"64"})
+    assert not (data / "derived").exists()

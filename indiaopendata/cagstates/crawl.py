@@ -118,7 +118,7 @@ def pdf_text(pdf: Path) -> str | None:
 
 
 def fetch_order(doc: Document) -> tuple[int, int]:
-    """Year-end (March) reports first, newest year first: they are what the scores need."""
+    """Year-end (March) reports first, newest year first: they hold the full-year figures."""
     year = int(doc.fiscal_year[:4]) if doc.fiscal_year else 0
     return (0 if doc.label.lower().startswith("march") else 1, -year)
 
@@ -149,6 +149,7 @@ def crawl(
             old.with_suffix(".txt.gz").write_bytes(gzip.compress(old.read_bytes(), mtime=0))
             old.unlink()
             row["text"] = str(row["text"]) + ".gz"
+    shutil.rmtree(data / "derived", ignore_errors=True)  # scores are no longer published here
     if (data / "raw").exists():  # the first preview kept files on the data branch; they now go to the release
         shutil.rmtree(data / "raw")
         for row in manifest.values():
