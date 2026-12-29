@@ -151,19 +151,23 @@ def _known(desc: str) -> bool:
 
 def _rows(table: str) -> list[tuple[str, list[float]]]:
     """(description, figures) per line. Some reports print a line's figures on the line above or below its
-    words; a line of figures alone is given to the neighbouring line of words that has none."""
+    words, or on the second line of a description that wraps; such figures go to the known line."""
     rows = [split_line(line) for line in table.splitlines() if line.strip()]
     words = [bool(re.search(r"[A-Za-z]{3}", d)) for d, _ in rows]
     used = [False] * len(rows)
     out = []
     for i, (desc, numbers) in enumerate(rows):
-        if not words[i]:
+        if not words[i] or used[i]:
             continue
         if len(numbers) < 2 and _known(desc):
             for j in (i - 1, i + 1):
                 if 0 <= j < len(rows) and not words[j] and not used[j] and len(rows[j][1]) >= 2:
                     numbers, used[j] = rows[j][1], True
                     break
+            else:
+                j = i + 1  # a wrapped description: "Grants-in-aid and" / "contribution   22281.01 ..."
+                if j < len(rows) and words[j] and len(rows[j][1]) >= 2 and not _known(rows[j][0]):
+                    desc, numbers, used[j] = f"{desc} {rows[j][0]}", rows[j][1], True
         out.append((desc, numbers))
     return out
 

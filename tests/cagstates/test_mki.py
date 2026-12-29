@@ -60,3 +60,19 @@ def test_figures_printed_above_their_words_and_totals_after_parts() -> None:
     assert parse_items(headed + "Revenue receipts (net)  10.00 5.00 50.00\n")["revenue_receipts"]["be"] == 100.0
     assert items["tax_revenue"]["actual"] == 94633.28
     assert items["capital_receipts"] == {"be": 18779.63, "actual": 17077.78, "pct": 90.94}
+
+
+def test_wrapped_descriptions_keep_their_figures() -> None:
+    text = (
+        "1  Revenue Receipts        189887.54  227953.36  120.05\n"
+        "a) Tax Revenue\n"
+        "   (i+ii+iii+iv+v+vi+vii)  146781.00  176890.00  120.51\n"
+        "   State's share of union taxes   20003.85  24752.99  123.74\n"
+        "c) Grants-in-aid and\n"
+        "   contribution            22281.01   36867.49  165.47\n"
+        "2  Capital Receipts        61653.67   43497.17   70.55\n"
+    )
+    items = parse_items(text)
+    assert items["tax_revenue"]["be"] == 146781.0
+    assert items["grants"]["actual"] == 36867.49
+    assert items["union_tax_share"]["be"] == 20003.85

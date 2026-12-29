@@ -120,6 +120,13 @@ read every list and page it meant to. Readers should check it before trusting th
   March report: supplementary if issued, else preliminary) and `error_pct` = (actual - BE) / BE x 100.
 - `derived/forecast_scores.csv`: per state and revenue line: years, bias (mean error), mean absolute error,
   spread (standard deviation) and worst miss, ranked by mean absolute error, without 2020-21.
+- `derived/quality_by_year.csv`: per state and year, from the year-end actuals: own revenue share, grant share,
+  tax spread (how evenly own tax comes from GST, stamps, land revenue, sales tax, excise and other taxes), capex
+  share of spending, committed spending (salaries, pension, interest) and interest as shares of revenue receipts,
+  subsidies as a share of revenue spending, capex over the fiscal deficit and capex actual over budget.
+- `derived/quality_scores.csv`: per state, those measures averaged from 2018-19 (when CAG's reports start printing
+  the line items), own tax growth over the same years, each as a percentile among states (100 = best), and a
+  `revenue_score` and `spending_score` with ranks. Own revenue share carries half the revenue score.
 - Each run fetches up to 1,300 new files, year-end reports first, so the first weeks fill in the history.
 - These are CAG's monthly figures, before audit; the audited Finance Accounts can differ.
 
