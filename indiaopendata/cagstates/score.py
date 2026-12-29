@@ -6,8 +6,9 @@ Reads `parsed/mki.jsonl` and writes:
 - `derived/forecast_errors.csv`: per state, fiscal year and revenue line, the Budget Estimate, the actual
   for the full year and the error, (actual - BE) / BE in percent. Positive means revenue beat the budget.
 - `derived/forecast_scores.csv`: per state and revenue line, over the years held: `years`, `bias` (mean
-  error), `mae` (mean absolute error), `spread` (standard deviation of the error), `worst` (largest miss)
-  and `rank` (1 = smallest mean absolute error). 2020-21 is left out of the scores (the pandemic year).
+  error), `mae` (mean absolute error), `median_abs`, `spread` (standard deviation of the error), `worst` (largest miss)
+  and `rank` (1 = smallest mean absolute error). 2020-21 (the pandemic year) and the years a state was
+  split (Andhra Pradesh and Telangana 2014-15, Jammu and Kashmir 2019-20) are left out of the scores.
 
 The full-year actual is taken from the latest year-end report for that year: the supplementary March
 report when CAG has issued one, else the preliminary one. These are CAG's monthly figures, before the
@@ -29,12 +30,25 @@ from pathlib import Path
 LINES = ("revenue_receipts", "own_revenue", "own_tax", "non_tax", "central_transfers", "union_tax_share", "grants")
 REPORT_RANK = {"march_sup": 3, "march_pre": 2, "march": 1}
 SKIP_YEARS = {"2020-21"}
+# Years a state was split mid-year, so its budget covers a different territory from its accounts.
+SPLIT_YEARS = {
+    ("Andhra Pradesh", "2014-15"),
+    ("Telangana", "2014-15"),
+    ("Jammu and Kashmir State (Upto 30-Oct-2019)", "2019-20"),
+}
 PLAUSIBLE = (0.3, 3.0)  # actual / BE outside this is a parse or data error, not a forecast
+
+
+def consistent(v: dict[str, float]) -> bool:
+    """True unless the line's printed percentage of actual to BE disagrees with its two figures (a misread)."""
+    if "pct" not in v or v["be"] <= 0:
+        return True
+    return abs(v["actual"] / v["be"] * 100 - v["pct"]) <= 1.5
 
 
 def _pair(items: dict[str, dict[str, float]], key: str) -> tuple[float, float] | None:
     v = items.get(key)
-    if not isinstance(v, dict) or "be" not in v:
+    if not isinstance(v, dict) or "be" not in v or not consistent(v):
         return None
     return v["be"], v["actual"]
 
@@ -46,11 +60,17 @@ def _sum(*pairs: tuple[float, float] | None) -> tuple[float, float] | None:
 
 
 def revenue_lines(items: dict[str, dict[str, float]]) -> dict[str, tuple[float, float]]:
+    """The revenue lines scored. Where a report prints no total for revenue receipts, or no own-tax line,
+    they are added up from their parts."""
     tax, share = _pair(items, "tax_revenue"), _pair(items, "union_tax_share")
-    own_tax = (tax[0] - share[0], tax[1] - share[1]) if tax and share else None
+    own_tax = _pair(items, "own_tax_revenue")
+    if own_tax is None and tax and share:
+        own_tax = (tax[0] - share[0], tax[1] - share[1])
+    if tax is None and own_tax and share:
+        tax = _sum(own_tax, share)
     non_tax, grants = _pair(items, "non_tax_revenue"), _pair(items, "grants")
     lines = {
-        "revenue_receipts": _pair(items, "revenue_receipts"),
+        "revenue_receipts": _pair(items, "revenue_receipts") or _sum(tax, non_tax, grants),
         "own_tax": own_tax,
         "non_tax": non_tax,
         "own_revenue": _sum(own_tax, non_tax),
@@ -65,10 +85,13 @@ def year_end_reports(records: list[dict]) -> dict[tuple[str, str], dict]:
     """{(state, fiscal year): the record of the year's latest year-end report}."""
     best: dict[tuple[str, str], dict] = {}
     for r in records:
-        if r["report"] not in REPORT_RANK or not r["fiscal_year"] or "revenue_receipts" not in r["items"]:
+        if r["report"] not in REPORT_RANK or not r["fiscal_year"] or r.get("wrong_state"):
+            continue
+        total = revenue_lines(r["items"]).get("revenue_receipts")
+        if total is None:
             continue
         key = (r["state"], r["fiscal_year"])
-        rank = (REPORT_RANK[r["report"]], len(r["items"]), r["items"]["revenue_receipts"]["actual"])
+        rank = (REPORT_RANK[r["report"]], len(r["items"]), total[1])
         if key not in best or rank > best[key]["_rank"]:
             best[key] = {**r, "_rank": rank}
     return best
@@ -98,7 +121,7 @@ def errors(records: list[dict]) -> list[dict]:
 def scores(rows: list[dict]) -> list[dict]:
     grouped: dict[tuple[str, str], list[dict]] = {}
     for row in rows:
-        if row["fiscal_year"] not in SKIP_YEARS:
+        if row["fiscal_year"] not in SKIP_YEARS and (row["state"], row["fiscal_year"]) not in SPLIT_YEARS:
             grouped.setdefault((row["line"], row["state"]), []).append(row)
     out = []
     for (line, state), group in grouped.items():
@@ -113,6 +136,7 @@ def scores(rows: list[dict]) -> list[dict]:
                 "last_year": max(g["fiscal_year"] for g in group),
                 "bias": round(statistics.fmean(errs), 2),
                 "mae": round(statistics.fmean(abs(e) for e in errs), 2),
+                "median_abs": round(statistics.median(abs(e) for e in errs), 2),
                 "spread": round(statistics.stdev(errs), 2) if len(errs) > 1 else 0.0,
                 "worst": worst["error_pct"],
                 "worst_year": worst["fiscal_year"],

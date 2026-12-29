@@ -6,7 +6,7 @@ Files under `--data` (published to the data branch):
 - `pages/<state>.html`, `pages/<state>-archive.html`, `pages/states.html`: the list pages, newest copy only.
 - `documents.jsonl`: every document the pages list, one per line. Once held: `path`, `sha256`, `bytes`,
   `asset` (the release asset that holds the file) and, for PDFs, `text` (the text file) and `text_chars`.
-- `text/<state>/<tab>/<fiscal year>/<file>.txt`: each PDF's text, read by `pdftotext -layout`.
+- `text/<state>/<tab>/<fiscal year>/<file>.txt.gz`: each PDF's text, read by `pdftotext -layout`, gzipped.
 - `status.json`: when the run finished, how many documents are listed and held, and any failures.
 
 Files under `--raw` (this run's new documents only, byte for byte, at the document's `path`): the
@@ -21,6 +21,7 @@ megabytes (Accounts at a Glance) or tens of megabytes (Finance Accounts) a state
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import re
@@ -142,6 +143,12 @@ def crawl(
         states = [s for s in states if s.id in only_states]
     manifest_path = data / "documents.jsonl"
     manifest = _read_manifest(manifest_path)
+    for row in manifest.values():  # text was first kept uncompressed
+        old = data / str(row.get("text", ""))
+        if old.suffix == ".txt" and old.is_file():
+            old.with_suffix(".txt.gz").write_bytes(gzip.compress(old.read_bytes(), mtime=0))
+            old.unlink()
+            row["text"] = str(row["text"]) + ".gz"
     if (data / "raw").exists():  # the first preview kept files on the data branch; they now go to the release
         shutil.rmtree(data / "raw")
         for row in manifest.values():
@@ -186,9 +193,9 @@ def crawl(
         if doc.kind == "pdf":
             text = pdf_text(raw / rel)
             if text is not None:
-                text_rel = Path("text") / rel.with_suffix(".txt")
+                text_rel = Path("text") / rel.with_suffix(".txt.gz")
                 (data / text_rel).parent.mkdir(parents=True, exist_ok=True)
-                (data / text_rel).write_text(text, encoding="utf-8")
+                (data / text_rel).write_bytes(gzip.compress(text.encode("utf-8"), mtime=0))
                 row.update(text=text_rel.as_posix(), text_chars=len(text.strip()))
         row["fetched_at"] = datetime.now(UTC).isoformat(timespec="seconds")
         if fetched % 25 == 0:

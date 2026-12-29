@@ -45,3 +45,28 @@ def test_doc_path_is_unique_and_safe() -> None:
     assert path.parts[:3] == ("andhra-pradesh", "mki", "2018-19")
     assert path.name.endswith("-MKI_MAR_Suppl_.pdf") and len(path.name.split("-")[0]) == 8
     assert asset_name(path) == "mki_andhra-pradesh_2018-19.zip"
+
+
+def test_old_plain_text_is_gzipped(tmp_path: Path) -> None:
+    import gzip
+
+    data = tmp_path / "data"
+    (data / "text" / "a").mkdir(parents=True)
+    (data / "text" / "a" / "x.txt").write_text("hello", encoding="utf-8")
+    (data / "documents.jsonl").write_text(
+        json.dumps(
+            {
+                "url": "https://x/old.pdf",
+                "state": "A",
+                "tab": "mki",
+                "fiscal_year": "",
+                "label": "",
+                "text": "text/a/x.txt",
+            }
+        )
+        + "\n"
+    )
+    crawl(data, tmp_path / "raw", _getter([]), tabs=set(), only_states={"64"})
+    row = next(json.loads(line) for line in (data / "documents.jsonl").read_text().splitlines() if "old.pdf" in line)
+    assert row["text"] == "text/a/x.txt.gz"
+    assert gzip.decompress((data / row["text"]).read_bytes()) == b"hello"

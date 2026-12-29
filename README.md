@@ -75,7 +75,7 @@ read every list and page it meant to. Readers should check it before trusting th
   label as printed, address. Monthly Key Indicators are fetched; the other tabs are listed only.
 - The source files are kept byte for byte on the [`cag-states-raw`](../../releases/tag/cag-states-raw) release,
   one zip per state, tab and fiscal year (`asset` in `documents.jsonl`; `path` is the file inside the zip and
-  under `<state>/<tab>/<fiscal year>/`). Their text is in `text/`, at the same path with `.txt`.
+  under `<state>/<tab>/<fiscal year>/`). Their text is in `text/`, at the same path with `.txt.gz`.
 - `parsed/mki.jsonl`: one record per state and report: `month`, `report` (`monthly`, `march_pre`, `march_sup`,
   `march`) and `items`, each line of the first table as `{"be", "actual"}` in rupees crore. Items: revenue
   receipts and their parts (tax revenue, GST, stamps, land revenue, sales tax, state excise, share of Union taxes,
