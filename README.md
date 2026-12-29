@@ -19,7 +19,7 @@ every run, so the repository does not grow with each day's list pages).
 | `agri/` | ERA5 soil moisture at one point in each main rabi state (Open-Meteo, from 2000), Brent crude in US dollars and rupees (FRED, from 2000) and CWC weekly reservoir storage (from April 2026), for PricePulseIndia's CPI forecast | 08:17 Saturday, backup 12:47 |
 | `bullion/` | Gold and silver prices in India, from the NAVs of gold and silver ETFs (AMFI), from each ETF's start | 23:07 Monday to Friday, backup 07:37 next day |
 | `agmarknet/` | Agmarknet's monthly state-wise wholesale price changes for food items without another daily feed (edible oils, sugar, atta, ghee, fish, eggs and others), from January 2023 | 13:37 daily |
-| `cag-states/` | CAG's Monthly Key Indicators for 31 states and UTs (Budget Estimate and actual to date for receipts, spending and deficits), from 2009-10 | 10:17 Monday |
+| `cag-states/` | CAG's Monthly Key Indicators for 31 states and UTs (Budget Estimate and actual to date for receipts, spending and deficits), from 2009-10 | 09:47 on the 27th of each month |
 
 Each folder has a `status.json`: `finished_at` (UTC), and `ok`, which is true only when the run
 read every list and page it meant to. Readers should check it before trusting the day's data.
@@ -116,7 +116,8 @@ read every list and page it meant to. Readers should check it before trusting th
   spending (interest, salaries, pension, subsidy, the rest), capital spending, spending by sector (general,
   social, economic; revenue and capital), loans and advances, and the revenue, fiscal and primary balances.
   Lines the parser does not name are kept under `other`.
-- Each run fetches up to 1,300 new files, year-end reports first, so the first weeks fill in the history.
+- Each run fetches up to 2,000 new files, year-end reports first. States post a month's report about four weeks
+  after it ends, mostly between the 13th and the 23rd, so the run on the 27th picks most of them up.
 - These are CAG's monthly figures, before audit; the audited Finance Accounts can differ.
 
 ## Reading the data
