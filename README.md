@@ -17,6 +17,7 @@ every run, so the repository does not grow with each day's list pages).
 | `mandi/` | Agmarknet daily wholesale (mandi) prices from data.gov.in, every market row, from December 2026 | 13:17 and 20:47 daily |
 | `agri/` | ERA5 soil moisture at one point in each main rabi state (Open-Meteo, from 2000), Brent crude in US dollars and rupees (FRED, from 2000) and CWC weekly reservoir storage (from April 2026), for PricePulseIndia's CPI forecast | 08:17 Saturday, backup 12:47 |
 | `bullion/` | Gold and silver prices in India, from the NAVs of gold and silver ETFs (AMFI), from each ETF's start | 23:07 Monday to Friday, backup 07:37 next day |
+| `agmarknet/` | Agmarknet's monthly state-wise wholesale price changes for food items without another daily feed (edible oils, sugar, atta, ghee, fish, eggs and others), from January 2023 | 13:37 daily |
 
 Each folder has a `status.json`: `finished_at` (UTC), and `ok`, which is true only when the run
 read every list and page it meant to. Readers should check it before trusting the day's data.
@@ -89,6 +90,14 @@ read every list and page it meant to. Readers should check it before trusting th
   mean NAV on the previous month's, with the number of ETFs and trading days. The running month is month to date.
 - Daily NAVs come from AMFI's `NAVAll.txt`. An ETF's history (first seen, or after a gap of more than five
   days) comes once from mfapi.in, a keyless copy of AMFI's NAV history.
+
+### `agmarknet/`
+
+- `changes.csv`: month, commodity, Agmarknet commodity id, `change_pct` (median over states priced in both
+  months of the log-% change on the month before), `yoy_pct` (the same on a year earlier, as a %), `states`.
+  The running month is month to date.
+- From Agmarknet 2.0's monthly state-wise report (api.agmarknet.gov.in, no key). The first run reads every month
+  from January 2023; later runs read the last two months again.
 
 ## Reading the data
 

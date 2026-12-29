@@ -19,6 +19,11 @@ Source: Agmarknet, Directorate of Marketing and Inspection, Ministry of Agricult
 published on the Open Government Data Platform India (https://data.gov.in) under the Government Open
 Data License - India. Rows are kept as served; `commodity_daily.csv` is computed from them.
 
+## Agmarknet monthly report (`agmarknet/`)
+
+Source: Agmarknet, Directorate of Marketing and Inspection, Ministry of Agriculture and Farmers Welfare
+(https://agmarknet.gov.in). `changes.csv` holds changes computed from its state-wise monthly prices.
+
 ## Exchange rates (`fx/`)
 
 Source: European Central Bank euro reference rates, as served by Frankfurter (https://frankfurter.dev),
