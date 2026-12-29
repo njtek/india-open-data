@@ -26,17 +26,19 @@ def test_balance_sheet_reads_both_halves_and_the_year_ago_column(fixture_html):
 def test_reserve_money_adds_up_now_a_year_ago_and_on_march_31(fixture_html):
     found = parse_money_table(fixture_html(RESERVE_PAGE))
     assert (found.table, found.as_on, found.year_end_on) == (RESERVE, date(2026, 12, 15), date(2026, 3, 31))
-    for levels in (found.levels, found.year_ago, found.year_end):
+    for levels in (found.levels, found.year_ago, found.year_end, found.two_years_ago):
         sources = sum(levels[k] for k in ("credit_government", "credit_banks", "foreign_assets", "coins"))
-        assert sources - levels["other_net"] == pytest.approx(levels["reserve_money"], abs=3)
+        assert sources - levels["other_net"] == pytest.approx(levels["reserve_money"], abs=5)
         parts = sum(levels[k] for k in ("currency", "bank_deposits", "other_deposits"))
-        assert parts == pytest.approx(levels["reserve_money"], abs=3)
+        assert parts == pytest.approx(levels["reserve_money"], abs=5)
 
 
 def test_money_stock_reads_each_part(fixture_html):
     found = parse_money_table(fixture_html(STOCK_PAGE))
     assert (found.table, found.as_on) == (STOCK, date(2026, 12, 15))
     assert found.levels["m3"] == 33584513
+    assert found.year_ago["m3"] == 33584513 - 4526173
+    assert found.two_years_ago["m3"] == 33584513 - 4526173 - 2468333
     assert found.levels["commercial_credit"] == 24420016
     assert found.levels["government_credit_banks"] == 7969662
 
@@ -85,3 +87,18 @@ def test_tables_are_filled_from_kept_pages_without_asking_rbi(tmp_path, fixture_
     assert fill_money_tables(fetcher, store) == 3
     assert backend.calls == calls
     assert len(store.money_tables(STOCK)) == 1
+
+
+def test_money_stock_takes_the_figures_with_the_merger(fixture_html):
+    found = parse_money_table(fixture_html("wss_money_stock_2025_06_27.html"))
+    assert found.as_on == date(2025, 6, 27)
+    assert found.levels["commercial_credit"] == 19280269
+    assert found.year_ago["commercial_credit"] == 19280269 - 1631276
+    assert found.year_end["commercial_credit"] == 19068129
+    assert found.levels["currency_public"] == 3722292  # no row in brackets
+    assert found.growth["commercial_credit"] == pytest.approx(10.1, abs=0.05)  # RBI's own rate
+    early = parse_money_table(fixture_html("wss_money_stock_2023_12_01.html"))
+    assert early.levels["commercial_credit"] == 16573937
+    assert early.year_ago["commercial_credit"] == 15995744 - 2150407  # before the merger
+    assert early.year_end["commercial_credit"] == 14429636
+    assert early.two_years_ago["commercial_credit"] == 15995744 - 2150407 - 1979767

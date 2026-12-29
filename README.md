@@ -41,7 +41,7 @@ read every list and page it meant to. Readers should check it before trusting th
   from the reserves template, about four weeks before the same figures reach the Bulletin's `forward_book`.
   `money_balance_sheet`, `money_reserve_money` and `money_money_stock` hold every main line of three WSS tables
   (RBI's Liabilities and Assets, Reserve Money, Money Stock), with the figures a year earlier and, for the last
-  two, on the last March 31. The first page RBI printed for a date is kept.
+  two, two years earlier and on the last March 31. Money stock levels include the July 2023 merger of HDFC on every date. The first page RBI printed for a date is kept.
 
 ### `fx/`
 

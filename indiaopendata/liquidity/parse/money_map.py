@@ -8,7 +8,13 @@
 into their own files, so the forecast's inputs stay as they are. Each record also has the figures a year
 earlier, which RBI prints beside the latest ones: as a column in the first table, and as the
 year-on-year change in the other two. They take the history one year further back. The other two tables
-also print the last March 31, after RBI's revisions, which marks where each fiscal year starts.
+also print the change over the year before that, which gives the level two years earlier, and the last
+March 31, after RBI's revisions, which marks where each fiscal year starts.
+
+From December 2023 to June 2025 the money stock table gave its main figures without the July 2023 merger of
+a non-bank lender (HDFC) into a bank, and the figures with it in brackets on the next row. From July 2025 the
+main figures include it. The levels here always include it, so they do not jump when RBI changed over;
+`growth` is from the main figures, which compare like with like.
 """
 
 from __future__ import annotations
@@ -79,6 +85,7 @@ _LATEST = {BALANCE: 3, RESERVE: 2, STOCK: 2}  # cell with the latest figure
 _YEAR_AGO = 1  # balance sheet: cell with the year-ago figure
 _YEAR_END = 1  # the other two: cell with the figure on the last March 31
 _YEAR_CHANGE = 11  # the other two: cell with the change over the year
+_YEAR_CHANGE_BEFORE = 9  # the other two: cell with the change over the year before that one
 
 
 @dataclass(frozen=True)
@@ -90,6 +97,8 @@ class MoneyTable:
     year_ago_on: date | None = None  # only the balance sheet gives the day
     year_end: dict[str, float] = field(default_factory=dict)  # ₹ crore on the last March 31
     year_end_on: date | None = None  # not in the balance sheet
+    two_years_ago: dict[str, float] = field(default_factory=dict)  # ₹ crore; not in the balance sheet
+    growth: dict[str, float] = field(default_factory=dict)  # % over the year; not in the balance sheet
 
 
 def parse_money_table(html: str) -> MoneyTable:
@@ -109,9 +118,16 @@ def parse_money_table(html: str) -> MoneyTable:
     levels: dict[str, float] = {}
     year_ago: dict[str, float] = {}
     year_end: dict[str, float] = {}
+    two_years_ago: dict[str, float] = {}
+    growth: dict[str, float] = {}
+    last = None  # the row just read, which a row in brackets corrects
     wanted = list(ROWS[table].items())
     for cells in table_rows(page):
         label = cells[0].lower()
+        if last and not label and len(cells) == _WIDTH[table] and cells[_LATEST[table]].startswith("("):
+            _with_merger(cells, last, table, levels, year_ago, year_end)
+            continue
+        last = None
         hit = next((name for name, start in wanted if name not in levels and re.match(start, label)), None)
         if hit is None or len(cells) != _WIDTH[table]:
             continue
@@ -119,18 +135,24 @@ def parse_money_table(html: str) -> MoneyTable:
         if latest is None:
             continue
         levels[hit] = latest
+        last = hit
         if table == BALANCE:
             before = _figure(cells[_YEAR_AGO])
         else:
             change = amount(cells[_YEAR_CHANGE])
             before = None if change is None else latest - change
+            change_before = amount(cells[_YEAR_CHANGE_BEFORE])
+            if before is not None and change_before is not None:
+                two_years_ago[hit] = before - change_before
+            if before:
+                growth[hit] = 100 * (latest / before - 1)
             closing = _figure(cells[_YEAR_END])
             if closing is not None:
                 year_end[hit] = closing
         if before is not None:
             year_ago[hit] = before
     if table == RESERVE:  # RBI once left the headline row empty (May 9, 2025): it is the sum of its parts
-        for found_levels in (levels, year_ago, year_end):
+        for found_levels in (levels, year_ago, year_end, two_years_ago):
             if "reserve_money" not in found_levels and all(name in found_levels for name in _PARTS):
                 found_levels["reserve_money"] = sum(found_levels[name] for name in _PARTS)
     missing = [name for name in ROWS[table] if name not in levels]
@@ -138,7 +160,26 @@ def parse_money_table(html: str) -> MoneyTable:
         raise NotWssTable(f"{table} {dates[column]}: no figure for {', '.join(missing)}")
     if table == BALANCE:
         return MoneyTable(table, dates[column], levels, year_ago, dates[0])
-    return MoneyTable(table, dates[column], levels, year_ago, None, year_end, dates[0])
+    return MoneyTable(table, dates[column], levels, year_ago, None, year_end, dates[0], two_years_ago, growth)
+
+
+def _with_merger(
+    cells: list[str],
+    name: str,
+    table: str,
+    levels: dict[str, float],
+    year_ago: dict[str, float],
+    year_end: dict[str, float],
+) -> None:
+    """Take the figures in brackets. An empty one means the merger changes nothing in that column."""
+    latest, change, closing = (amount(cells[i].strip("()")) for i in (_LATEST[table], _YEAR_CHANGE, _YEAR_END))
+    if latest is None:
+        return
+    levels[name] = latest
+    if change is not None:
+        year_ago[name] = latest - change
+    if closing is not None:
+        year_end[name] = closing
 
 
 def _figure(text: str) -> float | None:
