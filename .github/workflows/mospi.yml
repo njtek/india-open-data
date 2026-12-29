@@ -1,0 +1,72 @@
+name: MoSPI CPI history
+# Keeps the MoSPI CPI and WPI pages that PricePulseIndia's forecast build asks for, in the data branch,
+# folder mospi/, so a forecast rebuild needs no MoSPI download. MoSPI publishes CPI on the 12th and WPI
+# on the 14th; final years are read once, recent years on every run.
+on:
+  schedule:
+    - cron: "17 4 13 * *"  # 09:47 IST on the 13th
+    - cron: "17 4 15 * *"  # 09:47 IST on the 15th, after WPI
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pull:
+    # Reading MoSPI takes a while (hundreds of pages), so it runs outside the data-branch lock
+    # and only the publish job below waits for the other datasets.
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install .
+      - name: Check out the data branch (read only)
+        run: |
+          scripts/data_branch.sh checkout mirror
+          mkdir -p mirror/mospi
+      - name: Read MoSPI
+        id: pull
+        run: python -m indiaopendata.mospi.pull --data mirror/mospi
+      - uses: actions/upload-artifact@v4
+        if: success() || steps.pull.outcome == 'failure'
+        with:
+          name: mospi
+          path: mirror/mospi
+          retention-days: 3
+          if-no-files-found: error
+    outputs:
+      outcome: ${{ steps.pull.outcome }}
+
+  publish:
+    needs: pull
+    if: always() && needs.pull.result != 'cancelled' && needs.pull.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: data-branch
+      cancel-in-progress: false
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the data branch
+        run: scripts/data_branch.sh checkout mirror
+      - uses: actions/download-artifact@v4
+        with:
+          name: mospi
+          path: fresh
+      - name: Publish to the data branch
+        # A failed read still publishes status.json; pages read before the failure are kept.
+        run: |
+          rm -rf mirror/mospi && mv fresh mirror/mospi
+          scripts/data_branch.sh publish mirror "mospi: $(date -u +%FT%TZ)"
+      - if: needs.pull.outputs.outcome == 'failure'
+        run: |
+          echo "::error::Some MoSPI requests failed; see mospi/status.json."
+          exit 1

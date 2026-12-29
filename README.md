@@ -19,6 +19,7 @@ every run, so the repository does not grow with each day's list pages).
 | `agri/` | ERA5 soil moisture at one point in each main rabi state (Open-Meteo, from 2000), Brent crude in US dollars and rupees (FRED, from 2000) and CWC weekly reservoir storage (from April 2026), for PricePulseIndia's CPI forecast | 08:17 Saturday, backup 12:47 |
 | `bullion/` | Gold and silver prices in India, from the NAVs of gold and silver ETFs (AMFI), from each ETF's start | 23:07 Monday to Friday, backup 07:37 next day |
 | `agmarknet/` | Agmarknet's monthly state-wise wholesale price changes for food items without another daily feed (edible oils, sugar, atta, ghee, fish, eggs and others), from January 2023 | 13:37 daily |
+| `mospi/` | MoSPI's CPI (2012=100 groups for 11 years, items and states for recent years, 2024=100 series from 2025) and WPI (2022-23=100), as PricePulseIndia's forecast build asks for them | 09:47 on the 13th and 15th of each month |
 | `cag-states/` | CAG's Monthly Key Indicators for 31 states and UTs (Budget Estimate and actual to date for receipts, spending and deficits), from 2009-10 | 09:47 on the 27th of each month |
 
 Each folder has a `status.json`: `finished_at` (UTC), and `ok`, which is true only when the run
@@ -92,6 +93,15 @@ read every list and page it meant to. Readers should check it before trusting th
   mean NAV on the previous month's, with the number of ETFs and trading days. The running month is month to date.
 - Daily NAVs come from AMFI's `NAVAll.txt`. An ETF's history (first seen, or after a gap of more than five
   days) comes once from mfapi.in, a keyless copy of AMFI's NAV history.
+
+### `mospi/`
+
+- `pages/<endpoint>_<key>.json.gz`: every record of one MoSPI API request (api.mospi.gov.in), all pages joined,
+  as MoSPI served it. `<key>` is the hash PricePulseIndia's MoSPI client gives that request in its disk cache,
+  so its build can read these files as its cache and skip MoSPI.
+- `index.json`: per file, the endpoint, query, record count and when it was read.
+- Years before last year are read once (the 2012=100 series is final); requests that include this year or last
+  year are read again on every run.
 
 ### `agmarknet/`
 
