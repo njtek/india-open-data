@@ -28,3 +28,19 @@ Source: Agmarknet, Directorate of Marketing and Inspection, Ministry of Agricult
 
 Source: European Central Bank euro reference rates, as served by Frankfurter (https://frankfurter.dev),
 converted by it to a US dollar base. They are for information only, not for trading.
+
+## Farm and fuel signals (`agri/`)
+
+- Soil moisture: Copernicus ERA5 reanalysis, as served by Open-Meteo (https://open-meteo.com) under
+  CC BY 4.0. Monthly means are computed from its hourly values.
+- Crude oil: Brent from the IMF's Primary Commodity Prices and the rupee from the Federal Reserve's H.10
+  release, both as served by FRED, Federal Reserve Bank of St. Louis (https://fred.stlouisfed.org).
+  `brent_inr` is computed from them.
+- Reservoirs: Central Water Commission, Ministry of Jal Shakti, weekly reservoir storage bulletin
+  (https://cwc.gov.in). Only the Table-01 figures are kept, not the bulletins.
+
+## Gold and silver ETF NAVs (`bullion/`)
+
+Source: Association of Mutual Funds in India (https://www.amfiindia.com), the daily NAVs that each mutual fund
+publishes there, with past NAVs as served by mfapi.in (https://www.mfapi.in). They are for information only,
+not for trading or for valuing an investment.

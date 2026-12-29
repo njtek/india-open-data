@@ -1,0 +1,39 @@
+name: Gold and silver prices
+# Adds the day's gold and silver ETF NAVs (AMFI) to the data branch, folder bullion/, for PricePulseIndia's
+# gold and silver jewellery nowcast. AMFI posts the day's NAVs late in the evening; the second run is a backup.
+on:
+  schedule:
+    - cron: "37 17 * * 1-5"  # 23:07 IST
+    - cron: "7 2 * * 2-6"    # 07:37 IST, backup
+  workflow_dispatch:
+
+concurrency:
+  group: data-branch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install .
+      - name: Check out the data branch
+        run: scripts/data_branch.sh checkout mirror
+      - name: Read AMFI
+        id: pull
+        run: python -m indiaopendata.bullion.pull --data mirror/bullion
+      - name: Publish to the data branch
+        # A failed read still publishes status.json, so readers see that it failed.
+        if: success() || steps.pull.outcome == 'failure'
+        run: |
+          scripts/data_branch.sh publish mirror "bullion: $(date -u +%FT%TZ)"
