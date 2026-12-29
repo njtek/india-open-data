@@ -45,6 +45,12 @@ Source: Association of Mutual Funds in India (https://www.amfiindia.com), the da
 publishes there, with past NAVs as served by mfapi.in (https://www.mfapi.in). They are for information only,
 not for trading or for valuing an investment.
 
+## MoSPI CPI and WPI (`mospi/`)
+
+Source: Ministry of Statistics and Programme Implementation, Government of India, eSankhyiki API
+(https://api.mospi.gov.in), Consumer Price Index and Wholesale Price Index. The records are kept as MoSPI served
+them. Nothing here is official: for any decision, use MoSPI's own releases.
+
 ## CAG state accounts (`cag-states/` and the `cag-states-raw` release)
 
 Source: Office of the Comptroller and Auditor General of India and the State Accountants General
