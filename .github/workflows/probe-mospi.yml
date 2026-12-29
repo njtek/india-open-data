@@ -1,0 +1,19 @@
+name: Probe MoSPI (temporary)
+on:
+  push:
+    branches: [feat/mospi-cpi-history]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Ask MoSPI
+        run: |
+          for u in \
+            "https://api.mospi.gov.in/api/cpi/getCPIIndex?base_year=2012&year=2024&state_code=99&Format=JSON&limit=200&page=1" \
+            "https://api.mospi.gov.in/api/cpi/getCPIData?base_year=2024&series=Current&year=2025,2026&limit=100&state_code=1&Format=JSON&page=1" \
+            "https://api.mospi.gov.in/api/wpi/getWpiRecords?base_year=2022-23&year=2026&Format=JSON&limit=200&page=1"; do
+            code=$(curl -sS -o body.json -w '%{http_code}' --max-time 60 -A "india-open-data/0.1" "$u" || echo fail)
+            echo "$code $(wc -c < body.json) bytes  $u"
+            python3 -c "import json;d=json.load(open('body.json'));print('keys',list(d)[:6] if isinstance(d,dict) else type(d));m=d.get('meta_data') if isinstance(d,dict) else None;print('meta',m);r=d.get('data') if isinstance(d,dict) else d;print('rows',len(r) if isinstance(r,list) else r)" || head -c 300 body.json
+          done
