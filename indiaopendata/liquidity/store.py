@@ -15,6 +15,7 @@ from typing import Any
 from indiaopendata.liquidity.parse.calendars import FxSwap, GSecWeek, TBillAuction
 from indiaopendata.liquidity.parse.forwards import ForwardBook
 from indiaopendata.liquidity.parse.mmo import MoneyMarketOperations, Operation
+from indiaopendata.liquidity.parse.money_map import MoneyTable
 from indiaopendata.liquidity.parse.outstanding import OutstandingList, OutstandingSecurity
 from indiaopendata.liquidity.parse.wss import RbiBalanceSheet, ReserveMoney
 
@@ -112,6 +113,18 @@ class Store:
 
     def reserve_money(self) -> list[ReserveMoney]:
         return [_decode(ReserveMoney, row) for row in self._read("wss_reserve_money")]
+
+    # The full money tables of the WSS, for LiquidityLens's Money map page: one file per table, one row per date.
+    def save_money_table(self, found: MoneyTable, page_id: int) -> None:
+        """Keep the first page RBI printed for a date. It prints each fortnight's table again a week later,
+        and has once put an old date on a newer table (June 12, 2026), which must not replace the real one."""
+        name = f"money_{found.table}"
+        kept = next((r for r in self._read(name) if r["as_on"] == found.as_on.isoformat()), None)
+        if kept is None or page_id <= kept["page_id"]:
+            self._upsert(name, "as_on", [{**_encode(found), "page_id": page_id}])
+
+    def money_tables(self, table: str) -> list[MoneyTable]:
+        return [_decode(MoneyTable, row) for row in self._read(f"money_{table}")]
 
     def forward_books(self) -> list[ForwardBook]:
         return [_decode(ForwardBook, row) for row in self._read("forward_book")]

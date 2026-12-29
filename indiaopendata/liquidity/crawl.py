@@ -24,6 +24,7 @@ from indiaopendata.liquidity.parse.cga import NotCgaAccounts, parse_cga_accounts
 from indiaopendata.liquidity.parse.forwards import NotForwardBook, parse_forward_book
 from indiaopendata.liquidity.parse.listing import ListedRelease, form_fields, parse_press_release_list
 from indiaopendata.liquidity.parse.mmo import NotMoneyMarketOperations, parse_mmo
+from indiaopendata.liquidity.parse.money_map import STOCK, parse_money_table
 from indiaopendata.liquidity.parse.notices import parse_notice
 from indiaopendata.liquidity.parse.outstanding import NotOutstandingList, parse_outstanding
 from indiaopendata.liquidity.parse.release import parse_release
@@ -155,13 +156,37 @@ WSS_GAP_TO_STOP = 40  # pages in a row with no table: past the newest published 
 def read_wss_page(fetcher: PoliteFetcher, store: Store, page_id: int, max_age_s: float | None = None) -> str:
     """Fetch one WSS page and keep it if it is one of the two tables used. Returns what it held."""
     html = fetcher.get(wss_page_url(page_id), max_age_s=max_age_s).text()
+    money = save_money_table(store, html, page_id)
     for kind, parse in (("wss_rbi_balance", parse_rbi_balance_sheet), ("wss_reserve_money", parse_reserve_money)):
         try:
             store.save_dated(kind, parse(html), page_id)
             return kind
         except NotWssTable:
             continue
-    return "table" if "crore" in html.lower() else "empty"
+    return "table" if money or "crore" in html.lower() else "empty"
+
+
+def save_money_table(store: Store, html: str, page_id: int) -> bool:
+    """Keep the page's full table when it is one the Money map page uses."""
+    try:
+        store.save_money_table(parse_money_table(html), page_id)
+        return True
+    except NotWssTable:
+        return False
+
+
+FEW_TABLES = 20  # fewer fortnights of money stock than this: read them from the kept pages
+
+
+def fill_money_tables(fetcher: PoliteFetcher, store: Store) -> int:
+    """Read the money tables from WSS pages already kept, with no request to RBI. Returns tables read.
+    The forecast's own WSS records are left as they are."""
+    read = 0
+    for page_id, kind in sorted(store.wss_pages().items()):
+        kept = fetcher.latest(wss_page_url(page_id)) if kind != "empty" else None
+        if kept is not None:
+            read += save_money_table(store, kept.text(), page_id)
+    return read
 
 
 def crawl_wss(fetcher: PoliteFetcher, store: Store, max_pages: int, oldest: date, forward: bool = True) -> Counter:
@@ -441,6 +466,7 @@ def main(argv: list[str] | None = None) -> None:
     store = Store(args.data)
     if args.reparse:
         counts = reparse(fetcher, store)
+        counts["money_tables"] = fill_money_tables(fetcher, store)
     elif args.only:
         kinds = tuple(ReleaseKind(k.strip()) for k in args.only.split(","))
         counts = crawl(fetcher, store, _month(args.start), end, today, args.max_releases, kinds)
@@ -457,6 +483,8 @@ def main(argv: list[str] | None = None) -> None:
             args.backfill_releases,
             args.backfill_wss_pages,
         )
+        if len(store.money_tables(STOCK)) < FEW_TABLES:  # added after most pages were read: use the kept pages
+            counts["money_tables"] = fill_money_tables(fetcher, store)
         if not args.skip_outstanding:
             outstanding = crawl_outstanding(fetcher, store)
             counts.update({f"outstanding_{k}": v for k, v in outstanding.items()})
