@@ -1,7 +1,8 @@
 # india-open-data
 
-Open mirrors of public Reserve Bank of India pages and Agmarknet mandi prices, and the records parsed
-from them, refreshed every day by GitHub Actions. The code is MIT licensed. The data is RBI's: see [DATA_NOTICE.md](DATA_NOTICE.md).
+Open mirrors of public Reserve Bank of India pages, Agmarknet mandi prices and CAG's state accounts, and the
+records parsed from them, refreshed by GitHub Actions. The code is MIT licensed. The data belongs to its sources:
+see [DATA_NOTICE.md](DATA_NOTICE.md).
 
 ## Datasets
 
@@ -15,6 +16,7 @@ every run, so the repository does not grow with each day's list pages).
 | `fx/` | Exchange rates per US dollar (Frankfurter, ECB reference rates), from November 2026 | 21:37 Monday to Friday, backup 06:37 next day |
 | `inr/` | RBI's net forward position (IMF copy of RBI's reserves template, from 2007) and NSDL's monthly FPI net investment (from 2002), for FXForecaster's USD/INR models | 23:37 Sunday, backup 04:37 Monday |
 | `mandi/` | Agmarknet daily wholesale (mandi) prices from data.gov.in, every market row, from December 2026 | 13:17 and 20:47 daily |
+| `cag-states/` | CAG's Monthly Key Indicators for 31 states and UTs (Budget Estimate and actual to date for receipts, spending and deficits), from 2009-10, and each state's revenue forecast errors | 10:17 Monday |
 
 Each folder has a `status.json`: `finished_at` (UTC), and `ok`, which is true only when the run
 read every list and page it meant to. Readers should check it before trusting the day's data.
@@ -66,6 +68,28 @@ read every list and page it meant to. Readers should check it before trusting th
 - data.gov.in serves only the current day, so history starts with the first run and grows daily.
   The workflow needs a free data.gov.in key in the `DATA_GOV_API_KEY` repository secret.
 
+### `cag-states/`
+
+- `documents.jsonl`: every document on CAG's State Accounts Report page, current and archive, for every state:
+  tab (`mki` Monthly Key Indicators, `aag` Accounts at a Glance, `finance`, `appropriation`, `faaa`), fiscal year,
+  label as printed, address. Monthly Key Indicators are fetched; the other tabs are listed only.
+- The source files are kept byte for byte on the [`cag-states-raw`](../../releases/tag/cag-states-raw) release,
+  one zip per state, tab and fiscal year (`asset` in `documents.jsonl`; `path` is the file inside the zip and
+  under `<state>/<tab>/<fiscal year>/`). Their text is in `text/`, at the same path with `.txt`.
+- `parsed/mki.jsonl`: one record per state and report: `month`, `report` (`monthly`, `march_pre`, `march_sup`,
+  `march`) and `items`, each line of the first table as `{"be", "actual"}` in rupees crore. Items: revenue
+  receipts and their parts (tax revenue, GST, stamps, land revenue, sales tax, state excise, share of Union taxes,
+  other taxes, non-tax revenue, grants), capital receipts (loan recoveries, other receipts, borrowings), revenue
+  spending (interest, salaries, pension, subsidy, the rest), capital spending, spending by sector (general,
+  social, economic; revenue and capital), loans and advances, and the revenue, fiscal and primary balances.
+  Lines the parser does not name are kept under `other`.
+- `derived/forecast_errors.csv`: per state, year and revenue line, Budget Estimate, full-year actual (latest
+  March report: supplementary if issued, else preliminary) and `error_pct` = (actual - BE) / BE x 100.
+- `derived/forecast_scores.csv`: per state and revenue line: years, bias (mean error), mean absolute error,
+  spread (standard deviation) and worst miss, ranked by mean absolute error, without 2020-21.
+- Each run fetches up to 1,300 new files, year-end reports first, so the first weeks fill in the history.
+- These are CAG's monthly figures, before audit; the audited Finance Accounts can differ.
+
 ## Reading the data
 
 One file over HTTPS, no token needed:
@@ -88,6 +112,8 @@ pip install -e ".[dev]"
 python -m indiaopendata.rbiregs.mirror --out mirror/rbi-regs --back-to 2025 --docs 5
 python -m indiaopendata.liquidity.crawl --data mirror/liquidity --max-releases 5
 DATA_GOV_API_KEY=... python -m indiaopendata.mandi.pull --data mirror/mandi
+python -m indiaopendata.cagstates.crawl --data mirror/cag-states --raw raw-new --states 64 --max-docs 5
+python -m indiaopendata.cagstates.mki --data mirror/cag-states && python -m indiaopendata.cagstates.score --data mirror/cag-states
 pytest -q
 ```
 

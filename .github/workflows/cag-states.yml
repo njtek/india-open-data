@@ -37,6 +37,11 @@ jobs:
         id: pull
         run: |
           python -m indiaopendata.cagstates.crawl --data mirror/cag-states --raw raw-new --max-docs 1300
+      - name: Read the tables and score the budgets
+        if: success() || steps.pull.outcome == 'failure'
+        run: |
+          python -m indiaopendata.cagstates.mki --data mirror/cag-states
+          python -m indiaopendata.cagstates.score --data mirror/cag-states
       - name: Add new files to the release
         id: upload
         if: success() || steps.pull.outcome == 'failure'

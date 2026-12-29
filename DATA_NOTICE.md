@@ -23,3 +23,12 @@ Data License - India. Rows are kept as served; `commodity_daily.csv` is computed
 
 Source: European Central Bank euro reference rates, as served by Frankfurter (https://frankfurter.dev),
 converted by it to a US dollar base. They are for information only, not for trading.
+
+## CAG state accounts (`cag-states/` and the `cag-states-raw` release)
+
+Source: Office of the Comptroller and Auditor General of India and the State Accountants General
+(https://cag.gov.in/en/state-accounts-report). CAG's copyright policy allows its material to be reproduced
+free of charge, accurately and not in a misleading context, with the source prominently acknowledged; it
+does not cover material marked as a third party's copyright. The documents on the release are kept byte for
+byte as CAG served them; `text/` is their text, `parsed/` the figures read from it and `derived/` figures
+computed from those. Nothing here is official: for any decision, read the original on CAG's website.

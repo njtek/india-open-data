@@ -24,7 +24,7 @@ TABS = {
     "monthly key indicators": "mki",
     "fa&aa data": "faaa",
 }
-YEAR = re.compile(r"^\s*(20\d\d)\s*[-–]\s*(\d\d)(\d\d)?\s*$")
+YEAR = re.compile(r"^\s*((?:19|20)\d\d)\s*[-–]\s*(\d\d)(\d\d)?\s*$")
 
 
 @dataclass(frozen=True)
