@@ -34,7 +34,9 @@ jobs:
         run: scripts/data_branch.sh checkout mirror
       - name: Read CAG
         id: pull
-        run: python -m indiaopendata.cagstates.crawl --data mirror/cag-states ${{ github.event_name == 'push' && '--max-docs 6 --states 64,93' || '' }}
+        run: |
+          python -m indiaopendata.cagstates.crawl --data mirror/cag-states ${{ github.event_name == 'push' && '--max-docs 6 --states 64,93' || '' }}
       - name: Publish to the data branch
         if: success() || steps.pull.outcome == 'failure'
-        run: scripts/data_branch.sh publish mirror "cag-states: $(date -u +%FT%TZ)"
+        run: |
+          scripts/data_branch.sh publish mirror "cag-states: $(date -u +%FT%TZ)"
