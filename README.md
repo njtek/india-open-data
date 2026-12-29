@@ -19,7 +19,7 @@ every run, so the repository does not grow with each day's list pages).
 | `agri/` | ERA5 soil moisture at one point in each main rabi state (Open-Meteo, from 2000), Brent crude in US dollars and rupees (FRED, from 2000) and CWC weekly reservoir storage (from April 2026), for PricePulseIndia's CPI forecast | 08:17 Saturday, backup 12:47 |
 | `bullion/` | Gold and silver prices in India, from the NAVs of gold and silver ETFs (AMFI), from each ETF's start | 23:07 Monday to Friday, backup 07:37 next day |
 | `agmarknet/` | Agmarknet's monthly state-wise wholesale price changes for food items without another daily feed (edible oils, sugar, atta, ghee, fish, eggs and others), from January 2023 | 13:37 daily |
-| `cag-states/` | CAG's Monthly Key Indicators for 31 states and UTs (Budget Estimate and actual to date for receipts, spending and deficits), from 2009-10, and each state's revenue forecast errors | 10:17 Monday |
+| `cag-states/` | CAG's Monthly Key Indicators for 31 states and UTs (Budget Estimate and actual to date for receipts, spending and deficits), from 2009-10 | 10:17 Monday |
 
 Each folder has a `status.json`: `finished_at` (UTC), and `ok`, which is true only when the run
 read every list and page it meant to. Readers should check it before trusting the day's data.
@@ -116,17 +116,6 @@ read every list and page it meant to. Readers should check it before trusting th
   spending (interest, salaries, pension, subsidy, the rest), capital spending, spending by sector (general,
   social, economic; revenue and capital), loans and advances, and the revenue, fiscal and primary balances.
   Lines the parser does not name are kept under `other`.
-- `derived/forecast_errors.csv`: per state, year and revenue line, Budget Estimate, full-year actual (latest
-  March report: supplementary if issued, else preliminary) and `error_pct` = (actual - BE) / BE x 100.
-- `derived/forecast_scores.csv`: per state and revenue line: years, bias (mean error), mean absolute error,
-  spread (standard deviation) and worst miss, ranked by mean absolute error, without 2020-21.
-- `derived/quality_by_year.csv`: per state and year, from the year-end actuals: own revenue share, grant share,
-  tax spread (how evenly own tax comes from GST, stamps, land revenue, sales tax, excise and other taxes), capex
-  share of spending, committed spending (salaries, pension, interest) and interest as shares of revenue receipts,
-  subsidies as a share of revenue spending, capex over the fiscal deficit and capex actual over budget.
-- `derived/quality_scores.csv`: per state, those measures averaged from 2018-19 (when CAG's reports start printing
-  the line items), own tax growth over the same years, each as a percentile among states (100 = best), and a
-  `revenue_score` and `spending_score` with ranks. Own revenue share carries half the revenue score.
 - Each run fetches up to 1,300 new files, year-end reports first, so the first weeks fill in the history.
 - These are CAG's monthly figures, before audit; the audited Finance Accounts can differ.
 
@@ -153,7 +142,7 @@ python -m indiaopendata.rbiregs.mirror --out mirror/rbi-regs --back-to 2025 --do
 python -m indiaopendata.liquidity.crawl --data mirror/liquidity --max-releases 5
 DATA_GOV_API_KEY=... python -m indiaopendata.mandi.pull --data mirror/mandi
 python -m indiaopendata.cagstates.crawl --data mirror/cag-states --raw raw-new --states 64 --max-docs 5
-python -m indiaopendata.cagstates.mki --data mirror/cag-states && python -m indiaopendata.cagstates.score --data mirror/cag-states
+python -m indiaopendata.cagstates.mki --data mirror/cag-states
 pytest -q
 ```
 
