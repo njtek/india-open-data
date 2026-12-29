@@ -1,5 +1,5 @@
 name: CAG state accounts
-# Mirrors CAG's State Accounts Report documents (Monthly Key Indicators, Accounts at a Glance) into the
+# Mirrors CAG's State Accounts Report (every document listed; Monthly Key Indicators fetched) into the
 # data branch, folder cag-states/. CAG adds each state's month about six weeks after it ends.
 on:
   schedule:
