@@ -1,0 +1,40 @@
+name: CAG state accounts
+# Mirrors CAG's State Accounts Report documents (Monthly Key Indicators, Accounts at a Glance) into the
+# data branch, folder cag-states/. CAG adds each state's month about six weeks after it ends.
+on:
+  schedule:
+    - cron: "47 4 * * 1"   # 10:17 IST Monday
+  workflow_dispatch:
+  push:
+    # Preview runs while the first PR is open; removed before it merges.
+    branches: [feat/cag-state-accounts]
+    paths: ["indiaopendata/cagstates/**", ".github/workflows/cag-states.yml"]
+
+concurrency:
+  group: data-branch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install .
+      - name: Check out the data branch
+        run: scripts/data_branch.sh checkout mirror
+      - name: Read CAG
+        id: pull
+        run: python -m indiaopendata.cagstates.crawl --data mirror/cag-states ${{ github.event_name == 'push' && '--max-docs 6 --states 64,93' || '' }}
+      - name: Publish to the data branch
+        if: success() || steps.pull.outcome == 'failure'
+        run: scripts/data_branch.sh publish mirror "cag-states: $(date -u +%FT%TZ)"
