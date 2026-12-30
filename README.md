@@ -20,7 +20,7 @@ every run, so the repository does not grow with each day's list pages).
 | `bullion/` | Gold and silver prices in India, from the NAVs of gold and silver ETFs (AMFI), from each ETF's start | 23:07 Monday to Friday, backup 07:37 next day |
 | `agmarknet/` | Agmarknet's monthly state-wise wholesale price changes for food items without another daily feed (edible oils, sugar, atta, ghee, fish, eggs and others), from January 2023 | 13:37 daily |
 | `agmarknet-arrivals/` | Agmarknet's monthly mandi arrivals (tonnes) for onion, potato and tomato in the main districts, from January 2018 | 15:07 daily |
-| `mospi/` | MoSPI's CPI (2012=100 groups and items for 11 years, states for recent years, 2024=100 series from 2025) and WPI (2022-23=100), as PricePulseIndia's forecast build asks for them | 09:47 on the 13th and 15th of each month |
+| `mospi/` | MoSPI's CPI (2012=100 groups and items for 11 years, states for recent years, WPI back to 1994 on its old bases, 2024=100 series from 2025) and WPI (2022-23=100), as PricePulseIndia's forecast build asks for them | 09:47 on the 13th and 15th of each month |
 | `cag-states/` | CAG's Monthly Key Indicators for 31 states and UTs (Budget Estimate and actual to date for receipts, spending and deficits), from 2009-10 | 09:50 on the 27th of each month (started by the njtek/app-job-trigger Worker) |
 
 Each folder has a `status.json`: `finished_at` (UTC), and `ok`, which is true only when the run

@@ -28,8 +28,10 @@ def test_request_plan_copies_the_build():
     assert all(q["limit"] == 100 and q["Format"] == "JSON" for q in new)
     wpi = [(q["base_year"], q["year"]) for e, q, _ in plan if "wpi" in e]
     assert wpi[:3] == [("2022-23", 2024), ("2022-23", 2025), ("2022-23", 2026)]
-    assert [y for b, y in wpi if b == "2011-12"] == list(range(2015, 2026))
-    assert wpi[-1] == ("2022-23", 2023)
+    assert [y for b, y in wpi if b == "2011-12"] == [*range(2015, 2026), *range(2012, 2015)]
+    assert ("2022-23", 2023) in wpi
+    assert [y for b, y in wpi if b == "1993-94"] == list(range(1994, 2006))
+    assert [y for b, y in wpi if b == "2004-05"] == list(range(2005, 2016))
 
 
 def test_final_years_are_not_read_again():
