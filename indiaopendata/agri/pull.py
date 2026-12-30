@@ -3,8 +3,8 @@
 python -m indiaopendata.agri.pull --data mirror/agri
 
 Two parts, each kept even when the other fails:
-- Soil moisture: ERA5 reanalysis from Open-Meteo's archive (no key), monthly means of the 0-7 cm and
-  7-28 cm layers at points in the main growing areas of the CPI crops, from 2000 (a new point reads its
+- Soil moisture: ERA5-Land reanalysis from Open-Meteo's archive (no key; one model for all years),
+  monthly means of the 0-7 cm and 7-28 cm layers at points in the main growing areas of the CPI crops, from 2000 (a new point reads its
   whole history). Later runs re-read the last 3 months
   (ERA5 lags about five days and is revised).
 - Crude oil: Brent (US$/bbl, IMF monthly average) and the rupee (Rs per US$, Federal Reserve H.10)
@@ -36,7 +36,12 @@ USER_AGENT = "india-open-data/0.1 (open mirror of public data; +https://github.c
 SOIL_URL = (
     "https://archive-api.open-meteo.com/v1/archive?latitude={lat}&longitude={lon}&start_date={start}"
     "&end_date={end}&daily=soil_moisture_0_to_7cm_mean,soil_moisture_7_to_28cm_mean&timezone=Asia%2FKolkata"
+    "&models={model}"
 )
+# One model for the whole history. Open-Meteo advises a single model (ERA5 or ERA5-Land) for data over
+# decades; its default can mix in ECMWF IFS (available from 2017), and recent dry-season months read far
+# above their 2000-on normal in the mixed series.
+SOIL_MODEL = "era5_land"
 FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=POILBREUSDM,EXINUS&cosd=2000-01-01"
 
 SOIL_FIRST_YEAR = 2000
@@ -67,7 +72,7 @@ RABI_POINTS: dict[str, tuple[float, float]] = {
     "west_bengal": (23.20, 88.00),
     "odisha": (20.30, 84.50),
 }
-SOIL_FIELDS = ["month", "state", "sm_0_7cm", "sm_7_28cm"]
+SOIL_FIELDS = ["month", "state", "sm_0_7cm", "sm_7_28cm", "model"]
 
 Fetch = Callable[[str], bytes]
 
@@ -138,7 +143,8 @@ def monthly_soil(payload: dict) -> dict[str, tuple[float, float]]:
 
 def pull_soil(data: Path, fetch: Fetch, today: date) -> dict:
     path = data / "soil_moisture.csv"
-    rows = {(r["month"], r["state"]): r for r in _read_csv(path)}
+    # Rows from another model are dropped, so their points read their whole history again.
+    rows = {(r["month"], r["state"]): r for r in _read_csv(path) if r.get("model") == SOIL_MODEL}
     end = today - timedelta(days=6)  # ERA5 lag
     held = {s for _, s in rows}
     done, failed = 0, []
@@ -148,13 +154,14 @@ def pull_soil(data: Path, fetch: Fetch, today: date) -> dict:
         try:
             # Daily means, the whole range in one request: hourly arrays by year hit Open-Meteo's
             # rate limit on a first full read (ten states from 2000).
-            url = SOIL_URL.format(lat=lat, lon=lon, start=first.isoformat(), end=end.isoformat())
+            url = SOIL_URL.format(lat=lat, lon=lon, start=first.isoformat(), end=end.isoformat(), model=SOIL_MODEL)
             for month, (a, b) in monthly_soil(json.loads(fetch(url))).items():
                 rows[(month, state)] = {
                     "month": month,
                     "state": state,
                     "sm_0_7cm": f"{a:.4f}",
                     "sm_7_28cm": f"{b:.4f}",
+                    "model": SOIL_MODEL,
                 }
             done += 1
         except Exception as exc:  # one state failing keeps the others
