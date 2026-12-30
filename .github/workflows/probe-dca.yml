@@ -12,10 +12,9 @@ jobs:
       - name: probe
         run: |
           set +e
-          curl -s -m 30 https://api.ceda.ashoka.edu.in/documentation/swagger-ui-init.js -o /tmp/s.js; wc -c /tmp/s.js
-          grep -o '"/[a-zA-Z_/{}-]*": *{' /tmp/s.js | sort -u | head -80
-          grep -oi 'termsOfService[^,]*\|"license"[^}]*' /tmp/s.js | head
-          curl -s -m 30 -c /tmp/jar https://fcainfoweb.nic.in/reports/report_menu_web.aspx -o /tmp/f.html
-          grep -oi '<input[^>]*>\|<select[^>]*>\|<option[^>]*>[^<]*\|<form[^>]*>' /tmp/f.html | grep -vi 'VIEWSTATE\|EVENTVALIDATION' | head -80
-          grep -oi 'robots[^>]*' /tmp/f.html | head -3
-          curl -s -m 30 https://fcainfoweb.nic.in/robots.txt | head -20
+          for u in https://dca.ceda.ashoka.edu.in/ https://dca.ceda.ashoka.edu.in/README.html https://dca-dev.ceda.ashoka.edu.in/; do
+            code=$(curl -s -m 90 -L -o /tmp/r -w "%{http_code} %{time_total}" "$u"); echo "$code $u $(wc -c < /tmp/r)"
+            grep -oi '<title>[^<]*\|<script[^>]*src="[^"]*"\|href="[^"]*"' /tmp/r | sort -u | head -30
+            grep -oi '[a-z_/.-]*\(api\|download\|csv\)[a-z_/.?=-]*' /tmp/r | sort -u | head -30
+          done
+          curl -s -m 30 https://dca.ceda.ashoka.edu.in/robots.txt | head
