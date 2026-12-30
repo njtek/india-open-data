@@ -14,15 +14,16 @@ jobs:
           KEY: ${{ secrets.DATA_GOV_API_KEY }}
         run: |
           set +e
-          for by in 1993-94 1981-82; do for y in 1995 2000 2005; do
-            curl -s -m 60 -o /tmp/m -w "mospi wpi $by $y %{http_code} %{size_download}\n" "https://api.mospi.gov.in/api/wpi/getWpiRecords?base_year=$by&year=$y&Format=JSON&limit=3"; head -c 300 /tmp/m; echo
-          done; done
-          curl -s -m 60 -o /tmp/m "https://api.mospi.gov.in/api/wpi/getWpiRecords?base_year=2004-05&year=2006&Format=JSON&limit=200"
+          B=https://api.mospi.gov.in/api/wpi/getWpiRecords
+          curl -s -m 60 "$B?base_year=1993-94&year=1997&Format=JSON&limit=200&page=1" -o /tmp/a
           python3 -c "
-          import json; d=json.load(open('/tmp/m'))['data']; print(len(d)); print(sorted({(r.get('major_group'),r.get('group')) for r in d})[:30])"
-          curl -s -m 60 -L -o /tmp/w.xls -w "rbi xls %{http_code} %{size_download} %{url_effective}\n" https://rbidocs.rbi.org.in/rdocs/Publications/DOCs/69100.xls; head -c 300 /tmp/w.xls | tr '\n' '|'; echo
-          curl -s -m 60 -L -o /tmp/p -w "dgi page %{http_code} %{size_download}\n" https://data.gov.in/resource/rainfall-all-india-and-its-departure-normal-during-monsoon-session-june-sept-1901-2019
-          grep -o '[0-9a-f]\{8\}-[0-9a-f]\{4\}-[0-9a-f]\{4\}-[0-9a-f]\{4\}-[0-9a-f]\{12\}' /tmp/p | sort | uniq -c | sort -rn | head -5
-          for id in $(grep -o '[0-9a-f]\{8\}-[0-9a-f]\{4\}-[0-9a-f]\{4\}-[0-9a-f]\{4\}-[0-9a-f]\{12\}' /tmp/p | sort | uniq -c | sort -rn | head -3 | awk '{print $2}'); do
-            curl -s -m 60 -o /tmp/r -w "api $id %{http_code} %{size_download}\n" "https://api.data.gov.in/resource/$id?api-key=$KEY&format=json&limit=3"; head -c 700 /tmp/r; echo
+          import json; d=json.load(open('/tmp/a')); print({k:v for k,v in d.items() if k!='data'}); r=d['data']; print(len(r));
+          import collections; print(collections.Counter((x.get('major_group'),x.get('group')) for x in r if not x.get('item')).most_common(40))"
+          for q in "major_group=PRIMARY%20ARTICLE" "group=FOOD%20ARTICLES" "item=null"; do
+            curl -s -m 60 "$B?base_year=1993-94&year=1997&Format=JSON&limit=200&$q" -o /tmp/b; python3 -c "
+          import json; d=json.load(open('/tmp/b')); print('$q', {k:v for k,v in d.items() if k!='data'}, len(d.get('data',[])), d.get('data',[{}])[:1])"
           done
+          curl -s -m 60 "$B?base_year=2011-12&year=2013&Format=JSON&limit=200" -o /tmp/c; python3 -c "
+          import json,collections; d=json.load(open('/tmp/c')); print({k:v for k,v in d.items() if k!='data'}); r=d['data']; print(collections.Counter((x.get('majorgroup'),x.get('group')) for x in r if not x.get('item')).most_common(20))"
+          curl -s -m 60 "https://api.data.gov.in/resource/af34a228-2b53-4044-89c9-5f73412d7823?api-key=$KEY&format=json&limit=200" -o /tmp/r; python3 -c "
+          import json; d=json.load(open('/tmp/r')); print(d.get('total'), [f['id'] for f in d.get('field',[])]); print(d['records'][:3]); print(d['records'][-3:])"
