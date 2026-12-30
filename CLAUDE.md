@@ -7,6 +7,7 @@ Read [CODEQUALITY.md](CODEQUALITY.md) before you plan work. This repository is p
 - `indiaopendata/liquidity/`: crawler, parsers and JSONL store, shared with LiquidityLens (keep in step); `finish.py` writes `status.json`.
 - `indiaopendata/mandi/pull.py`: data.gov.in Agmarknet daily snapshot into `mandi/` (read by PricePulseIndia).
 - `indiaopendata/agmarknet/pull.py`: Agmarknet 2.0 monthly state-wise report for extra CPI food items into `agmarknet/` (read by PricePulseIndia).
+- `indiaopendata/agmarknet/arrivals.py`: Agmarknet 2.0 monthly mandi arrivals for onion, potato, tomato (district panel) into `agmarknet-arrivals/` (read by PricePulseIndia).
 - `indiaopendata/fx/pull.py`: Frankfurter daily USD rates into `fx/` (for FXForecaster).
 - `indiaopendata/bullion/pull.py`: gold and silver ETF NAVs (AMFI, mfapi.in history) into `bullion/` (read by PricePulseIndia).
 - `indiaopendata/mospi/pull.py`: MoSPI CPI and WPI API pages, keyed like PricePulseIndia's MoSPI cache, into `mospi/` (keep its request plan in step with PricePulseIndia's build).
@@ -15,6 +16,6 @@ Read [CODEQUALITY.md](CODEQUALITY.md) before you plan work. This repository is p
 - `indiaopendata/cagstates/`: CAG State Accounts Report into `cag-states/`: `crawl.py` (pages, documents, text), `mki.py` (Monthly Key Indicators table). Source files go to the `cag-states-raw` release via `scripts/cag_raw_release.sh`.
 - `indiaopendata/prune.py`: keeps only the newest copy of list pages.
 - `scripts/data_branch.sh`: check out and publish the single-commit `data` branch; refuses a publish that loses files.
-- Workflows: `rbi-regs.yml`, `liquidity.yml`, `mandi.yml`, `fx.yml`, `inr.yml`, `agri.yml`, `bullion.yml`, `agmarknet.yml`, `cag-states.yml`, `mospi.yml` (share the `data-branch` concurrency group; `mospi.yml` only for its publish job), `ci.yml`.
+- Workflows: `rbi-regs.yml`, `liquidity.yml`, `mandi.yml`, `fx.yml`, `inr.yml`, `agri.yml`, `bullion.yml`, `agmarknet.yml`, `arrivals.yml`, `cag-states.yml`, `mospi.yml` (share the `data-branch` concurrency group; `mospi.yml` and `arrivals.yml` only for their publish jobs), `ci.yml`.
 
 Test: `pip install -e ".[dev]" && ruff check . && ruff format --check . && pytest -q`

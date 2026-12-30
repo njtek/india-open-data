@@ -19,6 +19,7 @@ every run, so the repository does not grow with each day's list pages).
 | `agri/` | ERA5 soil moisture at one point in each main rabi state (Open-Meteo, from 2000), Brent crude in US dollars and rupees (FRED, from 2000), for PricePulseIndia's CPI forecast | 08:17 Saturday, backup 12:47 |
 | `bullion/` | Gold and silver prices in India, from the NAVs of gold and silver ETFs (AMFI), from each ETF's start | 23:07 Monday to Friday, backup 07:37 next day |
 | `agmarknet/` | Agmarknet's monthly state-wise wholesale price changes for food items without another daily feed (edible oils, sugar, atta, ghee, fish, eggs and others), from January 2023 | 13:37 daily |
+| `agmarknet-arrivals/` | Agmarknet's monthly mandi arrivals (tonnes) for onion, potato and tomato in the main districts, from January 2018 | 15:07 daily |
 | `mospi/` | MoSPI's CPI (2012=100 groups for 11 years, items and states for recent years, 2024=100 series from 2025) and WPI (2022-23=100), as PricePulseIndia's forecast build asks for them | 09:47 on the 13th and 15th of each month |
 | `cag-states/` | CAG's Monthly Key Indicators for 31 states and UTs (Budget Estimate and actual to date for receipts, spending and deficits), from 2009-10 | 09:50 on the 27th of each month (started by the njtek/app-job-trigger Worker) |
 
@@ -107,6 +108,18 @@ read every list and page it meant to. Readers should check it before trusting th
   The running month is month to date.
 - From Agmarknet 2.0's monthly state-wise report (api.agmarknet.gov.in, no key). The first run reads every month
   from January 2023; later runs read the last two months again.
+
+### `agmarknet-arrivals/`
+
+- `monthly.csv`: month, commodity (onion, potato, tomato), `yoy_pct` (panel arrivals on a year earlier, over
+  markets that reported both months), `districts`, `tonnes`. A month appears once every panel district is read.
+- `district_months.csv`: the same per district (`now_t`, `ago_t`, `all_t` tonnes, `markets`).
+- `districts.json`: the panel, the districts that held most arrivals in the newest month and a year before it
+  (up to 15, until 80%).
+- From Agmarknet 2.0's market-wise monthly arrivals report (api.agmarknet.gov.in, no key), which answers one
+  district at a time. Requests go one a second (the report refuses bursts). The first runs fill January 2018 onwards within a
+  45-minute budget each; later runs read
+  the last two finished months again.
 
 ### `cag-states/`
 
