@@ -27,6 +27,18 @@ def soil_payload(months):
     return {"hourly": {"time": times, "soil_moisture_0_to_7cm": a, "soil_moisture_7_to_28cm": b}}
 
 
+def test_monthly_soil_reads_daily_means():
+    payload = {
+        "daily": {
+            "time": ["2026-10-01", "2026-10-02", "2026-11-01"],
+            "soil_moisture_0_to_7cm_mean": [0.2, 0.4, 0.1],
+            "soil_moisture_7_to_28cm_mean": [0.3, None, 0.5],
+        }
+    }
+    got = monthly_soil(payload)
+    assert got == {"2026-10": (0.2, 0.3), "2026-11": (0.1, 0.5)}
+
+
 def test_monthly_soil_means_and_skips_gaps():
     payload = soil_payload(["2026-10"])
     payload["hourly"]["soil_moisture_0_to_7cm"].append(None)
@@ -71,7 +83,7 @@ def test_run_walks_bulletin_numbers_and_keeps_parts_apart(tmp_path, monkeypatch)
     assert status["crude"]["note"] == "down"
     # Soil history starts in 2000 on the first run, one request per year.
     soil_calls = [u for u in asked if "open-meteo" in u]
-    assert "start_date=2000-01-01" in soil_calls[0] and len(soil_calls) == 27
+    assert "start_date=2000-01-01" in soil_calls[0] and len(soil_calls) == 1  # one request per state
     lines = (tmp_path / "reservoirs.csv").read_text().splitlines()
     assert len(lines) == 1 + 12 and lines[-1].startswith("2026-12-24,123,all_india,166")
 

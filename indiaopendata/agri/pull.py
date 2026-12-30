@@ -36,7 +36,7 @@ from indiaopendata.status import write_status
 USER_AGENT = "india-open-data/0.1 (open mirror of public data; +https://github.com/njtek/india-open-data)"
 SOIL_URL = (
     "https://archive-api.open-meteo.com/v1/archive?latitude={lat}&longitude={lon}&start_date={start}"
-    "&end_date={end}&hourly=soil_moisture_0_to_7cm,soil_moisture_7_to_28cm&timezone=Asia%2FKolkata"
+    "&end_date={end}&daily=soil_moisture_0_to_7cm_mean,soil_moisture_7_to_28cm_mean&timezone=Asia%2FKolkata"
 )
 FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=POILBREUSDM,EXINUS&cosd=2000-01-01"
 CWC_URL = "https://rsms.cwc.gov.in/admin/storage/bulletins/bulletin-{d:%d-%m-%Y}-{n}.pdf"
@@ -119,13 +119,17 @@ def _month_start(d: date, back: int = 0) -> date:
 
 
 def monthly_soil(payload: dict) -> dict[str, tuple[float, float]]:
-    """Month -> mean volumetric soil moisture (m3/m3) of the two layers, from Open-Meteo's hourly arrays."""
-    hourly = payload.get("hourly") or {}
+    """Month -> mean volumetric soil moisture (m3/m3) of the two layers, from Open-Meteo's daily means
+    (or hourly arrays)."""
+    if payload.get("daily"):
+        block, suffix = payload["daily"], "_mean"
+    else:
+        block, suffix = payload.get("hourly") or {}, ""
     sums: dict[str, list[float]] = {}
     for t, a, b in zip(
-        hourly.get("time", []),
-        hourly.get("soil_moisture_0_to_7cm", []),
-        hourly.get("soil_moisture_7_to_28cm", []),
+        block.get("time", []),
+        block.get(f"soil_moisture_0_to_7cm{suffix}", []),
+        block.get(f"soil_moisture_7_to_28cm{suffix}", []),
         strict=False,
     ):
         if a is None or b is None:
@@ -144,19 +148,17 @@ def pull_soil(data: Path, fetch: Fetch, today: date) -> dict:
     first = date(SOIL_FIRST_YEAR, 1, 1) if not rows else _month_start(end, SOIL_OVERLAP_MONTHS)
     done, failed = 0, []
     for state, (lat, lon) in RABI_POINTS.items():
-        start = first
         try:
-            while start <= end:
-                stop = min(end, date(start.year, 12, 31))
-                url = SOIL_URL.format(lat=lat, lon=lon, start=start.isoformat(), end=stop.isoformat())
-                for month, (a, b) in monthly_soil(json.loads(fetch(url))).items():
-                    rows[(month, state)] = {
-                        "month": month,
-                        "state": state,
-                        "sm_0_7cm": f"{a:.4f}",
-                        "sm_7_28cm": f"{b:.4f}",
-                    }
-                start = stop + timedelta(days=1)
+            # Daily means, the whole range in one request: hourly arrays by year hit Open-Meteo's
+            # rate limit on a first full read (ten states from 2000).
+            url = SOIL_URL.format(lat=lat, lon=lon, start=first.isoformat(), end=end.isoformat())
+            for month, (a, b) in monthly_soil(json.loads(fetch(url))).items():
+                rows[(month, state)] = {
+                    "month": month,
+                    "state": state,
+                    "sm_0_7cm": f"{a:.4f}",
+                    "sm_7_28cm": f"{b:.4f}",
+                }
             done += 1
         except Exception as exc:  # one state failing keeps the others
             failed.append(f"{state}: {exc or type(exc).__name__}")
