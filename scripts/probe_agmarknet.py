@@ -1,32 +1,20 @@
-"""One-off probe: list Agmarknet 2.0 API paths in the site's JS and try arrival endpoints."""
-import json, re, urllib.request
-UA = {"User-Agent": "india-open-data/0.1 (probe)"}
-def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
-        return r.read().decode("utf-8", "replace")
-paths = set()
-try:
-    html = get("https://agmarknet.gov.in/")
-    js = set(re.findall(r'src="([^"]+\.js)"', html))
-    print("js files", len(js))
-    for s in js:
-        u = s if s.startswith("http") else "https://agmarknet.gov.in" + ("" if s.startswith("/") else "/") + s
-        try:
-            t = get(u)
-        except Exception as e:
-            print("js fail", u, e); continue
-        for m in re.findall(r'["`/]((?:[a-z0-9-]+/){0,3}[a-z0-9-]*arriv[a-z0-9-/]*)', t):
-            paths.add(m)
-        for m in re.findall(r'"(price-trend/[a-z0-9-/]+|report[a-z0-9-/]*|dashboard[a-z0-9-/]*)"', t):
-            paths.add(m)
-except Exception as e:
-    print("home fail", e)
-print("paths:", sorted(paths)[:200])
-for p in sorted(paths):
-    if "arriv" not in p: continue
-    u = "https://api.agmarknet.gov.in/v1/" + p.strip("/")
-    try:
-        b = get(u)
-        print("OK", p, b[:300].replace("\n"," "))
-    except Exception as e:
-        print("ERR", p, str(e)[:80])
+"""One-off probe: which fields Agmarknet's monthly report (the endpoint our pull already reads) returns."""
+import json, urllib.request, urllib.parse
+UA = {"User-Agent": "india-open-data/0.1 (open mirror of public data; +https://github.com/njtek/india-open-data)"}
+B = "https://api.agmarknet.gov.in/v1/"
+def get(path, params=None):
+    u = B + path + ("?" + urllib.parse.urlencode(params) if params else "")
+    with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60) as r:
+        return json.loads(r.read().decode("utf-8"))
+f = get("daily-price-arrival/filters").get("data", {})
+print("filter keys", list(f))
+for k, v in f.items():
+    if isinstance(v, list): print(k, len(v), json.dumps(v[:2])[:300])
+onion = next(c["cmdt_id"] for c in f["cmdt_data"] if str(c["cmdt_name"]).strip().lower() == "onion")
+r = get("price-trend/wholesale-prices-monthly", {"report_mode": "Statewise", "commodity": onion, "year": 2025,
+        "month": 11, "state": 0, "district": 0, "export": "false"})
+print("report keys", list(r))
+rows = r.get("rows") or []
+print("row keys", list(rows[0]) if rows else None)
+print(json.dumps(rows[:1])[:800])
+print({k: (v if not isinstance(v, list) else len(v)) for k, v in r.items() if k != "rows"})
