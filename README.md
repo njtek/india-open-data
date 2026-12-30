@@ -114,9 +114,11 @@ read every list and page it meant to. Readers should check it before trusting th
 - `monthly.csv`: month, commodity (onion, potato, tomato), `yoy_pct` (panel arrivals on a year earlier, over
   markets that reported both months), `districts`, `tonnes`. A month appears once every panel district is read.
 - `district_months.csv`: the same per district (`now_t`, `ago_t`, `all_t` tonnes, `markets`).
-- `districts.json`: the panel, the districts that held most arrivals in two sample months (up to 25, until 80%).
+- `districts.json`: the panel, the districts that held most arrivals in the newest month and a year before it
+  (up to 15, until 80%).
 - From Agmarknet 2.0's market-wise monthly arrivals report (api.agmarknet.gov.in, no key), which answers one
-  district at a time. The first runs fill January 2018 onwards within a 45-minute budget each; later runs read
+  district at a time. Requests go one a second (the report refuses bursts). The first runs fill January 2018 onwards within a
+  45-minute budget each; later runs read
   the last two finished months again.
 
 ### `cag-states/`

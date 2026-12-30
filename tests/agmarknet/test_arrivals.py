@@ -72,3 +72,22 @@ def test_run_stops_at_budget(tmp_path, monkeypatch):
     ticks = iter(range(0, 10_000, 1))
     status = run(tmp_path, fake_get([]), date(2026, 12, 30), clock=lambda: next(ticks), budget_s=8)
     assert status["reports_left"] > 0 and status["ok"]
+
+
+def test_http_get_waits_after_too_many_requests(monkeypatch):
+    import io
+    import urllib.error
+
+    answers = [urllib.error.HTTPError("u", 429, "slow down", {}, io.BytesIO(b"")), io.BytesIO(b'{"rows": []}')]
+
+    def fake_open(request, timeout):
+        got = answers.pop(0)
+        if isinstance(got, Exception):
+            raise got
+        return got
+
+    slept = []
+    monkeypatch.setattr(arrivals.urllib.request, "urlopen", fake_open)
+    get = arrivals.http_get(sleep=slept.append)
+    assert get("x", {}) == {"rows": []}
+    assert slept == [arrivals.WAIT_429_S, arrivals.PAUSE_S]

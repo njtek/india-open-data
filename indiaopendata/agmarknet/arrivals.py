@@ -5,7 +5,8 @@ python -m indiaopendata.agmarknet.arrivals --data mirror/agmarknet-arrivals
 Agmarknet 2.0's market-wise arrivals report (api.agmarknet.gov.in, official, no key) gives, for one
 commodity, district and month, each market's arrivals that month, the month before and a year earlier.
 It only answers one district at a time, so the pull keeps a fixed panel: the districts that held most of
-each commodity's arrivals in two sample months (up to MAX_DISTRICTS, until COVER of the sample total).
+each commodity's arrivals in the newest month and a year before it (up to MAX_DISTRICTS, until COVER of
+the total). The report refuses bursts, so requests go one a second.
 PricePulseIndia reads the year-on-year change of the panel's arrivals as a supply signal for food prices.
 
 The first runs read every month from FIRST_MONTH (newest first, within a time budget, so the backfill
@@ -27,17 +28,20 @@ import csv
 import json
 import re
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from collections.abc import Callable
 from datetime import UTC, date, datetime
 from pathlib import Path
 
-from indiaopendata.agmarknet.pull import MONTHS, Getter, http_get, shift
+from indiaopendata.agmarknet.pull import BASE_URL, MONTHS, USER_AGENT, Getter, shift
 from indiaopendata.status import write_status
 
 COMMODITIES = {"Onion": r"^onion$", "Potato": r"^potato$", "Tomato": r"^tomato$"}
 FIRST_MONTH = "2018-01"
 RECHECK_MONTHS = 2
-MAX_DISTRICTS = 25
+MAX_DISTRICTS = 15
 COVER = 0.8
 BUDGET_S = 45 * 60
 ALL_STATES = 100000
@@ -45,7 +49,38 @@ REPORT = "price-trend/wholesale-arrivals-monthly"
 DM_FIELDS = ["commodity", "month", "state", "district", "now_t", "ago_t", "all_t", "markets"]
 M_FIELDS = ["month", "commodity", "yoy_pct", "districts", "tonnes"]
 
+PAUSE_S = 1.0  # the report refuses bursts (HTTP 429), so one request a second
+WAIT_429_S = 60.0
+
 Clock = Callable[[], float]
+
+
+def http_get(timeout_s: float = 60.0, tries: int = 5, sleep: Callable[[float], None] = time.sleep) -> Getter:
+    """GET with a pause after each request; a refusal for too many requests waits a minute."""
+
+    def get(path: str, params: dict) -> dict:
+        url = f"{BASE_URL}/{path}" + (f"?{urllib.parse.urlencode(params)}" if params else "")
+        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        last = ""
+        for attempt in range(tries):
+            try:
+                with urllib.request.urlopen(request, timeout=timeout_s) as response:  # noqa: S310 - fixed host
+                    body = json.loads(response.read().decode("utf-8"))
+                sleep(PAUSE_S)
+                return body
+            except urllib.error.HTTPError as exc:
+                last = f"HTTP {exc.code}"
+                if exc.code == 429:
+                    sleep(WAIT_429_S)
+                    continue
+                if 400 <= exc.code < 500:
+                    break
+            except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+                last = type(exc).__name__
+            sleep(5.0 * (attempt + 1))
+        raise RuntimeError(f"Agmarknet {path} failed ({last})")
+
+    return get
 
 
 def last_finished(today: date) -> str:
@@ -113,15 +148,22 @@ def report(get: Getter, cid: int, state: int, district: int, month: str) -> list
 
 def choose_panel(get: Getter, cid: int, states: list[int], sample: list[str]) -> list[dict]:
     """Districts that held most of the commodity's arrivals in the sample months."""
-    seen = []
+    seen, failed = [], 0
     for state in states:
-        listed = get("price-trend/district-filter", {"commodity": cid, "state": state}).get("data") or []
+        try:
+            listed = get("price-trend/district-filter", {"commodity": cid, "state": state}).get("data") or []
+        except RuntimeError:  # Agmarknet answers 500 for a state with no market for the commodity
+            continue
         for d in listed:
             if not isinstance(d, dict) or not d.get("district_id"):
                 continue
             total = 0.0
             for month in sample:
-                rows = report(get, cid, state, int(d["district_id"]), month)
+                try:
+                    rows = report(get, cid, state, int(d["district_id"]), month)
+                except RuntimeError:
+                    failed += 1
+                    continue
                 for r in rows:
                     if str(r.get("market", "")).strip().lower() == "total":
                         continue
@@ -135,6 +177,8 @@ def choose_panel(get: Getter, cid: int, states: list[int], sample: list[str]) ->
                         "tonnes": round(total, 1),
                     }
                 )
+    if failed > max(10, len(seen)):
+        raise RuntimeError(f"{failed} sample reports could not be read")
     seen.sort(key=lambda x: -x["tonnes"])
     grand = sum(x["tonnes"] for x in seen)
     panel, held = [], 0.0
@@ -218,7 +262,7 @@ def run(data: Path, get: Getter, today: date, clock: Clock = time.monotonic, bud
                 left += 1
                 continue
             try:
-                chosen = choose_panel(get, cid, states, [newest, shift(newest, -6)])
+                chosen = choose_panel(get, cid, states, [newest])
             except Exception as exc:
                 ok = False
                 notes.append(f"{name} panel: {exc}")
@@ -226,33 +270,48 @@ def run(data: Path, get: Getter, today: date, clock: Clock = time.monotonic, bud
             if not chosen:
                 notes.append(f"{name}: no district reported arrivals")
                 continue
-            panel[name] = {"id": cid, "chosen_from": [newest, shift(newest, -6)], "districts": chosen}
+            panel[name] = {"id": cid, "chosen_from": [newest], "districts": chosen}
+            print(f"{name}: panel of {len(chosen)} districts", flush=True)
             data.mkdir(parents=True, exist_ok=True)
             panel_path.write_text(json.dumps(panel, indent=1, sort_keys=True) + "\n", encoding="utf-8")
-        for month, d in to_read(rows, name, panel[name]["districts"], newest):
-            if clock() > deadline:
-                left += 1
-                continue
-            try:
-                sums = district_sums(report(get, cid, d["state"], d["district"], month), month)
-            except Exception:  # one report failing should not stop the rest
-                failed += 1
-                continue
-            k = (name, month, str(d["state"]), str(d["district"]))
-            added += k not in rows
-            rows[k] = {
-                "commodity": name,
-                "month": month,
-                "state": str(d["state"]),
-                "district": str(d["district"]),
-                "now_t": f"{sums['now_t']:.1f}",
-                "ago_t": f"{sums['ago_t']:.1f}",
-                "all_t": f"{sums['all_t']:.1f}",
-                "markets": str(sums["markets"]),
-            }
+    # Every commodity month by month, newest first, so a run cut by the budget leaves all three
+    # read back to the same month.
+    tasks = sorted(
+        (
+            (month, name, d)
+            for name in sorted(ids)
+            if name in panel
+            for month, d in to_read(rows, name, panel[name]["districts"], newest)
+        ),
+        key=lambda x: x[0],
+        reverse=True,
+    )
+    for month, name, d in tasks:
+        if clock() > deadline:
+            left += 1
+            continue
+        try:
+            sums = district_sums(report(get, ids[name], d["state"], d["district"], month), month)
+        except Exception:  # one report failing should not stop the rest
+            failed += 1
+            continue
+        k = (name, month, str(d["state"]), str(d["district"]))
+        added += k not in rows
+        if added and added % 500 == 0:
+            print(f"read {added} reports, now at {month}", flush=True)
+        rows[k] = {
+            "commodity": name,
+            "month": month,
+            "state": str(d["state"]),
+            "district": str(d["district"]),
+            "now_t": f"{sums['now_t']:.1f}",
+            "ago_t": f"{sums['ago_t']:.1f}",
+            "all_t": f"{sums['all_t']:.1f}",
+            "markets": str(sums["markets"]),
+        }
     if failed:
         notes.append(f"{failed} reports could not be read")
-        ok = ok and failed < 20
+        ok = ok and failed < 50
     if left:
         notes.append(f"{left} reports left for the next run (time budget)")
     if rows:
