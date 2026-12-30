@@ -39,7 +39,6 @@ BASE_URL = "https://api.mospi.gov.in"
 USER_AGENT = "india-open-data/0.1 (open mirror of public data; +https://github.com/njtek/india-open-data)"
 # The same constants as PricePulseIndia's build.
 FORECAST_HISTORY_YEARS = 11
-ITEM_HISTORY_YEARS = 3
 STATE_HISTORY_YEARS = (2023, 2024, 2025)
 CPI_2024_PAGE_LIMIT = 100
 RATE_LIMIT_RETRIES = 8
@@ -74,7 +73,7 @@ def cache_name(endpoint: str, query: dict[str, Any]) -> str:
 
 def request_plan(today: date) -> list[Request]:
     groups, _ = cpi_years(today, FORECAST_HISTORY_YEARS)
-    old, new = cpi_years(today, ITEM_HISTORY_YEARS)
+    old, new = cpi_years(today, 3)
     plan: list[Request] = [
         ("/api/cpi/getCPIIndex", {"base_year": "2012", "year": y, "state_code": 99}, 10) for y in groups
     ]
@@ -82,7 +81,9 @@ def request_plan(today: date) -> list[Request]:
         ("/api/cpi/getCPIIndex", {"base_year": "2012", "year": y, "group_code": 0}, 10)
         for y in sorted({*old[-2:], *STATE_HISTORY_YEARS})
     ]
-    plan += [("/api/cpi/getItemIndex", {"base_year": "2012", "year": y}, 22) for y in old]
+    # Item indices over the same years as the groups: the mandi nowcast fits each item's retail
+    # pass-through on them, so the backtest years before 2023 need their own item history.
+    plan += [("/api/cpi/getItemIndex", {"base_year": "2012", "year": y}, 22) for y in groups]
     if new:
         years = ",".join(str(y) for y in new)
         common = {"base_year": "2024", "series": "Current", "year": years, "limit": CPI_2024_PAGE_LIMIT}
