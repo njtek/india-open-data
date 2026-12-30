@@ -1,0 +1,15 @@
+name: Probe Open-Meteo (temporary)
+on:
+  push:
+    branches: [fix/agri-time-budget]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          for q in "daily=soil_moisture_0_to_7cm_mean,soil_moisture_7_to_28cm_mean&start_date=2000-01-01&end_date=2026-12-20" "hourly=soil_moisture_0_to_7cm&start_date=2025-01-01&end_date=2025-12-31"; do
+            u="https://archive-api.open-meteo.com/v1/archive?latitude=30.9&longitude=75.85&$q&timezone=Asia%2FKolkata"
+            s=$(date +%s); code=$(curl -sS -o b.json -w '%{http_code}' --max-time 120 "$u"); e=$(date +%s)
+            echo "== $code $((e-s))s $(wc -c < b.json) bytes $q"; head -c 300 b.json; echo
+          done
