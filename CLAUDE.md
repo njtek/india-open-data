@@ -11,7 +11,7 @@ Read [CODEQUALITY.md](CODEQUALITY.md) before you plan work. This repository is p
 - `indiaopendata/bullion/pull.py`: gold and silver ETF NAVs (AMFI, mfapi.in history) into `bullion/` (read by PricePulseIndia).
 - `indiaopendata/mospi/pull.py`: MoSPI CPI and WPI API pages, keyed like PricePulseIndia's MoSPI cache, into `mospi/` (keep its request plan in step with PricePulseIndia's build).
 - `indiaopendata/inr/pull.py`: RBI forward book (IMF IRFCL) and NSDL monthly FPI flows into `inr/` (for FXForecaster).
-- `indiaopendata/agri/pull.py`: ERA5 soil moisture (Open-Meteo), Brent in rupees (FRED) and CWC reservoir bulletins into `agri/` (for PricePulseIndia).
+- `indiaopendata/agri/pull.py`: ERA5 soil moisture (Open-Meteo) and Brent in rupees (FRED) into `agri/`; no CWC reservoir figures (CWC does not allow republishing) (for PricePulseIndia).
 - `indiaopendata/cagstates/`: CAG State Accounts Report into `cag-states/`: `crawl.py` (pages, documents, text), `mki.py` (Monthly Key Indicators table). Source files go to the `cag-states-raw` release via `scripts/cag_raw_release.sh`.
 - `indiaopendata/prune.py`: keeps only the newest copy of list pages.
 - `scripts/data_branch.sh`: check out and publish the single-commit `data` branch; refuses a publish that loses files.

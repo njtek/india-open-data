@@ -1,6 +1,6 @@
 name: Farm and fuel signals
-# Adds ERA5 soil moisture for the rabi states, Brent crude in rupees and CWC reservoir storage to the data
-# branch, folder agri/, for PricePulseIndia's CPI forecast. Weekly, after CWC's Wednesday-to-Friday bulletin.
+# Adds ERA5 soil moisture for the rabi states and Brent crude in rupees to the data branch, folder agri/, for
+# PricePulseIndia's CPI forecast. Weekly. (No CWC reservoir figures: CWC does not allow them to be republished.)
 on:
   schedule:
     - cron: "47 2 * * 6"   # 08:17 IST Saturday
@@ -30,7 +30,7 @@ jobs:
       - run: pip install .
       - name: Check out the data branch
         run: scripts/data_branch.sh checkout mirror
-      - name: Read Open-Meteo, FRED and CWC
+      - name: Read Open-Meteo and FRED
         id: pull
         run: python -m indiaopendata.agri.pull --data mirror/agri
       - name: Publish to the data branch
