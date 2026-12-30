@@ -1,0 +1,13 @@
+name: probe soil
+on:
+  push:
+    branches: [probe/soil]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/probe_soil.py
