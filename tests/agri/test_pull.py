@@ -64,3 +64,21 @@ def test_run_keeps_parts_apart(tmp_path, monkeypatch):
     asked.clear()
     run(tmp_path, fetch, date(2026, 12, 29))
     assert all("start_date=2026" in u for u in asked if "open-meteo" in u)
+
+
+def test_new_point_reads_its_whole_history(tmp_path, monkeypatch):
+    monkeypatch.setattr(pull, "RABI_POINTS", {"punjab": (30.9, 75.85)})
+    fetch = lambda url: (  # noqa: E731
+        json.dumps(soil_payload(["2026-11"])).encode() if "open-meteo" in url else FRED.encode()
+    )
+    run(tmp_path, fetch, date(2026, 12, 28))
+    monkeypatch.setattr(pull, "RABI_POINTS", {"punjab": (30.9, 75.85), "telangana": (17.6, 79.0)})
+    asked = []
+
+    def fetch2(url):
+        asked.append(url)
+        return fetch(url)
+
+    run(tmp_path, fetch2, date(2026, 12, 29))
+    soil = [u for u in asked if "open-meteo" in u]
+    assert "start_date=2026" in soil[0] and "start_date=2000-01-01" in soil[1]
