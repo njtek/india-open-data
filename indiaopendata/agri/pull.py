@@ -4,9 +4,9 @@ python -m indiaopendata.agri.pull --data mirror/agri
 
 Two parts, each kept even when the other fails:
 - Soil moisture: ERA5-Land reanalysis from Open-Meteo's archive (no key; one model for all years),
-  monthly means of the 0-7 cm and 7-28 cm layers at points in the main growing areas of the CPI crops, from 2000 (a new point reads its
-  whole history). Later runs re-read the last 3 months
-  (ERA5 lags about five days and is revised).
+  monthly means of the 0-7 cm and 7-28 cm layers at points in the main growing areas of the CPI crops,
+  from 2000 (a new point reads its whole history). Later runs re-read the last 3 months (ERA5 lags
+  about five days and is revised).
 - Crude oil: Brent (US$/bbl, IMF monthly average) and the rupee (Rs per US$, Federal Reserve H.10)
   from FRED's keyless CSV, and their product, Brent in rupees. India's crude basket tracks Brent within a
   few dollars. Re-read whole each run (small, and revised).
