@@ -1,10 +1,9 @@
 name: CAG state accounts
 # Mirrors CAG's State Accounts Report (every document listed; Monthly Key Indicators fetched) into the
 # data branch, folder cag-states/. States post each month's report about four weeks after it ends, mostly
-# between the 13th and the 23rd of the next month, so this runs once a month after that.
+# between the 13th and the 23rd of the next month, so this runs once a month after that: the njtek/app-job-trigger
+# Worker starts it at 09:50 IST on the 27th (GitHub's own timer can run hours late). Run it by hand any time.
 on:
-  schedule:
-    - cron: "17 4 27 * *"   # 09:47 IST on the 27th
   workflow_dispatch:
 
 concurrency:
