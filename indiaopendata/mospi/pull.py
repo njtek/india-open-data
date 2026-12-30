@@ -8,7 +8,7 @@ without asking MoSPI again. Each request is saved under the key PricePulseIndia'
 its disk cache (endpoint and query, hashed), so its client reads these files as its cache unchanged.
 
 The request plan copies PricePulseIndia's `ipa-pipeline build` (`cli.py` and `connectors/mospi.py`):
-keep the two in step. Pages for years before last year are read once (the 2012=100 series is final);
+keep the two in step. Pages for years before last year are read once (the 2012=100 and 2011-12=100 series are final);
 pages that include this year or last year are read again on every run.
 
 Files:
@@ -92,6 +92,10 @@ def request_plan(today: date) -> list[Request]:
         ("/api/wpi/getWpiRecords", {"base_year": "2022-23", "year": y}, 80)
         for y in range(today.year - 2, today.year + 1)
     ]
+    # WPI history for the WPI-to-CPI pass-through: the 2011-12 series over the same years as the CPI
+    # groups, and the first year of the 2022-23 series (it starts in 2023), so the two can be linked.
+    plan += [("/api/wpi/getWpiRecords", {"base_year": "2011-12", "year": y}, 80) for y in groups]
+    plan += [("/api/wpi/getWpiRecords", {"base_year": "2022-23", "year": y}, 80) for y in range(2023, today.year - 2)]
     return [(e, full_query(p), n) for e, p, n in plan]
 
 

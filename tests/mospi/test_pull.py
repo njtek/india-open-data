@@ -26,7 +26,10 @@ def test_request_plan_copies_the_build():
     new = [q for e, q, _ in plan if e == "/api/cpi/getCPIData"]
     assert [q["year"] for q in new] == ["2025,2026", "2025,2026"]
     assert all(q["limit"] == 100 and q["Format"] == "JSON" for q in new)
-    assert [q["year"] for e, q, _ in plan if "wpi" in e] == [2024, 2025, 2026]
+    wpi = [(q["base_year"], q["year"]) for e, q, _ in plan if "wpi" in e]
+    assert wpi[:3] == [("2022-23", 2024), ("2022-23", 2025), ("2022-23", 2026)]
+    assert [y for b, y in wpi if b == "2011-12"] == list(range(2015, 2026))
+    assert wpi[-1] == ("2022-23", 2023)
 
 
 def test_final_years_are_not_read_again():
