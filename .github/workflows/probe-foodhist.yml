@@ -10,27 +10,19 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: probe
+        env:
+          KEY: ${{ secrets.DATA_GOV_API_KEY }}
         run: |
           set +e
-          pip -q install xlrd openpyxl >/dev/null 2>&1
-          curl -s -m 60 -A "india-open-data" -o /tmp/w.xls -w "rbi xls %{http_code} %{size_download}\n" https://rbidocs.rbi.org.in/rdocs/Publications/DOCs/69100.xls
+          for by in 1993-94 1981-82; do for y in 1995 2000 2005; do
+            curl -s -m 60 -o /tmp/m -w "mospi wpi $by $y %{http_code} %{size_download}\n" "https://api.mospi.gov.in/api/wpi/getWpiRecords?base_year=$by&year=$y&Format=JSON&limit=3"; head -c 300 /tmp/m; echo
+          done; done
+          curl -s -m 60 -o /tmp/m "https://api.mospi.gov.in/api/wpi/getWpiRecords?base_year=2004-05&year=2006&Format=JSON&limit=200"
           python3 -c "
-          import xlrd
-          b=xlrd.open_workbook('/tmp/w.xls')
-          for s in b.sheets():
-              print('sheet',s.name,s.nrows,s.ncols)
-              for r in range(min(s.nrows,80)): print([s.cell_value(r,c) for c in range(min(s.ncols,8))])
-          " 2>&1 | head -90
-          curl -s -m 60 -o /tmp/oni.txt -w "oni %{http_code} %{size_download}\n" https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt; head -3 /tmp/oni.txt
-          for u in "https://iridl.ldeo.columbia.edu/SOURCES/.IITM/.All_India/.v1871-2016/.Rainfall/data.csv" "https://iridl.ldeo.columbia.edu/SOURCES/.IITM/.All_India/.v1871-2016/.Rainfall/T/%28Jun%201871%29%28Sep%202016%29RANGEEDGES/data.tsv" "https://iridl.ldeo.columbia.edu/SOURCES/.IITM/.All_India/.v1871-2016/"; do
-            curl -s -m 60 -L -o /tmp/i -w "iri %{http_code} %{size_download} $u\n" "$u"; head -c 600 /tmp/i | tr '\n' '|'; echo
-          done
-          for by in 2004-05 2004; do
-            curl -s -m 60 -o /tmp/m -w "mospi wpi $by %{http_code} %{size_download}\n" "https://api.mospi.gov.in/api/wpi/getWpiRecords?base_year=$by&year=2008&Format=JSON&limit=5"; head -c 400 /tmp/m; echo
-          done
-          curl -s -m 60 -o /tmp/m -w "mospi wpi 2011-12 2013 %{http_code} %{size_download}\n" "https://api.mospi.gov.in/api/wpi/getWpiRecords?base_year=2011-12&year=2013&Format=JSON&limit=3"; head -c 600 /tmp/m; echo
-          for id in 16481 17815 19028 17173 18502 19221 18013; do
-            curl -s -m 60 -L -o /tmp/p "https://www.rbi.org.in/Scripts/PublicationsView.aspx?id=$id"
-            t=$(grep -oi '<title>[^<]*' /tmp/p | head -1); h=$(grep -oi 'class="tableheader"[^<]*<b>[^<]*' /tmp/p | head -1)
-            echo "rbi $id $t $h"; grep -oi 'href="[^"]*\.xlsx\?"' /tmp/p | head -3
+          import json; d=json.load(open('/tmp/m'))['data']; print(len(d)); print(sorted({(r.get('major_group'),r.get('group')) for r in d})[:30])"
+          curl -s -m 60 -L -o /tmp/w.xls -w "rbi xls %{http_code} %{size_download} %{url_effective}\n" https://rbidocs.rbi.org.in/rdocs/Publications/DOCs/69100.xls; head -c 300 /tmp/w.xls | tr '\n' '|'; echo
+          curl -s -m 60 -L -o /tmp/p -w "dgi page %{http_code} %{size_download}\n" https://data.gov.in/resource/rainfall-all-india-and-its-departure-normal-during-monsoon-session-june-sept-1901-2019
+          grep -o '[0-9a-f]\{8\}-[0-9a-f]\{4\}-[0-9a-f]\{4\}-[0-9a-f]\{4\}-[0-9a-f]\{12\}' /tmp/p | sort | uniq -c | sort -rn | head -5
+          for id in $(grep -o '[0-9a-f]\{8\}-[0-9a-f]\{4\}-[0-9a-f]\{4\}-[0-9a-f]\{4\}-[0-9a-f]\{12\}' /tmp/p | sort | uniq -c | sort -rn | head -3 | awk '{print $2}'); do
+            curl -s -m 60 -o /tmp/r -w "api $id %{http_code} %{size_download}\n" "https://api.data.gov.in/resource/$id?api-key=$KEY&format=json&limit=3"; head -c 700 /tmp/r; echo
           done
