@@ -9,10 +9,16 @@ def get(path, params):
             return json.loads(r.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         return {"http": e.code, "body": e.read()[:300].decode("utf-8", "replace")}
-for mode, state in (("Statewise", 0), ("Marketwise", 0), ("Marketwise", 20)):
+f = get("daily-price-arrival/filters", {}).get("data", {})
+onion = next(c["cmdt_id"] for c in f["cmdt_data"] if str(c["cmdt_name"]).strip().lower() == "onion")
+print("onion", onion)
+dl = get("price-trend/district-filter", {"commodity": onion, "state": 20})
+print("districts", json.dumps(dl)[:400])
+dists = [d.get("id") or d.get("district_id") for d in (dl.get("data") or []) if isinstance(d, dict)][:2]
+for mode, state, dist in [("Marketwise", 20, 0)] + [("Marketwise", 20, d) for d in dists]:
     for y, m in ((2025, 11), (2019, 11)):
-        r = get("price-trend/wholesale-arrivals-monthly", {"report_mode": mode, "commodity": 23, "year": y, "month": m,
-                "state": state, "district": 0, "export": "false"})
+        r = get("price-trend/wholesale-arrivals-monthly", {"report_mode": mode, "commodity": onion, "year": y, "month": m,
+                "state": state, "district": dist, "export": "false"})
         rows = r.get("rows") or []
-        print(mode, state, y, m, {k: v for k, v in r.items() if k not in ("rows",)} if not rows else r.get("title"))
+        print(mode, state, dist, y, m, {k: v for k, v in r.items() if k not in ("rows",)} if not rows else r.get("title"))
         print("  rows", len(rows), json.dumps(rows[:2])[:500], "avg", json.dumps(r.get("average"))[:300])
