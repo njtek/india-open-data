@@ -22,7 +22,7 @@ def test_request_plan_copies_the_build():
     states = [q["year"] for e, q, _ in plan if "group_code" in q]
     assert states == [2023, 2024, 2025]
     items = [q["year"] for e, q, _ in plan if e == "/api/cpi/getItemIndex"]
-    assert items == [2023, 2024, 2025]
+    assert items == list(range(2015, 2026))  # same years as the groups
     new = [q for e, q, _ in plan if e == "/api/cpi/getCPIData"]
     assert [q["year"] for q in new] == ["2025,2026", "2025,2026"]
     assert all(q["limit"] == 100 and q["Format"] == "JSON" for q in new)
