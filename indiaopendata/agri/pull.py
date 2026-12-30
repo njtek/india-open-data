@@ -62,6 +62,7 @@ SOIL_FIELDS = ["month", "state", "sm_0_7cm", "sm_7_28cm"]
 CWC_SEED = (date(2026, 4, 16), 91)
 CWC_NUMBERS_AHEAD = 10  # running numbers tried per day
 CWC_MAX_DAYS = 400  # stop walking forward after this many days with nothing found
+CWC_BUDGET_S = 900.0  # stop the bulletin walk after this long; the next run carries on from the last one
 CWC_REGIONS = ["northern", "eastern", "western", "central", "southern"]
 RES_FIELDS = ["date", "number", "region", "reservoirs", "capacity_bcm", "storage_bcm", "last_year_bcm", "normal_bcm"]
 
@@ -242,7 +243,10 @@ def pull_reservoirs(data: Path, fetch: Fetch, read_pdf: PdfText, today: date) ->
         last_day, last_n = CWC_SEED[0] - timedelta(days=1), CWC_SEED[1]
     found, day, misses = 0, last_day + timedelta(days=1), 0
     try:
+        started = time.monotonic()
         while day <= today and misses < CWC_MAX_DAYS:
+            if time.monotonic() - started > CWC_BUDGET_S:
+                break  # slow site: keep what was found, carry on next run
             if day.weekday() not in (2, 3, 4):  # bulletins come out Wednesday to Friday
                 day += timedelta(days=1)
                 continue
@@ -271,11 +275,14 @@ def pull_reservoirs(data: Path, fetch: Fetch, read_pdf: PdfText, today: date) ->
 
 
 def run(data: Path, fetch: Fetch, read_pdf: PdfText, today: date) -> dict:
-    parts = {
-        "soil_moisture": pull_soil(data, fetch, today),
-        "crude": pull_crude(data, fetch),
-        "reservoirs": pull_reservoirs(data, fetch, read_pdf, today),
-    }
+    parts = {}
+    for name, pull in (  # fastest first, so a slow source cannot hold up the others
+        ("crude", lambda: pull_crude(data, fetch)),
+        ("soil_moisture", lambda: pull_soil(data, fetch, today)),
+        ("reservoirs", lambda: pull_reservoirs(data, fetch, read_pdf, today)),
+    ):
+        parts[name] = pull()
+        print(f"{name}: {parts[name]}", flush=True)
     return write_status(
         data,
         all(p["ok"] for p in parts.values()),
