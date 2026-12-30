@@ -95,10 +95,7 @@ def request_plan(today: date) -> list[Request]:
     # WPI history for the WPI-to-CPI pass-through: the 2011-12 series over the same years as the CPI
     # groups, and the first year of the 2022-23 series (it starts in 2023), so the two can be linked.
     plan += [("/api/wpi/getWpiRecords", {"base_year": "2011-12", "year": y}, 80) for y in groups]
-    plan += [
-        ("/api/wpi/getWpiRecords", {"base_year": "2022-23", "year": y}, 80)
-        for y in range(2023, today.year - 2)
-    ]
+    plan += [("/api/wpi/getWpiRecords", {"base_year": "2022-23", "year": y}, 80) for y in range(2023, today.year - 2)]
     return [(e, full_query(p), n) for e, p, n in plan]
 
 
