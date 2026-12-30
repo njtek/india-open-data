@@ -1,0 +1,92 @@
+name: Agmarknet mandi arrivals
+# Adds Agmarknet's monthly mandi arrivals (tonnes) for onion, potato and tomato to the data branch,
+# folder agmarknet-arrivals/, for PricePulseIndia's food supply signal. The report answers one district
+# at a time, so the first runs fill the history within a time budget; later runs read the last two months.
+# A pull request that changes the pull reads the whole history once (no publish); a dispatch with that
+# run's id as seed_run_id starts from what it read, so the history is not read twice.
+on:
+  schedule:
+    - cron: "37 9 * * *"  # 15:07 IST
+  workflow_dispatch:
+    inputs:
+      seed_run_id:
+        description: "Run id of a pull request run to start from (optional)"
+        required: false
+        default: ""
+  pull_request:
+    paths: ["indiaopendata/agmarknet/arrivals.py", ".github/workflows/arrivals.yml"]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  pull:
+    # Reading runs outside the data-branch lock; only the publish job waits for the other datasets.
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    concurrency:
+      group: arrivals-pull-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      BUDGET: ${{ github.event_name == 'pull_request' && '170' || '45' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install .
+      - name: Check out the data branch (read only)
+        run: |
+          scripts/data_branch.sh checkout mirror
+          mkdir -p mirror/agmarknet-arrivals
+      - name: Start from a pull request's run
+        if: github.event_name == 'workflow_dispatch' && inputs.seed_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: agmarknet-arrivals
+          path: mirror/agmarknet-arrivals
+          run-id: ${{ inputs.seed_run_id }}
+          github-token: ${{ github.token }}
+      - name: Read Agmarknet arrivals
+        id: pull
+        run: python -m indiaopendata.agmarknet.arrivals --data mirror/agmarknet-arrivals --budget-minutes "$BUDGET"
+      - uses: actions/upload-artifact@v4
+        if: success() || steps.pull.outcome == 'failure'
+        with:
+          name: agmarknet-arrivals
+          path: mirror/agmarknet-arrivals
+          retention-days: 7
+          if-no-files-found: error
+    outputs:
+      outcome: ${{ steps.pull.outcome }}
+
+  publish:
+    needs: pull
+    if: github.event_name != 'pull_request' && always() && needs.pull.result != 'cancelled' && needs.pull.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: data-branch
+      cancel-in-progress: false
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the data branch
+        run: scripts/data_branch.sh checkout mirror
+      - uses: actions/download-artifact@v4
+        with:
+          name: agmarknet-arrivals
+          path: fresh
+      - name: Publish to the data branch
+        # A failed read still publishes status.json; reports read before the failure are kept.
+        run: |
+          rm -rf mirror/agmarknet-arrivals && mv fresh mirror/agmarknet-arrivals
+          scripts/data_branch.sh publish mirror "agmarknet-arrivals: $(date -u +%FT%TZ)"
+      - if: needs.pull.outputs.outcome == 'failure'
+        run: |
+          echo "::error::Agmarknet arrivals reads failed; see agmarknet-arrivals/status.json."
+          exit 1
