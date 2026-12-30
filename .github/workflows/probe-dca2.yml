@@ -1,0 +1,35 @@
+name: probe-dca2
+on:
+  push:
+    branches: [probe/dca2]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: data.gov.in catalog search for retail prices (titles and dates only)
+        env:
+          KEY: ${{ secrets.DATA_GOV_API_KEY }}
+        run: |
+          set +e
+          echo "key set: $([ -n "$KEY" ] && echo yes || echo no)"
+          for q in "retail price tomato" "retail prices onion" "daily retail price" "price monitoring"; do
+            enc=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$q")
+            code=$(curl -s -m 60 -o /tmp/r -w "%{http_code}" "https://api.data.gov.in/lists?format=json&offset=0&limit=40&api-key=$KEY&query=$enc")
+            echo "== $q -> $code $(wc -c < /tmp/r)"
+            python3 - <<'PY'
+          import json
+          try:
+              d = json.load(open("/tmp/r"))
+          except Exception as e:
+              print("not json", open("/tmp/r").read()[:200]); raise SystemExit
+          rs = d.get("records") or d.get("data") or []
+          print("total", d.get("total"), "keys", list(d)[:8])
+          for r in rs[:40]:
+              t = r.get("title", ""); 
+              if "retail" in t.lower() or "price" in t.lower():
+                  print(" -", t[:90], "|", r.get("index_name"), "|", r.get("updated_date") or r.get("updated"), "|", r.get("source"))
+          PY
+          done
