@@ -99,6 +99,7 @@ read every list and page it meant to. Readers should check it before trusting th
 - `pages/<endpoint>_<key>.json.gz`: every record of one MoSPI API request (api.mospi.gov.in), all pages joined,
   as MoSPI served it. `<key>` is the hash PricePulseIndia's MoSPI client gives that request in its disk cache,
   so its build can read these files as its cache and skip MoSPI.
+- WPI includes the 2011-12=100 series from 2015 and the 2022-23=100 series from 2023, so the two can be linked.
 - `index.json`: per file, the endpoint, query, record count and when it was read.
 - Years before last year are read once (the 2012=100 series is final); requests that include this year or last
   year are read again on every run.
