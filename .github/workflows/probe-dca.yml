@@ -1,0 +1,31 @@
+name: probe-dca
+on:
+  push:
+    branches: [probe/dca]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: CEDA API spec and DCA endpoints
+        env:
+          KEY: ${{ secrets.CEDA_API_KEY }}
+        run: |
+          set +e
+          echo "key set: $([ -n "$KEY" ] && echo yes || echo no)"
+          for u in https://api.ceda.ashoka.edu.in/documentation/ https://api.ceda.ashoka.edu.in/openapi.json https://api.ceda.ashoka.edu.in/v1/openapi.json https://api.ceda.ashoka.edu.in/documentation/swagger.json https://api.ceda.ashoka.edu.in/documentation/openapi.json; do
+            code=$(curl -s -m 30 -o /tmp/r -w "%{http_code}" "$u"); echo "$code $u $(wc -c < /tmp/r)"
+            grep -o '"/[a-z_/{}-]*"' /tmp/r | sort -u | head -60
+            grep -oi 'url: *"[^"]*"\|"url" *: *"[^"]*"\|termsOfService[^,]*' /tmp/r | head
+          done
+          for p in /dca/commodities /dca/centres /dca/centers /dca/prices; do
+            code=$(curl -s -m 30 -o /tmp/r -w "%{http_code}" -H "Authorization: Bearer $KEY" "https://api.ceda.ashoka.edu.in/v1$p"); echo "GET $code $p $(head -c 300 /tmp/r | tr -d '\n' | sed 's/[0-9]\{3,\}\.[0-9]*/N/g')"
+          done
+      - name: DoCA official site
+        run: |
+          set +e
+          for u in https://fcainfoweb.nic.in/ https://fcainfoweb.nic.in/reports/report_menu_web.aspx https://fcainfoweb.nic.in/pmsver2/ https://dca.ceda.ashoka.edu.in/; do
+            code=$(curl -s -m 30 -L -o /tmp/r -w "%{http_code}" "$u"); echo "$code $u $(wc -c < /tmp/r)"; grep -oi '<title>[^<]*' /tmp/r | head -2; grep -oi 'href="[^"]*\(api\|download\|csv\|report\)[^"]*"' /tmp/r | sort -u | head -20
+          done
