@@ -3,9 +3,10 @@
 python -m indiaopendata.agri.pull --data mirror/agri
 
 Two parts, each kept even when the other fails:
-- Soil moisture: ERA5 reanalysis from Open-Meteo's archive (no key), monthly means of the 0-7 cm and
-  7-28 cm layers at one point in each main rabi state, from 2000. Later runs re-read the last 3 months
-  (ERA5 lags about five days and is revised).
+- Soil moisture: ERA5-Land reanalysis from Open-Meteo's archive (no key; one model for all years),
+  monthly means of the 0-7 cm and 7-28 cm layers at points in the main growing areas of the CPI crops,
+  from 2000 (a new point reads its whole history). Later runs re-read the last 3 months (ERA5 lags
+  about five days and is revised).
 - Crude oil: Brent (US$/bbl, IMF monthly average) and the rupee (Rs per US$, Federal Reserve H.10)
   from FRED's keyless CSV, and their product, Brent in rupees. India's crude basket tracks Brent within a
   few dollars. Re-read whole each run (small, and revised).
@@ -35,25 +36,43 @@ USER_AGENT = "india-open-data/0.1 (open mirror of public data; +https://github.c
 SOIL_URL = (
     "https://archive-api.open-meteo.com/v1/archive?latitude={lat}&longitude={lon}&start_date={start}"
     "&end_date={end}&daily=soil_moisture_0_to_7cm_mean,soil_moisture_7_to_28cm_mean&timezone=Asia%2FKolkata"
+    "&models={model}"
 )
+# One model for the whole history. Open-Meteo advises a single model (ERA5 or ERA5-Land) for data over
+# decades; its default can mix in ECMWF IFS (available from 2017), and recent dry-season months read far
+# above their 2000-on normal in the mixed series.
+SOIL_MODEL = "era5_land"
 FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=POILBREUSDM,EXINUS&cosd=2000-01-01"
 
 SOIL_FIRST_YEAR = 2000
 SOIL_OVERLAP_MONTHS = 3
-# One point per main rabi state (wheat, gram, mustard, rabi onion and potato areas).
+# Points in the main growing areas of the CPI crops (wheat, gram, tur, mustard, onion, potato,
+# tomato), named by state and area; PricePulseIndia weights them by each crop's state output share.
 RABI_POINTS: dict[str, tuple[float, float]] = {
     "punjab": (30.90, 75.85),
     "haryana": (29.15, 76.10),
     "uttar_pradesh_west": (27.20, 78.00),
     "uttar_pradesh_east": (26.80, 82.10),
     "madhya_pradesh": (23.25, 77.40),
+    "madhya_pradesh_malwa": (23.00, 75.80),
     "rajasthan": (26.90, 75.80),
+    "rajasthan_kota": (25.20, 75.85),
     "gujarat": (22.30, 70.80),
+    "gujarat_north": (23.60, 72.40),
     "maharashtra": (20.00, 74.00),
+    "maharashtra_marathwada": (19.20, 76.30),
+    "maharashtra_vidarbha": (20.70, 77.50),
+    "maharashtra_west": (17.70, 74.80),
+    "karnataka_north": (16.50, 76.30),
+    "karnataka_south": (13.20, 77.80),
+    "telangana": (17.60, 79.00),
+    "andhra_pradesh": (14.70, 77.60),
+    "tamil_nadu": (11.00, 78.20),
     "bihar": (25.60, 85.10),
     "west_bengal": (23.20, 88.00),
+    "odisha": (20.30, 84.50),
 }
-SOIL_FIELDS = ["month", "state", "sm_0_7cm", "sm_7_28cm"]
+SOIL_FIELDS = ["month", "state", "sm_0_7cm", "sm_7_28cm", "model"]
 
 Fetch = Callable[[str], bytes]
 
@@ -124,21 +143,25 @@ def monthly_soil(payload: dict) -> dict[str, tuple[float, float]]:
 
 def pull_soil(data: Path, fetch: Fetch, today: date) -> dict:
     path = data / "soil_moisture.csv"
-    rows = {(r["month"], r["state"]): r for r in _read_csv(path)}
+    # Rows from another model are dropped, so their points read their whole history again.
+    rows = {(r["month"], r["state"]): r for r in _read_csv(path) if r.get("model") == SOIL_MODEL}
     end = today - timedelta(days=6)  # ERA5 lag
-    first = date(SOIL_FIRST_YEAR, 1, 1) if not rows else _month_start(end, SOIL_OVERLAP_MONTHS)
+    held = {s for _, s in rows}
     done, failed = 0, []
     for state, (lat, lon) in RABI_POINTS.items():
+        # A point new to the file reads its whole history; the others the last few months again.
+        first = date(SOIL_FIRST_YEAR, 1, 1) if state not in held else _month_start(end, SOIL_OVERLAP_MONTHS)
         try:
             # Daily means, the whole range in one request: hourly arrays by year hit Open-Meteo's
             # rate limit on a first full read (ten states from 2000).
-            url = SOIL_URL.format(lat=lat, lon=lon, start=first.isoformat(), end=end.isoformat())
+            url = SOIL_URL.format(lat=lat, lon=lon, start=first.isoformat(), end=end.isoformat(), model=SOIL_MODEL)
             for month, (a, b) in monthly_soil(json.loads(fetch(url))).items():
                 rows[(month, state)] = {
                     "month": month,
                     "state": state,
                     "sm_0_7cm": f"{a:.4f}",
                     "sm_7_28cm": f"{b:.4f}",
+                    "model": SOIL_MODEL,
                 }
             done += 1
         except Exception as exc:  # one state failing keeps the others

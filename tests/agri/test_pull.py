@@ -64,3 +64,36 @@ def test_run_keeps_parts_apart(tmp_path, monkeypatch):
     asked.clear()
     run(tmp_path, fetch, date(2026, 12, 29))
     assert all("start_date=2026" in u for u in asked if "open-meteo" in u)
+
+
+def test_new_point_reads_its_whole_history(tmp_path, monkeypatch):
+    monkeypatch.setattr(pull, "RABI_POINTS", {"punjab": (30.9, 75.85)})
+    fetch = lambda url: (  # noqa: E731
+        json.dumps(soil_payload(["2026-11"])).encode() if "open-meteo" in url else FRED.encode()
+    )
+    run(tmp_path, fetch, date(2026, 12, 28))
+    monkeypatch.setattr(pull, "RABI_POINTS", {"punjab": (30.9, 75.85), "telangana": (17.6, 79.0)})
+    asked = []
+
+    def fetch2(url):
+        asked.append(url)
+        return fetch(url)
+
+    run(tmp_path, fetch2, date(2026, 12, 29))
+    soil = [u for u in asked if "open-meteo" in u]
+    assert "start_date=2026" in soil[0] and "start_date=2000-01-01" in soil[1]
+
+
+def test_rows_from_another_model_are_read_again(tmp_path, monkeypatch):
+    monkeypatch.setattr(pull, "RABI_POINTS", {"punjab": (30.9, 75.85)})
+    (tmp_path / "soil_moisture.csv").write_text("month,state,sm_0_7cm,sm_7_28cm\n2026-11,punjab,0.2,0.3\n")
+    asked = []
+
+    def fetch(url):
+        asked.append(url)
+        return json.dumps(soil_payload(["2026-11"])).encode() if "open-meteo" in url else FRED.encode()
+
+    run(tmp_path, fetch, date(2026, 12, 29))
+    soil = [u for u in asked if "open-meteo" in u]
+    assert "start_date=2000-01-01" in soil[0] and "models=era5_land" in soil[0]
+    assert "era5_land" in (tmp_path / "soil_moisture.csv").read_text()
