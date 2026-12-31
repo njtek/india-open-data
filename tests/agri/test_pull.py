@@ -97,3 +97,36 @@ def test_rows_from_another_model_are_read_again(tmp_path, monkeypatch):
     soil = [u for u in asked if "open-meteo" in u]
     assert "start_date=2000-01-01" in soil[0] and "models=era5_land" in soil[0]
     assert "era5_land" in (tmp_path / "soil_moisture.csv").read_text()
+
+
+def test_monsoon_read_once_and_key_kept_out(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATA_GOV_API_KEY", "secret-key")
+    body = json.dumps(
+        {
+            "records": [
+                {"year": 1902, "jun": 1, "jul": 2, "aug": 3, "sep": 4, "jun_sep": 10},
+                {"year": 1901, "jun": 1, "jul": 2, "aug": 3, "sep": 4, "jun_sep": 9},
+            ]
+        }
+    ).encode()
+    asked = []
+
+    def fetch(url):
+        asked.append(url)
+        return body
+
+    out = pull.pull_monsoon(tmp_path, fetch)
+    assert out["ok"] and out["years"] == 2 and out["latest_year"] == "1902"
+    assert "secret-key" not in (tmp_path / "monsoon_jjas.csv").read_text()
+    assert pull.pull_monsoon(tmp_path, fetch)["note"] == "kept" and len(asked) == 1
+
+    def boom(url):
+        raise RuntimeError(url)
+
+    out = pull.pull_monsoon(tmp_path / "new", boom)
+    assert not out["ok"] and "secret-key" not in out["note"]
+
+
+def test_parse_oni():
+    rows = pull.parse_oni(" SEAS  YR   TOTAL   ANOM\n  DJF 1950  25.01  -1.32\n  SON 2026  29.40   2.73\n")
+    assert rows[-1] == {"season": "SON", "year": "2026", "total": "29.40", "anom": "2.73"}

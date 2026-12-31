@@ -36,11 +36,14 @@ converted by it to a US dollar base. They are for information only, not for trad
 
 ## Farm and fuel signals (`agri/`)
 
-- Soil moisture: Copernicus ERA5 reanalysis, as served by Open-Meteo (https://open-meteo.com) under
+- Soil moisture: Copernicus ERA5-Land reanalysis, as served by Open-Meteo (https://open-meteo.com) under
   CC BY 4.0. Monthly means are computed from its daily means.
 - Crude oil: Brent from the IMF's Primary Commodity Prices and the rupee from the Federal Reserve's H.10
   release, both as served by FRED, Federal Reserve Bank of St. Louis (https://fred.stlouisfed.org).
   `brent_inr` is computed from them.
+- Monsoon rainfall: India Meteorological Department, as published on data.gov.in under the Government
+  Open Data License - India.
+- Oceanic Nino Index: NOAA Climate Prediction Center (https://www.cpc.ncep.noaa.gov), public domain.
 
 ## Gold and silver ETF NAVs (`bullion/`)
 
