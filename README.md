@@ -16,11 +16,11 @@ every run, so the repository does not grow with each day's list pages).
 | `fx/` | Exchange rates per US dollar (Frankfurter, ECB reference rates), from November 2026 | 21:37 Monday to Friday, backup 06:37 next day |
 | `inr/` | RBI's net forward position (IMF copy of RBI's reserves template, from 2007) and NSDL's monthly FPI net investment (from 2002), for FXForecaster's USD/INR models | 23:37 Sunday, backup 04:37 Monday |
 | `mandi/` | Agmarknet daily wholesale (mandi) prices from data.gov.in, every market row, from December 2026 | 13:17 and 20:47 daily |
-| `agri/` | ERA5-Land soil moisture at 22 points in the main growing areas of the CPI crops (Open-Meteo, from 2000), Brent crude in US dollars and rupees (FRED, from 2000), for PricePulseIndia's CPI forecast | 08:17 Saturday, backup 12:47 |
+| `agri/` | ERA5-Land soil moisture at 22 points in the main growing areas of the CPI crops (Open-Meteo, from 2000), Brent crude in US dollars and rupees (FRED, from 2000), IMD June-September rainfall 1901-2019 and NOAA's Oceanic Nino Index from 1950, for PricePulseIndia's CPI forecast | 08:17 Saturday, backup 12:47 |
 | `bullion/` | Gold and silver prices in India, from the NAVs of gold and silver ETFs (AMFI), from each ETF's start | 23:07 Monday to Friday, backup 07:37 next day |
 | `agmarknet/` | Agmarknet's monthly state-wise wholesale price changes for food items without another daily feed (edible oils, sugar, atta, ghee, fish, eggs and others), from January 2023 | 13:37 daily |
 | `agmarknet-arrivals/` | Agmarknet's monthly mandi arrivals (tonnes) for onion, potato and tomato in the main districts, from January 2018 | 15:07 daily |
-| `mospi/` | MoSPI's CPI (2012=100 groups and items for 11 years, states for recent years, 2024=100 series from 2025) and WPI (2022-23=100), as PricePulseIndia's forecast build asks for them | 09:47 on the 13th and 15th of each month |
+| `mospi/` | MoSPI's CPI (2012=100 groups and items for 11 years, states for recent years, WPI back to 1994 on its old bases, 2024=100 series from 2025) and WPI (2022-23=100), as PricePulseIndia's forecast build asks for them | 09:47 on the 13th and 15th of each month |
 | `cag-states/` | CAG's Monthly Key Indicators for 31 states and UTs (Budget Estimate and actual to date for receipts, spending and deficits), from 2009-10 | 09:50 on the 27th of each month (started by the njtek/app-job-trigger Worker) |
 
 Each folder has a `status.json`: `finished_at` (UTC), and `ok`, which is true only when the run
@@ -65,6 +65,10 @@ read every list and page it meant to. Readers should check it before trusting th
   Data from Open-Meteo's archive, CC BY 4.0.
 - `crude.csv`: `month`, `brent_usd` (IMF monthly Brent, US$/bbl), `usd_inr` (Federal Reserve H.10, Rs per US$) and
   `brent_inr` (their product, Rs/bbl). India's crude basket tracks Brent within a few dollars. Rewritten whole each run.
+- `monsoon_jjas.csv`: `year`, `jun`, `jul`, `aug`, `sep`, `jun_sep`: IMD all-India area-weighted rainfall in mm,
+  1901-2019 (data.gov.in). Read once; later years are in IMD's end-of-season statements.
+- `oni.csv`: `season` (three-month season, `DJF` to `NDJ`), `year`, `total` and `anom` (degrees C): NOAA CPC's
+  Oceanic Nino Index from 1950. Rewritten whole each run (NOAA revises recent seasons).
 
 ### `inr/`
 

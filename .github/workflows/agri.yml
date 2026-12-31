@@ -30,8 +30,10 @@ jobs:
       - run: pip install .
       - name: Check out the data branch
         run: scripts/data_branch.sh checkout mirror
-      - name: Read Open-Meteo and FRED
+      - name: Read Open-Meteo, FRED, NOAA and data.gov.in
         id: pull
+        env:
+          DATA_GOV_API_KEY: ${{ secrets.DATA_GOV_API_KEY }}
         run: python -m indiaopendata.agri.pull --data mirror/agri
       - name: Publish to the data branch
         # A failed part still publishes the others and status.json, so readers see what failed.

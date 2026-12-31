@@ -11,10 +11,14 @@ Two parts, each kept even when the other fails:
   from FRED's keyless CSV, and their product, Brent in rupees. India's crude basket tracks Brent within a
   few dollars. Re-read whole each run (small, and revised).
 
+- History for sizing weather shocks on food prices: IMD's all-India June-September rainfall 1901-2019
+  (mm, from data.gov.in; needs `DATA_GOV_API_KEY`, read once, the key is never written or printed) and
+  NOAA CPC's Oceanic Nino Index from 1950 (public domain, re-read each run).
+
 Reservoir storage is not kept here: CWC does not allow its bulletin figures to be republished, and its site
 refuses GitHub's runners. PricePulseIndia reads it privately.
 
-Files: `soil_moisture.csv`, `crude.csv`, `status.json`.
+Files: `soil_moisture.csv`, `crude.csv`, `monsoon_jjas.csv`, `oni.csv`, `status.json`.
 """
 
 from __future__ import annotations
@@ -23,6 +27,7 @@ import argparse
 import csv
 import io
 import json
+import os
 import time
 import urllib.error
 import urllib.request
@@ -43,6 +48,11 @@ SOIL_URL = (
 # above their 2000-on normal in the mixed series.
 SOIL_MODEL = "era5_land"
 FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=POILBREUSDM,EXINUS&cosd=2000-01-01"
+
+MONSOON_URL = (
+    "https://api.data.gov.in/resource/af34a228-2b53-4044-89c9-5f73412d7823?api-key={key}&format=json&limit=500"
+)
+ONI_URL = "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt"
 
 SOIL_FIRST_YEAR = 2000
 SOIL_OVERLAP_MONTHS = 3
@@ -200,10 +210,67 @@ def pull_crude(data: Path, fetch: Fetch) -> dict:
         }
 
 
+def parse_monsoon(body: bytes) -> list[dict[str, str]]:
+    rows = []
+    for r in json.loads(body).get("records") or []:
+        try:
+            rows.append({k: str(r[k]) for k in ("year", "jun", "jul", "aug", "sep", "jun_sep")})
+        except KeyError:
+            continue
+    return sorted(rows, key=lambda r: int(r["year"]))
+
+
+def pull_monsoon(data: Path, fetch: Fetch) -> dict:
+    """IMD all-India June-September rainfall 1901-2019 (mm). A fixed history: read once."""
+    path = data / "monsoon_jjas.csv"
+    held = _read_csv(path)
+    if held:
+        return {"ok": True, "years": len(held), "latest_year": held[-1]["year"], "note": "kept"}
+    key = os.environ.get("DATA_GOV_API_KEY", "").strip()
+    if not key:
+        return {"ok": False, "note": "DATA_GOV_API_KEY is not set"}
+    try:
+        rows = parse_monsoon(fetch(MONSOON_URL.format(key=key)))
+    except Exception as exc:  # never echo the URL: it holds the key
+        return {"ok": False, "note": f"data.gov.in failed ({type(exc).__name__})"}
+    if not rows:
+        return {"ok": False, "note": "no rows from data.gov.in"}
+    _write_csv(path, ["year", "jun", "jul", "aug", "sep", "jun_sep"], rows)
+    return {"ok": True, "years": len(rows), "latest_year": rows[-1]["year"], "note": ""}
+
+
+def parse_oni(text: str) -> list[dict[str, str]]:
+    rows = []
+    for line in text.splitlines()[1:]:
+        p = line.split()
+        if len(p) == 4 and p[0].isalpha() and p[1].isdigit():
+            rows.append({"season": p[0], "year": p[1], "total": p[2], "anom": p[3]})
+    return rows
+
+
+def pull_oni(data: Path, fetch: Fetch) -> dict:
+    path = data / "oni.csv"
+    try:
+        rows = parse_oni(fetch(ONI_URL).decode("utf-8"))
+        if not rows:
+            raise RuntimeError("no rows in ONI file")
+        _write_csv(path, ["season", "year", "total", "anom"], rows)
+        return {"ok": True, "latest": f"{rows[-1]['season']} {rows[-1]['year']}", "note": ""}
+    except Exception as exc:
+        held = _read_csv(path)
+        return {
+            "ok": False,
+            "latest": f"{held[-1]['season']} {held[-1]['year']}" if held else None,
+            "note": str(exc) or type(exc).__name__,
+        }
+
+
 def run(data: Path, fetch: Fetch, today: date) -> dict:
     parts = {}
     for name, pull in (  # fastest first, so a slow source cannot hold up the others
         ("crude", lambda: pull_crude(data, fetch)),
+        ("oni", lambda: pull_oni(data, fetch)),
+        ("monsoon_jjas", lambda: pull_monsoon(data, fetch)),
         ("soil_moisture", lambda: pull_soil(data, fetch, today)),
     ):
         parts[name] = pull()
@@ -212,8 +279,10 @@ def run(data: Path, fetch: Fetch, today: date) -> dict:
         data,
         all(p["ok"] for p in parts.values()),
         sources={
-            "soil_moisture": "Open-Meteo archive (ERA5 reanalysis), CC BY 4.0",
+            "soil_moisture": "Open-Meteo archive (ERA5-Land reanalysis), CC BY 4.0",
             "crude": "FRED: POILBREUSDM (IMF Brent) and EXINUS (Federal Reserve H.10)",
+            "oni": "NOAA CPC Oceanic Nino Index (public domain)",
+            "monsoon_jjas": "IMD via data.gov.in (GODL-India), all-India June-September rainfall 1901-2019",
         },
         **parts,
     )

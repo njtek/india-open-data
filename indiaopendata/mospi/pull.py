@@ -97,6 +97,11 @@ def request_plan(today: date) -> list[Request]:
     # groups, and the first year of the 2022-23 series (it starts in 2023), so the two can be linked.
     plan += [("/api/wpi/getWpiRecords", {"base_year": "2011-12", "year": y}, 80) for y in groups]
     plan += [("/api/wpi/getWpiRecords", {"base_year": "2022-23", "year": y}, 80) for y in range(2023, today.year - 2)]
+    # Older WPI bases for the long food-price history behind the El Nino and monsoon sizing (1994 on):
+    # 1993-94=100 to 2005, 2004-05=100 2005-2015, 2011-12=100 back to its 2012 start. All final.
+    plan += [("/api/wpi/getWpiRecords", {"base_year": "1993-94", "year": y}, 40) for y in range(1994, 2006)]
+    plan += [("/api/wpi/getWpiRecords", {"base_year": "2004-05", "year": y}, 60) for y in range(2005, 2016)]
+    plan += [("/api/wpi/getWpiRecords", {"base_year": "2011-12", "year": y}, 80) for y in range(2012, groups[0])]
     return [(e, full_query(p), n) for e, p, n in plan]
 
 
