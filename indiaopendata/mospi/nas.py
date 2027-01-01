@@ -71,7 +71,7 @@ def query(base: str, series: str, freq: str, indicator: int) -> dict[str, Any]:
         "frequency_code": freq,
         "indicator_code": indicator,
         "Format": "JSON",
-        "limit": 500,
+        "limit": 100,
     }
 
 
