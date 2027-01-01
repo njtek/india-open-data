@@ -1,0 +1,25 @@
+name: MoSPI NAS probe (one-off)
+# One-off: finds where MoSPI serves the 2022-23 base national accounts and back series. Results are
+# committed to this branch under probe/out/. Not for main.
+on:
+  push:
+    branches: [probe/mospi-nas]
+    paths: [".github/workflows/nas-probe.yml", "probe/*.py"]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: python -I probe/nas_probe.py probe/out
+      - name: Save results to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
+          git add probe/out
+          git commit -m "probe: MoSPI NAS results $(date -u +%FT%TZ)" || exit 0
+          git push origin HEAD:probe/mospi-nas
