@@ -3,7 +3,9 @@
 python -m indiaopendata.cagstates.crawl --data mirror/cag-states --raw raw-new [--tabs mki] [--states 64,93]
 
 Files under `--data` (published to the data branch):
-- `pages/<state>.html`, `pages/<state>-archive.html`, `pages/states.html`: the list pages, newest copy only.
+- `pages/<state>.html`, `pages/<state>-archive.html`, `pages/states.html`: the list pages, newest copy.
+- `page-versions/<page>/<time>-<sha>.html.gz`: every distinct copy of those list pages, so a document CAG later
+  drops from a list is still on record (see `indiaopendata/raw.py`).
 - `documents.jsonl`: every document the pages list, one per line. Once held: `path`, `sha256`, `bytes`,
   `asset` (the release asset that holds the file) and, for PDFs, `text` (the text file) and `text_chars`.
 - `text/<state>/<tab>/<fiscal year>/<file>.txt.gz`: each PDF's text, read by `pdftotext -layout`, gzipped.
@@ -36,6 +38,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from indiaopendata.cagstates.listing import BASE, DOC_HOSTS, Document, State, parse_documents, parse_states, state_url
+from indiaopendata.raw import keep
 from indiaopendata.status import write_status
 
 USER_AGENT = "india-open-data/0.1 (open mirror of public data; one request every few seconds; +https://github.com/njtek/india-open-data)"
@@ -136,6 +139,7 @@ def crawl(
     failures: list[str] = []
     states_html = get(BASE).decode("utf-8", "replace")
     (pages / "states.html").write_text(states_html, encoding="utf-8")
+    keep(data / "page-versions", "states", states_html.encode("utf-8"), "html")
     states = parse_states(states_html)
     if not states:
         raise RuntimeError("no states found on the State Accounts Report page")
@@ -167,6 +171,7 @@ def crawl(
                 continue
             name = state.slug + ("-archive" if archive else "")
             (pages / f"{name}.html").write_text(html, encoding="utf-8")
+            keep(data / "page-versions", name, html.encode("utf-8"), "html")
             docs = parse_documents(html, state, archive)
             if not docs and not archive:
                 failures.append(f"{state.name}: no documents found")

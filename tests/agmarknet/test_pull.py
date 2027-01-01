@@ -59,6 +59,9 @@ def test_run_backfills_then_rechecks(tmp_path):
     run(tmp_path, get, date(2023, 3, 10))
     months = sorted({m for p, _, m in calls if not p.endswith("filters")})
     assert months == [2, 3]
+    # Every state-wise report is kept as served, not only the changes computed from it.
+    kept = list((tmp_path / "raw" / "price-trend" / "wholesale-prices-monthly").rglob("*.json.gz"))
+    assert len(kept) == 4 + 2  # four reports, then the new month; the re-read month is unchanged, so kept once
 
 
 def test_failure_keeps_the_file(tmp_path):

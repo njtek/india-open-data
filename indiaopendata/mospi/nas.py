@@ -9,6 +9,7 @@ BudgetAnalysis uses the GDP levels for its % of GDP ratios and the GVA by indust
 Files:
 - `pages/nas_<base>_<series>_<frequency>_<indicator>.json.gz`: every record of one request, as MoSPI served it.
 - `filters/<base>_<series>_<indicator>.json`: the filter list MoSPI gives for that request.
+- `filter-versions/<name>/<time>-<sha>.json.gz`: every distinct filter list, so a changed one keeps the earlier.
 - `versions/`: an earlier copy of a page, kept when MoSPI's answer changed.
 - `index.json`: per file, the query, the record count and when it was read.
 - `status.json`: when the run finished, whether the core pages were read, and counts.
@@ -25,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from indiaopendata.mospi.pull import Getter, http_get, read_all_pages
+from indiaopendata.raw import keep_json
 from indiaopendata.status import write_status
 
 DATA = "/api/nas/getNASData"
@@ -104,6 +106,7 @@ def run(data: Path, get: Getter, now: datetime) -> dict:
                 (filters / f"{base}_{series.lower()}_{ind:02d}.json").write_text(
                     json.dumps(f, indent=1, sort_keys=True) + "\n", encoding="utf-8"
                 )
+                keep_json(data / "filter-versions", f"{base}_{series.lower()}_{ind:02d}", f)
             except Exception as exc:  # filters are a guide only
                 notes.append(f"filters {base} {series} {ind}: {exc}")
         q = query(base, series, freq, ind)

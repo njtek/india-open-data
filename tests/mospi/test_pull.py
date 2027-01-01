@@ -79,3 +79,17 @@ def test_failed_request_keeps_old_copy(tmp_path):
 
     status = run(tmp_path, get, TODAY)
     assert not status["ok"] and status["read"] == 0 and status["failed"] > 0
+
+
+def test_a_changed_answer_keeps_the_earlier_one(tmp_path):
+    day = {"n": 1}
+
+    def get(endpoint, query):
+        return {"data": [{"year": query.get("year"), "v": day["n"]}], "meta_data": {"totalPages": 1}}
+
+    run(tmp_path, get, TODAY)
+    assert not (tmp_path / "vintages").exists()
+    day["n"] = 2
+    run(tmp_path, get, TODAY)
+    old = list((tmp_path / "vintages").rglob("*.json.gz"))
+    assert old and all(json.loads(gzip.decompress(p.read_bytes()))[0]["v"] == 1 for p in old)

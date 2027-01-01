@@ -9,6 +9,8 @@ current snapshot, so the history here grows one day at a time. Needs a free data
 
 Files:
 - `raw/YYYY/YYYY-MM-DD.csv.gz`: every market row with that arrival date, as data.gov.in served it.
+- `revised/YYYY/YYYY-MM-DD.csv.gz`: an earlier copy of a market row whose prices data.gov.in later changed, with
+  `replaced_at`, so no price read is lost.
 - `commodity_daily.csv`: per arrival date and commodity, the number of markets and the median and
   mean modal price (Rs per quintal), rebuilt from `raw/` on every run.
 - `status.json`: when the run finished, whether it read every page, and row counts.
@@ -28,6 +30,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
 
 from indiaopendata.status import write_status
@@ -112,19 +115,21 @@ def read_day(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(fh))
 
 
-def write_day(path: Path, rows: list[dict[str, str]]) -> None:
+def write_day(path: Path, rows: list[dict[str, str]], fields: list[str] = FIELDS) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     buf = io.StringIO()
-    writer = csv.DictWriter(buf, fieldnames=FIELDS, lineterminator="\n")
+    writer = csv.DictWriter(buf, fieldnames=fields, lineterminator="\n")
     writer.writeheader()
-    writer.writerows(sorted(rows, key=_key))
+    writer.writerows(sorted(rows, key=lambda r: (*_key(r), r.get("replaced_at", ""))))
     # mtime=0 keeps the file byte-identical when the rows have not changed.
     with gzip.GzipFile(path, "wb", mtime=0) as fh:
         fh.write(buf.getvalue().encode("utf-8"))
 
 
-def merge(data: Path, rows: list[dict[str, str]]) -> dict[str, int]:
-    """Add rows to their day files; a later copy of the same market row replaces the earlier one."""
+def merge(data: Path, rows: list[dict[str, str]], now: str = "") -> dict[str, int]:
+    """Add rows to their day files; a later copy of the same market row replaces the earlier one, and the
+    earlier copy, when its prices differ, goes to `revised/` with the time it was replaced."""
+    now = now or datetime.now(UTC).isoformat(timespec="seconds")
     by_day: dict[str, list[dict[str, str]]] = {}
     for row in rows:
         by_day.setdefault(row["arrival_date"], []).append(row)
@@ -133,6 +138,10 @@ def merge(data: Path, rows: list[dict[str, str]]) -> dict[str, int]:
         path = data / "raw" / day[:4] / f"{day}.csv.gz"
         old = {_key(r): r for r in read_day(path)}
         before = len(old)
+        replaced = [{**old[_key(r)], "replaced_at": now} for r in new if _key(r) in old and old[_key(r)] != r]
+        if replaced:
+            revised = data / "revised" / day[:4] / f"{day}.csv.gz"
+            write_day(revised, read_day(revised) + replaced, [*FIELDS, "replaced_at"])
         old.update({_key(r): r for r in new})
         write_day(path, list(old.values()))
         added[day] = len(old) - before
