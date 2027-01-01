@@ -16,12 +16,15 @@ from indiaopendata.liquidity.http import USER_AGENT
 NEW = "https://www.rbi.org.in"
 WSS = NEW + "/web/rbi/-/publications/weekly-statistical-supplement/"
 URLS = [
-    NEW + "/",
-    NEW + "/press-releases/money-market-operations-december-31-2026-645759",
-    NEW + "/press-releases/reserve-bank-india-bulletin-weekly-statistical-supplement-extract-645771",
-    NEW + "/press-releases/calendar-auction-government-india-treasury-bills-645787",
-    NEW + "/rbi-bulletin/statistical-tables",
-    NEW + "/press-releases?page=6270",
+    NEW + "/publications/weekly",
+    NEW + "/data-releases",
+    NEW + "/statistics/public-debt-statistics",
+    NEW + "/rbidata",
+    NEW + "/sitemap",
+    NEW + "/rss",
+    NEW + "/whats-new",
+    NEW + "/rbi-bulletin/statistical-tables?table=reserve-bank-of-india",
+    NEW + "/rbi-bulletin/statistical-tables?table=sources-of-reserve-money",
 ]
 
 
