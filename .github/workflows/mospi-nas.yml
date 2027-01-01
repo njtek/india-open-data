@@ -6,9 +6,6 @@ on:
   schedule:
     - cron: "37 5 5 3,6,9,12 *"  # 11:07 IST on the 5th of Mar, Jun, Sep, Dec
   workflow_dispatch:
-  push:
-    branches: [feat/mospi-nas]  # first pull from the PR branch; remove before merge
-    paths: [".github/workflows/mospi-nas.yml", "indiaopendata/mospi/nas.py"]
 
 permissions:
   contents: write
