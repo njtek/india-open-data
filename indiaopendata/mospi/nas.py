@@ -38,7 +38,7 @@ PLAN = [  # base year, series, frequency
 ]
 QUARTERLY = [("2022-23", "Current", "Quarterly", i) for i in (1, 5)]  # GVA and GDP by quarter
 CORE = {("2022-23", "Current", "Annually", 1), ("2022-23", "Current", "Annually", 5)}
-MAX_PAGES = 60
+MAX_PAGES = 200  # 100 records a page (MoSPI answers 400 to a larger limit)
 RETRY_400 = 2  # MoSPI sometimes answers a valid call with 400 and serves it a moment later
 
 
