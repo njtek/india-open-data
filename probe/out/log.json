@@ -1,0 +1,128 @@
+[
+ {
+  "url": "https://esankhyiki.mospi.gov.in/",
+  "status": 200,
+  "bytes": 1198,
+  "type": "text/html"
+ },
+ {
+  "url": "https://esankhyiki.mospi.gov.in/static/js/main.6d546a6a.js",
+  "status": 200,
+  "bytes": 3003689,
+  "type": "application/javascript"
+ },
+ {
+  "url": "https://www.mospi.gov.in/",
+  "status": 200,
+  "bytes": 3326,
+  "type": "text/html; charset=utf-8"
+ },
+ {
+  "url": "https://www.mospi.gov.in/assets/index-CGyt4dBM.js",
+  "status": 200,
+  "bytes": 5794742,
+  "type": "application/javascript; charset=utf-8"
+ },
+ {
+  "url": "https://api.mospi.gov.in/https://esankhyiki.mospi.gov.in/viz/nas?Format=JSON&limit=50",
+  "status": 200,
+  "bytes": 486,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://api.mospi.gov.in/https://www.mospi.gov.in/uploads/documents/frequentlyAskedQuestions/1798724541293-FAQ-NAS-Base?Format=JSON&limit=50",
+  "status": 200,
+  "bytes": 486,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://api.mospi.gov.in/api/nas/getNASIndicators?Format=JSON&limit=50",
+  "status": 200,
+  "bytes": 486,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://api.mospi.gov.in/api/nas/getIndicatorList?Format=JSON&limit=50",
+  "status": 200,
+  "bytes": 486,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://api.mospi.gov.in/api/nas/getNASData?Format=JSON&limit=50",
+  "status": 400,
+  "bytes": 54,
+  "type": ""
+ },
+ {
+  "url": "https://api.mospi.gov.in/api/nas/getFilters?Format=JSON&limit=50",
+  "status": 200,
+  "bytes": 486,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://api.mospi.gov.in/api/nas/getBaseYear?Format=JSON&limit=50",
+  "status": 200,
+  "bytes": 486,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://api.mospi.gov.in/api/nas/getSeries?Format=JSON&limit=50",
+  "status": 200,
+  "bytes": 486,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://api.mospi.gov.in/api/nas/getFrequency?Format=JSON&limit=50",
+  "status": 200,
+  "bytes": 486,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://api.mospi.gov.in/api",
+  "status": 200,
+  "bytes": 486,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://api.mospi.gov.in/api/esankhyiki/",
+  "status": 200,
+  "bytes": 486,
+  "type": "text/html; charset=UTF-8"
+ },
+ {
+  "url": "https://datainnovation.mospi.gov.in/api/",
+  "status": 404,
+  "bytes": 143,
+  "type": ""
+ },
+ {
+  "url": "https://datainnovation.mospi.gov.in/api/quickreview",
+  "status": 401,
+  "bytes": 42,
+  "type": ""
+ },
+ {
+  "url": "https://datainnovation.mospi.gov.in/api/submitFeedback",
+  "status": 401,
+  "bytes": 42,
+  "type": ""
+ },
+ {
+  "url": "https://esankhyiki.ai.mospi.gov.in/api",
+  "status": 404,
+  "bytes": 146,
+  "type": ""
+ },
+ {
+  "url": "https://www.mospi.gov.in/api/",
+  "status": 403,
+  "bytes": 98,
+  "type": ""
+ },
+ {
+  "url": "https://www.mospi.gov.in/release-calendar",
+  "status": 200,
+  "bytes": 3326,
+  "type": "text/html; charset=utf-8"
+ }
+]
