@@ -13,6 +13,8 @@ pages that include this year or last year are read again on every run.
 
 Files:
 - `pages/<endpoint>_<key>.json.gz`: every record of one request, all pages joined, as MoSPI served it.
+- `vintages/<endpoint>_<key>/<read time>.json.gz`: an earlier answer to the same request, kept when MoSPI's answer
+  changed (a revision, or a month added), so no version MoSPI served is lost.
 - `index.json`: per file, the endpoint, the query, the record count and when it was read.
 - `status.json`: when the run finished, whether every request was read, and counts.
 """
@@ -170,6 +172,17 @@ def read_all_pages(get: Getter, endpoint: str, query: dict[str, Any], max_pages:
     return records
 
 
+def keep_vintage(data: Path, name: str, path: Path, blob: bytes, read_at: str) -> bool:
+    """Before a page is rewritten with a different answer, move the earlier answer to `vintages/`."""
+    if not path.exists() or path.read_bytes() == blob:
+        return False
+    stamp = re.sub(r"[^0-9T]", "", read_at)[:15] or "unknown"
+    folder = data / "vintages" / name.removesuffix(".json")
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{stamp}.json.gz").write_bytes(path.read_bytes())
+    return True
+
+
 def run(data: Path, get: Getter, today: date) -> dict:
     pages = data / "pages"
     pages.mkdir(parents=True, exist_ok=True)
@@ -191,7 +204,9 @@ def run(data: Path, get: Getter, today: date) -> dict:
             failed += 1
             notes.append(f"{endpoint} {query.get('year')}: {exc}")
             continue
-        path.write_bytes(gzip.compress(json.dumps(records).encode("utf-8"), mtime=0))
+        blob = gzip.compress(json.dumps(records).encode("utf-8"), mtime=0)
+        keep_vintage(data, name, path, blob, index.get(name, {}).get("read_at", ""))
+        path.write_bytes(blob)
         index[name] = {
             "endpoint": endpoint,
             "query": query,

@@ -11,6 +11,8 @@ Files:
 - `fpi_monthly.csv`: net investment by foreign portfolio investors, INR crore, by calendar month, from NSDL's
   calendar-year reports (2002 on). `equity`, `debt` (all debt routes) and `total` (every route, mutual funds
   and AIFs included). The current month is partial: `up_to` gives the last day it covers.
+- `raw/`: every distinct answer read: `imf_irfcl` (the IMF's CSV as served) and `nsdl/<year>` (every table cell
+  of NSDL's page for that year, every route), one gzipped file per version (see `indiaopendata/raw.py`).
 - `status.json`: when the run finished, whether each source worked, and the latest month held.
 
 No key is needed for either source.
@@ -32,6 +34,7 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+from indiaopendata.raw import keep, keep_json
 from indiaopendata.status import write_status
 
 USER_AGENT = "india-open-data/0.1 (open mirror of public data; +https://github.com/njtek/india-open-data)"
@@ -159,8 +162,11 @@ def parse_nsdl_year(text: str, year: int) -> dict[str, dict[str, str]]:
     return out
 
 
-def fetch_nsdl_years(get: Getter, years: list[int], pause_s: float = 2.0) -> dict[str, dict[str, str]]:
-    """Reads the current year's page, then posts the year picker back for each other year."""
+def fetch_nsdl_years(
+    get: Getter, years: list[int], pause_s: float = 2.0, raw: Path | None = None
+) -> dict[str, dict[str, str]]:
+    """Reads the current year's page, then posts the year picker back for each other year. With `raw`, every
+    table cell of each year's page (all routes, not just the three kept in the CSV) is kept there."""
     page = get(NSDL_URL, {}, None)
     hidden = dict(re.findall(r'<input type="hidden" name="([^"]+)" id="[^"]*" value="([^"]*)"', page))
     shown = re.search(r"Calendar Year\s*-\s*(\d{4})", page)
@@ -173,6 +179,8 @@ def fetch_nsdl_years(get: Getter, years: list[int], pause_s: float = 2.0) -> dic
             body = urllib.parse.urlencode({**hidden, "ddl": str(year), "__EVENTTARGET": "ddl"}).encode()
             text = get(NSDL_URL, {"Content-Type": "application/x-www-form-urlencoded"}, body)
         rows = parse_nsdl_year(text, year)
+        if raw is not None and rows:
+            keep_json(raw, f"nsdl/{year}", {"year": year, "cells": _cells(text)})
         if not rows:
             raise RuntimeError(f"NSDL page for {year} had no month rows")
         out.update(rows)
@@ -204,7 +212,9 @@ FPI_FIELDS = ["month", "equity", "debt", "total", "up_to"]
 def run(data: Path, get: Getter, today: date, pause_s: float = 2.0) -> dict:
     notes, latest = {}, {}
     try:
-        rows = forward_rows(parse_imf_csv(get(IMF_URL, {"Accept": IMF_ACCEPT}, None)))
+        text = get(IMF_URL, {"Accept": IMF_ACCEPT}, None)
+        keep(data / "raw", "imf_irfcl", text.encode("utf-8"), "csv")  # the IMF revises; each version is kept
+        rows = forward_rows(parse_imf_csv(text))
         if not rows:
             raise RuntimeError("IMF returned no forward book rows")
         write_csv(data / "forward_book.csv", rows, FORWARD_FIELDS)
@@ -214,7 +224,7 @@ def run(data: Path, get: Getter, today: date, pause_s: float = 2.0) -> dict:
     try:
         kept = {r["month"]: r for r in read_csv(data / "fpi_monthly.csv")}
         first = NSDL_FIRST_YEAR if not kept else today.year - 1  # later runs read this year and last
-        fresh = fetch_nsdl_years(get, list(range(first, today.year + 1)), pause_s)
+        fresh = fetch_nsdl_years(get, list(range(first, today.year + 1)), pause_s, data / "raw")
         kept.update({m: {"month": m, **v} for m, v in fresh.items()})
         rows = [kept[m] for m in sorted(kept)]
         write_csv(data / "fpi_monthly.csv", rows, FPI_FIELDS)

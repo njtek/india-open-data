@@ -13,6 +13,8 @@ The first run reads every month from FIRST_MONTH; later runs read the last RECHE
 Files:
 - `changes.csv`: month, commodity, Agmarknet commodity id, `change_pct` (median over states priced in both
   months of the log-% change on the month before), `yoy_pct` (the same on a year earlier), `states`.
+- `raw/<report>/<query>/<time>-<sha>.json.gz`: every answer Agmarknet gave (the state-wise prices behind
+  `changes.csv`, and the filter list), one file per distinct answer (see `indiaopendata/raw.py`).
 - `status.json`: when the run finished, whether it worked, the latest month held and row counts.
 """
 
@@ -32,6 +34,7 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+from indiaopendata.raw import keeping
 from indiaopendata.status import write_status
 
 BASE_URL = "https://api.agmarknet.gov.in/v1"
@@ -144,6 +147,7 @@ def months_to_read(held: dict[tuple[str, str], dict[str, str]], commodity: str, 
 
 
 def run(data: Path, get: Getter, today: date) -> dict:
+    get = keeping(get, data / "raw")  # every report as served, so the state prices are kept too
     path = data / "changes.csv"
     rows = read_changes(path)
     running = f"{today.year:04d}-{today.month:02d}"

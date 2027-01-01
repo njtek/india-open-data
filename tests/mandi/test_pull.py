@@ -84,3 +84,13 @@ def test_no_key_never_calls(tmp_path, monkeypatch):
     monkeypatch.delenv("DATA_GOV_API_KEY", raising=False)
     pull.main(["--data", str(tmp_path)])
     assert json.loads((tmp_path / "status.json").read_text())["ok"] is False
+
+
+def test_a_revised_row_keeps_its_earlier_copy(tmp_path):
+    pull.run(tmp_path, fake_get([[rec("A", "Onion", "19/12/2026", 2000), rec("B", "Onion", "19/12/2026", 3000)]])[0])
+    pull.run(tmp_path, fake_get([[rec("A", "Onion", "19/12/2026", 2200), rec("B", "Onion", "19/12/2026", 3000)]])[0])
+    revised = pull.read_day(tmp_path / "revised" / "2026" / "2026-12-19.csv.gz")
+    assert [(r["market"], r["modal_price"]) for r in revised] == [("A", "2000")]
+    assert revised[0]["replaced_at"]
+    kept = pull.read_day(tmp_path / "raw" / "2026" / "2026-12-19.csv.gz")
+    assert {(r["market"], r["modal_price"]) for r in kept} == {("A", "2200"), ("B", "3000")}
