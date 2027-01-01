@@ -153,9 +153,29 @@ def crawl(
 WSS_GAP_TO_STOP = 40  # pages in a row with no table: past the newest published page
 
 
+REJECTED = "<title>Request Rejected</title>"  # RBI's firewall page, sent instead of the page asked for
+
+
+def rejected(html: str) -> bool:
+    """RBI's firewall turned the request away, so nothing is known about the page."""
+    return REJECTED in html[:500]
+
+
+def _turned_away(fetcher: PoliteFetcher, page_id: int, kind: str) -> bool:
+    """A page marked empty whose kept copy is RBI's firewall page: it was never read."""
+    kept = fetcher.latest(wss_page_url(page_id)) if kind == "empty" else None
+    return kept is not None and rejected(kept.text())
+
+
 def read_wss_page(fetcher: PoliteFetcher, store: Store, page_id: int, max_age_s: float | None = None) -> str:
-    """Fetch one WSS page and keep it if it is one of the two tables used. Returns what it held."""
-    html = fetcher.get(wss_page_url(page_id), max_age_s=max_age_s).text()
+    """Fetch one WSS page and keep it if it is one of the two tables used. Returns what it held, or
+    "rejected" when RBI's firewall turned the request away (the kept copy of that is asked for again)."""
+    url = wss_page_url(page_id)
+    if _turned_away(fetcher, page_id, "empty"):
+        max_age_s = 0.0
+    html = fetcher.get(url, max_age_s=max_age_s).text()
+    if rejected(html):
+        return "rejected"
     money = save_money_table(store, html, page_id)
     for kind, parse in (("wss_rbi_balance", parse_rbi_balance_sheet), ("wss_reserve_money", parse_reserve_money)):
         try:
@@ -196,15 +216,18 @@ def crawl_wss(fetcher: PoliteFetcher, store: Store, max_pages: int, oldest: date
     900 pages. Pages already read are skipped; the walk stops at `max_pages` and resumes next run.
     """
     counts: Counter = Counter()
-    seen = store.wss_pages()
+    # A page marked empty only because RBI's firewall turned the request away is read again.
+    seen = {i: kind for i, kind in store.wss_pages().items() if not _turned_away(fetcher, i, kind)}
     new: dict[int, str] = {}
     newest = max(seen) if seen else WSS_FIRST_KNOWN_ID - 1
     empty_run, page_id = 0, newest + 1
     while forward and counts["fetched"] < max_pages and empty_run < WSS_GAP_TO_STOP:
         kind = read_wss_page(fetcher, store, page_id, max_age_s=DAY_S)  # may not be published yet
-        new[page_id] = kind
         counts["fetched"] += 1
         counts[kind] += 1
+        if kind == "rejected":  # RBI is turning requests away: stop, and try again next run
+            break
+        new[page_id] = kind
         empty_run = empty_run + 1 if kind == "empty" else 0
         page_id += 1
     page_id = (min(seen) if seen else WSS_FIRST_KNOWN_ID) - 1
@@ -212,9 +235,11 @@ def crawl_wss(fetcher: PoliteFetcher, store: Store, max_pages: int, oldest: date
     while counts["fetched"] < max_pages and page_id > 0 and (not dates or min(dates) > oldest):
         if page_id not in seen:
             kind = read_wss_page(fetcher, store, page_id)
-            new[page_id] = kind
             counts["fetched"] += 1
             counts[kind] += 1
+            if kind == "rejected":
+                break
+            new[page_id] = kind
             if kind == "wss_reserve_money":
                 dates = [r.as_on for r in store.reserve_money()]
         page_id -= 1

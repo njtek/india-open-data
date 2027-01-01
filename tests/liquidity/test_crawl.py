@@ -93,6 +93,27 @@ def test_wss_walk_finds_tables_and_stops_past_the_newest(tmp_path, fixture_html)
     assert seen[first - 2] == "wss_rbi_balance"
 
 
+def test_wss_pages_rbi_turned_away_are_not_marked_and_are_read_again(tmp_path, fixture_html):
+    from indiaopendata.liquidity.crawl import crawl_wss
+    from indiaopendata.liquidity.sources import WSS_FIRST_KNOWN_ID, wss_page_url
+
+    first, wall = WSS_FIRST_KNOWN_ID, "<html><head><title>Request Rejected</title></head><body>no</body></html>"
+    store = Store(tmp_path)
+    store.mark_wss_pages({first: "wss_reserve_money", first - 1: "empty", first - 2: "empty"})
+    fetcher = _fetcher(tmp_path, FakeBackend({wss_page_url(i): wall for i in range(first - 4, first + 3)}))
+    for i in (first - 1, first - 2):
+        fetcher.get(wss_page_url(i))  # an earlier run kept the firewall page and marked the page empty
+    counts = crawl_wss(fetcher, store, max_pages=10, oldest=date(2016, 1, 1))
+    assert counts["rejected"] == 2  # once going forward, once going back: each walk stops at the first
+    assert counts["fetched"] == 2
+    assert store.wss_pages() == {first: "wss_reserve_money", first - 1: "empty", first - 2: "empty"}
+    pages = {wss_page_url(i): "<html><body>not yet</body></html>" for i in range(first - 10, first + 50)}
+    pages[wss_page_url(first - 2)] = fixture_html("wss_rbi_balance_2026_09_04.html")
+    counts = crawl_wss(_fetcher(tmp_path, FakeBackend(pages)), store, max_pages=45, oldest=date(2016, 1, 1))
+    assert store.wss_pages()[first - 2] == "wss_rbi_balance"  # read again once RBI answers
+    assert store.wss_pages()[first - 1] == "empty"
+
+
 def test_recent_years_come_first_then_older_ones_slowly(tmp_path, fixture_html):
     backend = FakeBackend(_pages(fixture_html))
     store = Store(tmp_path)
