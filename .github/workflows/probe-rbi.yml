@@ -1,10 +1,12 @@
 name: Probe RBI's new website
-# One-off: fetches a few pages of website.rbi.org.in for the liquidity crawler move. Runs on pushes to its branch.
+# One-off: fetches a few pages of www.rbi.org.in's new site for the liquidity crawler move, and keeps them on
+# this branch under probe-out/. Runs on pushes to its branch.
 on:
   push:
     branches: [probe-rbi-new-site]
+    paths: [scripts/probe_rbi_site.py, .github/workflows/probe-rbi.yml]
 permissions:
-  contents: read
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -15,8 +17,9 @@ jobs:
         with:
           python-version-file: .python-version
       - run: pip install .
-      - run: python scripts/probe_rbi_site.py probe
-      - uses: actions/upload-artifact@v4
-        with:
-          name: probe
-          path: probe
+      - run: python scripts/probe_rbi_site.py probe-out
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add probe-out
+          git commit -m "Probe pages" && git push

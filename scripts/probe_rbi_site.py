@@ -16,12 +16,19 @@ from indiaopendata.liquidity.http import USER_AGENT
 NEW = "https://www.rbi.org.in"
 WSS = NEW + "/web/rbi/-/publications/weekly-statistical-supplement/"
 URLS = [
-    "https://rbi.org.in/pressreleases_rss.xml",
+    NEW + "/press-releases",
+    NEW + "/press-releases?page=3",
     NEW + "/data-releases/money-market-operations",
     NEW + "/data-releases/data-on-reserve-money",
-    NEW + "/data-releases/laf",
+    NEW + "/press-releases/money-market-operations-december-31-2026-645759",
+    NEW + "/press-releases/calendar-auction-government-india-treasury-bills-645787",
+    NEW + "/press-releases/reserve-bank-india-bulletin-weekly-statistical-supplement-extract-645771",
+    NEW + "/statistics/public-debt-statistics",
+    NEW + "/rbi-bulletin/statistical-tables",
+    NEW + "/rbi-bulletin/monthly-issues/rbi-bulletin-december-2026",
+    NEW + "/data-releases/sources-of-variation-in-foreign-exchange-reserves-in-india",
+    NEW + "/publications/weekly",
 ]
-CHUNKS = NEW + "/"
 
 
 def main(out: Path) -> None:
@@ -61,22 +68,6 @@ def main(out: Path) -> None:
         )
         print(json.dumps(summary[-1]))
         time.sleep(3)
-    home = urllib.request.urlopen(urllib.request.Request(NEW + "/", headers={"User-Agent": USER_AGENT}), timeout=60)
-    page = home.read().decode("utf-8", errors="replace")
-    scripts = sorted(set(re.findall(r'(?:src|href)="([^"]+\.js)"', page)))
-    print(json.dumps({"scripts": scripts}))
-    for name in scripts:
-        url = name if name.startswith("http") else NEW + "/" + name.lstrip("/")
-        time.sleep(3)
-        try:
-            js = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}), timeout=60)
-            code = js.read().decode("utf-8", errors="replace")
-        except Exception as error:  # noqa: BLE001
-            print(json.dumps({"js": url, "error": repr(error)}))
-            continue
-        hosts = sorted(set(re.findall(r"https?://[a-z0-9.-]+rbi\.org\.in[^\"'`\s]*", code)))[:80]
-        apis = sorted(set(re.findall(r"[\"'`](/(?:api|jsonapi|rest|graphql|o/)[^\"'`\s]{0,120})", code)))[:120]
-        print(json.dumps({"js": url, "bytes": len(code), "hosts": hosts, "apis": apis}))
     (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
 
 
