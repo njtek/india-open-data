@@ -11,11 +11,12 @@ Read [CODEQUALITY.md](CODEQUALITY.md) before you plan work. This repository is p
 - `indiaopendata/fx/pull.py`: Frankfurter daily USD rates into `fx/` (for FXForecaster).
 - `indiaopendata/bullion/pull.py`: gold and silver ETF NAVs (AMFI, mfapi.in history) into `bullion/` (read by PricePulseIndia).
 - `indiaopendata/mospi/pull.py`: MoSPI CPI and WPI API pages, keyed like PricePulseIndia's MoSPI cache, into `mospi/` (keep its request plan in step with PricePulseIndia's build).
+- `indiaopendata/mospi/nas.py`: MoSPI National Accounts API (22 national indicators, 2022-23 base current and back series, old 2011-12 base) into `mospi-nas/` (read by BudgetAnalysis).
 - `indiaopendata/inr/pull.py`: RBI forward book (IMF IRFCL) and NSDL monthly FPI flows into `inr/` (for FXForecaster).
 - `indiaopendata/agri/pull.py`: ERA5-Land soil moisture (Open-Meteo), Brent in rupees (FRED), IMD monsoon 1901-2019 (data.gov.in) and ONI (NOAA) into `agri/`; no CWC reservoir figures (CWC does not allow republishing) (for PricePulseIndia).
 - `indiaopendata/cagstates/`: CAG State Accounts Report into `cag-states/`: `crawl.py` (pages, documents, text), `mki.py` (Monthly Key Indicators table). Source files go to the `cag-states-raw` release via `scripts/cag_raw_release.sh`.
 - `indiaopendata/prune.py`: keeps only the newest copy of list pages.
 - `scripts/data_branch.sh`: check out and publish the single-commit `data` branch; refuses a publish that loses files.
-- Workflows: `rbi-regs.yml`, `liquidity.yml`, `mandi.yml`, `fx.yml`, `inr.yml`, `agri.yml`, `bullion.yml`, `agmarknet.yml`, `arrivals.yml`, `cag-states.yml`, `mospi.yml` (share the `data-branch` concurrency group; `mospi.yml` and `arrivals.yml` only for their publish jobs), `ci.yml`.
+- Workflows: `rbi-regs.yml`, `liquidity.yml`, `mandi.yml`, `fx.yml`, `inr.yml`, `agri.yml`, `bullion.yml`, `agmarknet.yml`, `arrivals.yml`, `cag-states.yml`, `mospi.yml`, `mospi-nas.yml` (share the `data-branch` concurrency group; `mospi.yml` and `arrivals.yml` only for their publish jobs), `ci.yml`.
 
 Test: `pip install -e ".[dev]" && ruff check . && ruff format --check . && pytest -q`
