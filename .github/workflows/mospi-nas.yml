@@ -39,7 +39,8 @@ jobs:
         run: python -m indiaopendata.mospi.nas --data mirror/mospi-nas
       - name: Publish to the data branch
         # A failed read still publishes status.json; pages read before the failure are kept.
-        run: scripts/data_branch.sh publish mirror "mospi-nas: $(date -u +%FT%TZ)"
+        run: |
+          scripts/data_branch.sh publish mirror "mospi-nas: $(date -u +%FT%TZ)"
       - if: steps.pull.outcome == 'failure'
         run: |
           echo "::error::MoSPI national accounts core pages not read; see mospi-nas/status.json."
