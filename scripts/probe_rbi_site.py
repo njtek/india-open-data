@@ -4,6 +4,7 @@ pages politely and save each answer, its status and final address, to a folder f
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -12,10 +13,13 @@ from pathlib import Path
 
 from indiaopendata.liquidity.http import USER_AGENT
 
-NEW = "https://website.rbi.org.in"
+NEW = "https://www.rbi.org.in"
 WSS = NEW + "/web/rbi/-/publications/weekly-statistical-supplement/"
 URLS = [
     NEW + "/robots.txt",
+    NEW + "/",
+    NEW + "/en/web/rbi/press-releases",
+    NEW + "/en/web/rbi/-/press-releases/money-market-operations-as-on-december-31-2025",
     NEW + "/web/rbi/press-releases",
     NEW + "/web/rbi/press-releases?delta=100",
     NEW + "/web/rbi/-/press-releases/money-market-operations-as-on-december-31-2025",
@@ -52,7 +56,27 @@ def main(out: Path) -> None:
         except Exception as error:  # noqa: BLE001 - a probe notes every failure
             status, final, body, kind = 0, url, repr(error).encode(), ""
         (out / f"{i:02d}.body").write_bytes(body)
-        summary.append({"i": i, "url": url, "status": status, "final": final, "type": kind, "bytes": len(body)})
+        text = body.decode("utf-8", errors="replace")
+        title = re.search(r"<title[^>]*>(.*?)</title>", text, re.S | re.I)
+        links = sorted(set(re.findall(r'href="([^"#]+)"', text)))
+        keep = [
+            x
+            for x in links
+            if re.search(r"press-release|statistical|sdds|bulletin|money-market|securities|documents/", x)
+        ]
+        summary.append(
+            {
+                "i": i,
+                "url": url,
+                "status": status,
+                "final": final,
+                "type": kind,
+                "bytes": len(body),
+                "title": title.group(1).strip()[:120] if title else "",
+                "links": keep[:60],
+                "start": re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text))[:0],
+            }
+        )
         print(json.dumps(summary[-1]))
         time.sleep(3)
     (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
