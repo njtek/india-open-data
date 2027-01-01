@@ -27,6 +27,12 @@ every run, so the repository does not grow with each day's list pages).
 Each folder has a `status.json`: `finished_at` (UTC), and `ok`, which is true only when the run
 read every list and page it meant to. Readers should check it before trusting the day's data.
 
+Nothing a puller reads is thrown away. Besides its tidy tables, a folder keeps the answers they are computed
+from, one gzipped file per distinct answer, so a revised figure keeps its earlier version
+(`indiaopendata/raw.py`): `raw/` in `agmarknet/`, `agmarknet-arrivals/`, `fx/`, `inr/` and `agri/`;
+`vintages/` in `mospi/`; `versions/` and `filter-versions/` in `mospi-nas/`; `revised/` in `mandi/`; and
+`page-versions/` in `cag-states/`.
+
 ### `rbi-regs/`
 
 - `pages/<key>/index.json` and one `.html` file per distinct version of the page, exactly as RBI served it.
@@ -85,6 +91,8 @@ read every list and page it meant to. Readers should check it before trusting th
 
 - `raw/YYYY/YYYY-MM-DD.csv.gz`: every market row for that arrival date (state, district, market, commodity,
   variety, grade, min, max and modal price in Rs per quintal), as data.gov.in served it.
+- `revised/YYYY/YYYY-MM-DD.csv.gz`: an earlier copy of a market row whose prices data.gov.in later changed,
+  with `replaced_at`.
 - `commodity_daily.csv`: per date and commodity, the number of markets and the median and mean modal price.
 - data.gov.in serves only the current day, so history starts with the first run and grows daily.
   The workflow needs a free data.gov.in key in the `DATA_GOV_API_KEY` repository secret.
@@ -105,6 +113,7 @@ read every list and page it meant to. Readers should check it before trusting th
   so its build can read these files as its cache and skip MoSPI.
 - WPI includes the 2011-12=100 series from 2015 and the 2022-23=100 series from 2023, so the two can be linked.
 - `index.json`: per file, the endpoint, query, record count and when it was read.
+- `vintages/<endpoint>_<key>/<read time>.json.gz`: the earlier answer to a request, kept when MoSPI's answer changed.
 - Years before last year are read once (the 2012=100 series is final); requests that include this year or last
   year are read again on every run.
 
@@ -115,6 +124,7 @@ read every list and page it meant to. Readers should check it before trusting th
   9 GFCF, 10 PFCE, 11 GFCE ...). A base and series MoSPI does not serve has no page; `status.json` notes it.
 - `filters/<base>_<series>_<indicator>.json`: the years, industries and revision stages MoSPI lists for that request.
 - `versions/`: an earlier copy of a page, kept when MoSPI's answer changed.
+- `filter-versions/`: every distinct filter list.
 
 ### `agmarknet/`
 
@@ -123,6 +133,7 @@ read every list and page it meant to. Readers should check it before trusting th
   The running month is month to date.
 - From Agmarknet 2.0's monthly state-wise report (api.agmarknet.gov.in, no key). The first run reads every month
   from January 2023; later runs read the last two months again.
+- `raw/`: every report as served (the state-wise prices behind `changes.csv`) and the filter list.
 
 ### `agmarknet-arrivals/`
 
@@ -135,6 +146,8 @@ read every list and page it meant to. Readers should check it before trusting th
   district at a time. Requests go one a second (the report refuses bursts). The first runs fill January 2018 onwards within a
   45-minute budget each; later runs read
   the last two finished months again.
+- `raw/`: every report as served (the market-wise tonnes behind the district sums), the panel's sample reports
+  and district lists.
 
 ### `cag-states/`
 

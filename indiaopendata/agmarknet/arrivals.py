@@ -18,6 +18,8 @@ Files:
   year earlier, over markets that reported both), `all_t` (all tonnes this month), `markets`.
 - `monthly.csv`: month, commodity, `yoy_pct` (panel tonnes on a year earlier, matched markets),
   `districts` (districts in the sum), `tonnes` (all panel tonnes).
+- `raw/<report>/<query>/<time>-<sha>.json.gz`: every answer Agmarknet gave (market-wise rows behind the
+  district sums, the panel's sample reports and district lists), one file per distinct answer.
 - `status.json`: when the run finished, whether it worked, months held and what is still to read.
 """
 
@@ -36,6 +38,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 from indiaopendata.agmarknet.pull import BASE_URL, MONTHS, USER_AGENT, Getter, shift
+from indiaopendata.raw import keeping
 from indiaopendata.status import write_status
 
 COMMODITIES = {"Onion": r"^onion$", "Potato": r"^potato$", "Tomato": r"^tomato$"}
@@ -243,6 +246,7 @@ def to_read(rows: dict[tuple, dict], commodity: str, districts: list[dict], newe
 
 def run(data: Path, get: Getter, today: date, clock: Clock = time.monotonic, budget_s: float = BUDGET_S) -> dict:
     deadline = clock() + budget_s
+    get = keeping(get, data / "raw")  # every report as served, so the market-wise tonnes are kept too
     path, panel_path = data / "district_months.csv", data / "districts.json"
     rows = read_rows(path)
     panel = json.loads(panel_path.read_text(encoding="utf-8")) if panel_path.exists() else {}

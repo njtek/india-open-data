@@ -18,7 +18,8 @@ Two parts, each kept even when the other fails:
 Reservoir storage is not kept here: CWC does not allow its bulletin figures to be republished, and its site
 refuses GitHub's runners. PricePulseIndia reads it privately.
 
-Files: `soil_moisture.csv`, `crude.csv`, `monsoon_jjas.csv`, `oni.csv`, `status.json`.
+Files: `soil_moisture.csv`, `crude.csv`, `monsoon_jjas.csv`, `oni.csv`, `status.json`, and `raw/`: every distinct
+answer read (`soil/<point>`, `crude`, `monsoon`, `oni`), one gzipped file per version (see `indiaopendata/raw.py`).
 """
 
 from __future__ import annotations
@@ -35,6 +36,7 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
+from indiaopendata.raw import keep
 from indiaopendata.status import write_status
 
 USER_AGENT = "india-open-data/0.1 (open mirror of public data; +https://github.com/njtek/india-open-data)"
@@ -165,7 +167,9 @@ def pull_soil(data: Path, fetch: Fetch, today: date) -> dict:
             # Daily means, the whole range in one request: hourly arrays by year hit Open-Meteo's
             # rate limit on a first full read (ten states from 2000).
             url = SOIL_URL.format(lat=lat, lon=lon, start=first.isoformat(), end=end.isoformat(), model=SOIL_MODEL)
-            for month, (a, b) in monthly_soil(json.loads(fetch(url))).items():
+            body = fetch(url)
+            keep(data / "raw", f"soil/{state}", body)  # the daily means behind the monthly ones
+            for month, (a, b) in monthly_soil(json.loads(body)).items():
                 rows[(month, state)] = {
                     "month": month,
                     "state": state,
@@ -196,7 +200,9 @@ def parse_fred(text: str) -> list[dict[str, str]]:
 def pull_crude(data: Path, fetch: Fetch) -> dict:
     path = data / "crude.csv"
     try:
-        rows = parse_fred(fetch(FRED_URL).decode("utf-8"))
+        body = fetch(FRED_URL)
+        keep(data / "raw", "crude", body, "csv")  # FRED revises; each version is kept
+        rows = parse_fred(body.decode("utf-8"))
         if not rows:
             raise RuntimeError("no rows in FRED CSV")
         _write_csv(path, ["month", "brent_usd", "usd_inr", "brent_inr"], rows)
@@ -230,7 +236,9 @@ def pull_monsoon(data: Path, fetch: Fetch) -> dict:
     if not key:
         return {"ok": False, "note": "DATA_GOV_API_KEY is not set"}
     try:
-        rows = parse_monsoon(fetch(MONSOON_URL.format(key=key)))
+        body = fetch(MONSOON_URL.format(key=key))
+        keep(data / "raw", "monsoon", body)  # the answer only; the URL holds the key and is never kept
+        rows = parse_monsoon(body)
     except Exception as exc:  # never echo the URL: it holds the key
         return {"ok": False, "note": f"data.gov.in failed ({type(exc).__name__})"}
     if not rows:
@@ -251,7 +259,9 @@ def parse_oni(text: str) -> list[dict[str, str]]:
 def pull_oni(data: Path, fetch: Fetch) -> dict:
     path = data / "oni.csv"
     try:
-        rows = parse_oni(fetch(ONI_URL).decode("utf-8"))
+        body = fetch(ONI_URL)
+        keep(data / "raw", "oni", body, "txt")
+        rows = parse_oni(body.decode("utf-8"))
         if not rows:
             raise RuntimeError("no rows in ONI file")
         _write_csv(path, ["season", "year", "total", "anom"], rows)

@@ -7,6 +7,7 @@ No key is needed.
 
 Files:
 - `usd_daily.csv`: one row per business day, one column per currency (units per 1 USD), oldest first.
+- `raw/usd/<time>-<sha>.json.gz`: every distinct answer Frankfurter gave (see `indiaopendata/raw.py`).
 - `status.json`: when the run finished, whether it worked, and the latest date held.
 """
 
@@ -22,6 +23,7 @@ from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
+from indiaopendata.raw import keep_json
 from indiaopendata.status import write_status
 
 API_URL = "https://api.frankfurter.dev/v1/{start}..?base=USD"
@@ -69,7 +71,9 @@ def run(data: Path, get: Getter, today: date) -> dict:
     start = (date.fromisoformat(max(rows)) if rows else today) - back
     ok, note, added = True, "", 0
     try:
-        rates = get(start)["rates"]
+        answer = get(start)
+        keep_json(data / "raw", "usd", answer)  # as served, so a later correction keeps the earlier rate
+        rates = answer["rates"]
         new = {day: {c: str(v) for c, v in values.items()} for day, values in rates.items()}
         if not new:
             raise RuntimeError("no rates returned")
