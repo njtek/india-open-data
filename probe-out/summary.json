@@ -1,0 +1,74 @@
+[
+ {
+  "i": 0,
+  "url": "https://services.rbi.org.in/content/api/v1/publications/weekly-statistical-supplement/monthly-issues?lang=en",
+  "status": 200,
+  "bytes": 246
+ },
+ {
+  "i": 1,
+  "url": "https://services.rbi.org.in/content/api/v1/listing/items?page=1&per_page=50&sort=newest&content_type=publications&lang=en",
+  "status": 200,
+  "bytes": 246
+ },
+ {
+  "i": 2,
+  "url": "https://services.rbi.org.in/content/api/v1/listing/filters?series=40067&lang=en",
+  "status": 200,
+  "bytes": 246
+ },
+ {
+  "i": 3,
+  "url": "https://services.rbi.org.in/content/api/v1/listing/items?page=1&per_page=20&sort=newest&series=40067&lang=en",
+  "status": 200,
+  "bytes": 246
+ },
+ {
+  "i": 4,
+  "url": "https://services.rbi.org.in/content/api/v1/listing/items?page=1&per_page=20&sort=newest&series=40066&lang=en",
+  "status": 200,
+  "bytes": 246
+ },
+ {
+  "i": 5,
+  "url": "https://services.rbi.org.in/content/api/v1/functions/financial-markets/financial-markets-watch/outstanding-government-india-securities?lang=en",
+  "status": 200,
+  "bytes": 246
+ },
+ {
+  "i": 6,
+  "url": "https://services.rbi.org.in/content/api/v1/rbi-bulletin/statistical-tables?table=reserve-bank-of-india&lang=en",
+  "status": 200,
+  "bytes": 246
+ },
+ {
+  "i": 7,
+  "url": "https://services.rbi.org.in/content/api/v1/rbi-bulletin/monthly-issues/rbi-bulletin-december-2026?lang=en",
+  "status": 200,
+  "bytes": 246
+ },
+ {
+  "i": 8,
+  "url": "https://services.rbi.org.in/content/api/v1/data-releases/sources-of-variation-in-foreign-exchange-reserves-in-india?lang=en",
+  "status": 200,
+  "bytes": 246
+ },
+ {
+  "i": 9,
+  "url": "https://services.rbi.org.in/content/api/v1/listing/items?page=1&per_page=20&sort=newest&content_type=sdds&lang=en",
+  "status": 200,
+  "bytes": 246
+ },
+ {
+  "i": 10,
+  "url": "https://services.rbi.org.in/content/api/v1/statistics/sdds?lang=en",
+  "status": 200,
+  "bytes": 246
+ },
+ {
+  "i": 11,
+  "url": "https://services.rbi.org.in/content/api/v1/data-releases/data-on-reserve-money?lang=en",
+  "status": 200,
+  "bytes": 246
+ }
+]
