@@ -81,7 +81,7 @@ def parse_mmo(html: str) -> MoneyMarketOperations:
     record = MoneyMarketOperations(as_on=as_on, released_on=release.released_on)
     section = ""
     op_label = ""
-    for cells in table_rows(release.body):
+    for cells in map(_fold, table_rows(release.body)):
         label = cells[0].lower()
         joined = " ".join(cells)
         lowered = joined.lower()
@@ -125,6 +125,22 @@ def parse_mmo(html: str) -> MoneyMarketOperations:
             if operation is not None:
                 record.operations.append(operation)
     return record
+
+
+_MARK = re.compile(r"^(?:[A-Za-z]|[IVX]+|\d{1,2})\.?$")
+
+
+def _fold(cells: list[str]) -> list[str]:
+    """The new site (2027) puts a row's number ("C.", "II", "3") and blank indents in cells of their own:
+    join them to the label, as the old site had it ("3. MSF#"), so the label is the first cell again."""
+    i = 0
+    while i < len(cells) - 1 and (not cells[i] or _MARK.match(cells[i])):
+        i += 1
+    if i == 0:
+        return cells
+    if dates_in(cells[i]) or amount(cells[i]) is not None:  # a further row of the operation above
+        return ["", *cells[i:]]
+    return [" ".join(c for c in cells[: i + 1] if c), *cells[i + 1 :]]
 
 
 def _op_kind(label: str) -> str | None:

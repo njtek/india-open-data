@@ -181,8 +181,9 @@ class Store:
     def seen_rows(self) -> list[dict[str, Any]]:
         return self._read("seen")
 
-    def mark_seen(self, prid: int, kind: str, title: str, ok: bool) -> None:
-        self._upsert("seen", "prid", [{"prid": prid, "kind": kind, "title": title, "ok": ok}])
+    def mark_seen(self, prid: int, kind: str, title: str, ok: bool, slug: str = "") -> None:
+        row = {"prid": prid, "kind": kind, "title": title, "ok": ok} | ({"slug": slug} if slug else {})
+        self._upsert("seen", "prid", [row])
 
 
 def _latest_items(rows: list[dict[str, Any]], cls: type, key: tuple[str, ...]) -> list[Any]:
