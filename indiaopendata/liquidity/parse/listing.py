@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import dataclass
 from datetime import date, datetime
 from urllib.parse import parse_qs, urljoin, urlsplit
 
 from indiaopendata.liquidity.parse.common import cell_text, soup
-from indiaopendata.liquidity.sources import ReleaseKind, release_kind
+from indiaopendata.liquidity.sources import ReleaseKind, release_kind, release_slug_id
 
 _DATE = re.compile(r"^[A-Z][a-z]{2} \d{1,2}, \d{4}$")
 
@@ -19,6 +20,7 @@ class ListedRelease:
     title: str
     listed_on: date | None
     kind: ReleaseKind | None
+    slug: str = ""  # on the new site (from 2027): the release's address, which its text is read by
 
 
 def parse_press_release_list(html: str, page_url: str) -> list[ListedRelease]:
@@ -45,6 +47,22 @@ def parse_press_release_list(html: str, page_url: str) -> list[ListedRelease]:
             seen.add(prid)
             found.append(ListedRelease(prid, title, listed_on, release_kind(title)))
     return found
+
+
+def parse_listing_items(text: str) -> tuple[list[ListedRelease], int]:
+    """One page of the new site's press release list (its content API's JSON), and how many pages there are."""
+    data = json.loads(text)
+    found: list[ListedRelease] = []
+    for item in data.get("items") or []:
+        slug, title = str(item.get("slug") or ""), " ".join(str(item.get("title") or "").split())
+        nid = release_slug_id(slug)
+        if nid is None or not title:
+            continue
+        on = str(item.get("date_iso") or "")[:10]
+        listed_on = date.fromisoformat(on) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", on) else None
+        found.append(ListedRelease(nid, title, listed_on, release_kind(title), slug))
+    pages = int((data.get("pagination") or {}).get("total_pages") or 0)
+    return found, pages
 
 
 def form_fields(html: str) -> dict[str, str]:
