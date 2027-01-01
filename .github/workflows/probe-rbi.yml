@@ -1,0 +1,22 @@
+name: Probe RBI's new website
+# One-off: fetches a few pages of website.rbi.org.in for the liquidity crawler move. Runs on pushes to its branch.
+on:
+  push:
+    branches: [probe-rbi-new-site]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - run: pip install .
+      - run: python scripts/probe_rbi_site.py probe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe
+          path: probe
