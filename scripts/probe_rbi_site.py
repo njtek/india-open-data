@@ -16,16 +16,12 @@ from indiaopendata.liquidity.http import USER_AGENT
 NEW = "https://www.rbi.org.in"
 WSS = NEW + "/web/rbi/-/publications/weekly-statistical-supplement/"
 URLS = [
-    NEW + "/sitemap.xml",
-    NEW + "/press-releases",
-    NEW + "/press-releases?page=2",
+    NEW + "/",
+    NEW + "/press-releases/money-market-operations-december-31-2026-645759",
     NEW + "/press-releases/reserve-bank-india-bulletin-weekly-statistical-supplement-extract-645771",
     NEW + "/press-releases/calendar-auction-government-india-treasury-bills-645787",
-    NEW + "/rbi-bulletin/monthly-issues",
-    NEW + "/statistics",
-    NEW + "/publications",
-    NEW + "/weekly-statistical-supplement",
-    NEW + "/sdds",
+    NEW + "/rbi-bulletin/statistical-tables",
+    NEW + "/press-releases?page=6270",
 ]
 
 
@@ -46,22 +42,22 @@ def main(out: Path) -> None:
         text = body.decode("utf-8", errors="replace")
         title = re.search(r"<title[^>]*>(.*?)</title>", text, re.S | re.I)
         links = sorted(set(re.findall(r'href="([^"#]+)"', text)))
-        keep = [
-            x
-            for x in links
-            if re.search(r"press-release|statistical|sdds|bulletin|money-market|securities|documents/", x)
-        ]
+        keep = [x for x in links if not x.startswith(("/hi/", "/static", "/o/", "/themes", "/core", "/modules"))]
+        main = text[text.find("<main") :] if "<main" in text else text
+        plain = re.sub(r"[ \t\r\f\v]+", " ", re.sub(r"<(script|style)[^>]*>.*?</\1>|<[^>]+>", " ", main, flags=re.S))
+        plain = re.sub(r"\n\s*\n+", "\n", plain)
         summary.append(
             {
                 "i": i,
                 "url": url,
                 "status": status,
                 "final": final,
-                "type": kind,
                 "bytes": len(body),
+                "type": kind,
                 "title": title.group(1).strip()[:120] if title else "",
-                "links": keep[:400],
-                "start": re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text))[:0],
+                "tables": text.count("<table"),
+                "links": keep[:500],
+                "text": plain[:6000],
             }
         )
         print(json.dumps(summary[-1]))
