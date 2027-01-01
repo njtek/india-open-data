@@ -21,6 +21,7 @@ every run, so the repository does not grow with each day's list pages).
 | `agmarknet/` | Agmarknet's monthly state-wise wholesale price changes for food items without another daily feed (edible oils, sugar, atta, ghee, fish, eggs and others), from January 2023 | 13:37 daily |
 | `agmarknet-arrivals/` | Agmarknet's monthly mandi arrivals (tonnes) for onion, potato and tomato in the main districts, from January 2018 | 15:07 daily |
 | `mospi/` | MoSPI's CPI (2012=100 groups and items for 11 years, states for recent years, WPI back to 1994 on its old bases, 2024=100 series from 2025) and WPI (2022-23=100), as PricePulseIndia's forecast build asks for them | 09:47 on the 13th and 15th of each month |
+| `mospi-nas/` | MoSPI's National Accounts: GDP, GVA by industry and 20 other national indicators, annual, on the 2022-23 base (current series and back series) and the old 2011-12 base; GDP and GVA by quarter on the 2022-23 base | 11:07 on the 5th of March, June, September and December |
 | `cag-states/` | CAG's Monthly Key Indicators for 31 states and UTs (Budget Estimate and actual to date for receipts, spending and deficits), from 2009-10 | 09:50 on the 27th of each month (started by the njtek/app-job-trigger Worker) |
 
 Each folder has a `status.json`: `finished_at` (UTC), and `ok`, which is true only when the run
@@ -106,6 +107,14 @@ read every list and page it meant to. Readers should check it before trusting th
 - `index.json`: per file, the endpoint, query, record count and when it was read.
 - Years before last year are read once (the 2012=100 series is final); requests that include this year or last
   year are read again on every run.
+
+### `mospi-nas/`
+
+- `pages/nas_<base>_<series>_<frequency>_<indicator>.json.gz`: every record of one MoSPI NAS API request
+  (`/api/nas/getNASData`), all pages joined, as MoSPI served it. Indicator codes follow MoSPI (1 GVA, 5 GDP,
+  9 GFCF, 10 PFCE, 11 GFCE ...). A base and series MoSPI does not serve has no page; `status.json` notes it.
+- `filters/<base>_<series>_<indicator>.json`: the years, industries and revision stages MoSPI lists for that request.
+- `versions/`: an earlier copy of a page, kept when MoSPI's answer changed.
 
 ### `agmarknet/`
 

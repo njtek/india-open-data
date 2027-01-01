@@ -1,0 +1,44 @@
+name: MoSPI national accounts
+# GDP, GVA by industry and the other national indicators, 2022-23 base (current and back series) and the
+# old 2011-12 base, into the data branch, folder mospi-nas/. MoSPI revises national accounts at the end
+# of February, May, August and November.
+on:
+  schedule:
+    - cron: "37 5 5 3,6,9,12 *"  # 11:07 IST on the 5th of Mar, Jun, Sep, Dec
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency:
+      group: data-branch
+      cancel-in-progress: false
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install .
+      - name: Check out the data branch
+        run: |
+          scripts/data_branch.sh checkout mirror
+          mkdir -p mirror/mospi-nas
+      - name: Read MoSPI national accounts
+        id: pull
+        continue-on-error: true
+        run: python -m indiaopendata.mospi.nas --data mirror/mospi-nas
+      - name: Publish to the data branch
+        # A failed read still publishes status.json; pages read before the failure are kept.
+        run: |
+          scripts/data_branch.sh publish mirror "mospi-nas: $(date -u +%FT%TZ)"
+      - if: steps.pull.outcome == 'failure'
+        run: |
+          echo "::error::MoSPI national accounts core pages not read; see mospi-nas/status.json."
+          exit 1
