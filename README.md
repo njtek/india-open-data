@@ -40,11 +40,13 @@ from, one gzipped file per distinct answer, so a revised figure keeps its earlie
   year list, of `notifications:<year>:0`). The newest version is the last entry in `index.json`.
 - `listed.json`: for each list, the dates each page has carried on it. A Master Direction is read
   again when its date changes, because RBI amends it in place.
-- List pages keep only their newest copy. Documents keep every version.
+- List pages keep their newest copy here; each earlier copy moves to the yearly `rbi-list-pages-<year>` release
+  (one zip per dataset and run, with an `entries-*.jsonl` naming each file's page). Documents keep every version here.
 
 ### `liquidity/`
 
 - `raw/<key>/`: the same page layout, for press releases, WSS, Bulletin and reserves template pages.
+  Earlier copies of the press release lists go to the same `rbi-list-pages-<year>` release (`liquidity_*.zip`).
 - `parsed/*.jsonl`: one JSON record per line (money market operations, auctions, calendars, swaps,
   WSS tables, forward books, G-sec outstanding). `gsec_buyback`, `gsec_switch` and `rbi_surplus`
   keep each notice's date, title, text, rupee amounts and dates, for the Centre's cash at RBI.

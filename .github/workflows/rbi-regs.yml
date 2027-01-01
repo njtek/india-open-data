@@ -49,7 +49,13 @@ jobs:
         run: >-
           python -m indiaopendata.rbiregs.mirror --out mirror/rbi-regs
           --back-to "${{ inputs.back_to || '2016' }}" --docs "${{ inputs.docs || '300' }}"
-      - name: Publish to the data branch
+          --list-archive "$RUNNER_TEMP/list-archive"
+      - name: Keep the old list page copies on the release
+        id: archive
         if: always() && steps.today.outputs.done != 'true'
+        run: scripts/archive_release.sh rbi-regs "$RUNNER_TEMP/list-archive"
+      - name: Publish to the data branch
+        # Only once the old list page copies are on the release: otherwise they stay on the data branch.
+        if: always() && steps.today.outputs.done != 'true' && steps.archive.outcome == 'success'
         run: |
           scripts/data_branch.sh publish mirror "rbi-regs: $(date -u +%FT%TZ)"

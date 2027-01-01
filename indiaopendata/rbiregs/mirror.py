@@ -191,7 +191,15 @@ def _is_list_key(mirror: Mirror):
     return lambda key: key in mirror.list_keys or key.startswith("notifications:")
 
 
-def run(out: Path, back_to: int, docs: int, lists: list[str], groups: list[int], fetcher=None) -> dict:
+def run(
+    out: Path,
+    back_to: int,
+    docs: int,
+    lists: list[str],
+    groups: list[int],
+    fetcher=None,
+    list_archive: Path | None = None,
+) -> dict:
     fetcher = fetcher or PoliteFetcher(HttpBackend(), out / "pages")
     mirror = Mirror(out, fetcher)
     this_year = datetime.now(UTC).year
@@ -220,8 +228,8 @@ def run(out: Path, back_to: int, docs: int, lists: list[str], groups: list[int],
         print(f"stopped: {exc}")
     finally:
         mirror.save()
-        removed = keep_latest(out / "pages", _is_list_key(mirror))
-        print(f"dropped {removed} old copies of list pages")
+        moved = keep_latest(out / "pages", _is_list_key(mirror), list_archive)
+        print(f"moved {moved} old copies of list pages to the archive")
     ok = stopped is None and not mirror.failed and not mirror.pending_reread
     return write_status(
         out,
@@ -244,10 +252,13 @@ def main(argv: list[str] | None = None) -> None:
         default=",".join(str(g) for g in MASTER_DIRECTION_GROUPS),
         help="Master Direction groups to mirror: commercial banks and every department whose directions bind them",
     )
+    parser.add_argument(
+        "--list-archive", type=Path, default=None, help="where old list page copies go (kept in the mirror if unset)"
+    )
     args = parser.parse_args(argv)
     lists = [name for name in args.lists.split(",") if name]
     groups = [int(g) for g in args.groups.split(",") if g]
-    status = run(args.out, args.back_to, args.docs, lists, groups)
+    status = run(args.out, args.back_to, args.docs, lists, groups, list_archive=args.list_archive)
     print(json.dumps(status, indent=1))
     if status.get("stopped"):
         raise SystemExit(1)

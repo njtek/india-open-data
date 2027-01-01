@@ -89,8 +89,15 @@ jobs:
           fi
       - name: Note how the run went
         if: always() && steps.today.outputs.done != 'true'
-        run: python -m indiaopendata.liquidity.finish --data mirror/liquidity --crawl-ok "${{ steps.crawl.outcome == 'success' }}"
-      - name: Publish to the data branch
+        run: >-
+          python -m indiaopendata.liquidity.finish --data mirror/liquidity --crawl-ok "${{ steps.crawl.outcome == 'success' }}"
+          --list-archive "$RUNNER_TEMP/list-archive"
+      - name: Keep the old list page copies on the release
+        id: archive
         if: always() && steps.today.outputs.done != 'true'
+        run: scripts/archive_release.sh liquidity "$RUNNER_TEMP/list-archive"
+      - name: Publish to the data branch
+        # Only once the old list page copies are on the release: otherwise they stay on the data branch.
+        if: always() && steps.today.outputs.done != 'true' && steps.archive.outcome == 'success'
         run: |
           scripts/data_branch.sh publish mirror "liquidity: $(date -u +%FT%TZ)"

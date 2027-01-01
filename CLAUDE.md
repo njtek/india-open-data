@@ -16,7 +16,7 @@ Read [CODEQUALITY.md](CODEQUALITY.md) before you plan work. This repository is p
 - `indiaopendata/agri/pull.py`: ERA5-Land soil moisture (Open-Meteo), Brent in rupees (FRED), IMD monsoon 1901-2019 (data.gov.in) and ONI (NOAA) into `agri/`; no CWC reservoir figures (CWC does not allow republishing) (for PricePulseIndia).
 - `indiaopendata/cagstates/`: CAG State Accounts Report into `cag-states/`: `crawl.py` (pages, documents, text), `mki.py` (Monthly Key Indicators table). Source files go to the `cag-states-raw` release via `scripts/cag_raw_release.sh`.
 - `indiaopendata/raw.py`: `keep()` saves each distinct answer a puller reads (gzipped, versioned); use it in every new puller so nothing read is thrown away.
-- `indiaopendata/prune.py`: keeps only the newest copy of list pages.
+- `indiaopendata/prune.py`: moves old copies of list pages to an archive folder; `scripts/archive_release.sh` puts it on the yearly `rbi-list-pages-<year>` release before the data branch is published.
 - `scripts/data_branch.sh`: check out and publish the single-commit `data` branch; refuses a publish that loses files.
 - Workflows: `rbi-regs.yml`, `liquidity.yml`, `mandi.yml`, `fx.yml`, `inr.yml`, `agri.yml`, `bullion.yml`, `agmarknet.yml`, `arrivals.yml`, `cag-states.yml`, `mospi.yml`, `mospi-nas.yml` (share the `data-branch` concurrency group; `mospi.yml` and `arrivals.yml` only for their publish jobs), `ci.yml`.
 
