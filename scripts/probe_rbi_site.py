@@ -16,29 +16,16 @@ from indiaopendata.liquidity.http import USER_AGENT
 NEW = "https://www.rbi.org.in"
 WSS = NEW + "/web/rbi/-/publications/weekly-statistical-supplement/"
 URLS = [
-    NEW + "/robots.txt",
-    NEW + "/",
-    NEW + "/en/web/rbi/press-releases",
-    NEW + "/en/web/rbi/-/press-releases/money-market-operations-as-on-december-31-2025",
-    NEW + "/web/rbi/press-releases",
-    NEW + "/web/rbi/press-releases?delta=100",
-    NEW + "/web/rbi/-/press-releases/money-market-operations-as-on-december-31-2025",
-    WSS + "reserve-money-components-and-sources-28267",
-    WSS + "reserve-bank-of-india-liabilities-and-assets-28331",
-    WSS + "reserve-bank-of-india-liabilities-and-assets-12763",
-    WSS + "x-28267",
-    WSS + "28267",
-    WSS + "x-28936",
-    WSS + "x-25300",
-    NEW + "/web/rbi/publications/weekly-statistical-supplement",
-    NEW + "/web/rbi/publications/weekly-statistical-supplement-extract",
-    NEW + "/web/rbi/statistics/sdds/external-sector/view-list",
-    NEW + "/web/rbi/-/sdds/international-reserves-and-foreign-currency-liquidity-data-template-2024-2025-",
-    NEW + "/documents/d/rbi/listofgovernmentofindiasecuritiesoutstanding",
-    NEW + "/web/rbi/debt-management/notifications?delta=50",
-    "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx",
-    "https://www.rbi.org.in/Scripts/WSSView.aspx?Id=28936",
-    "https://rbi.org.in/Scripts/WSSView.aspx?Id=28936",
+    NEW + "/sitemap.xml",
+    NEW + "/press-releases",
+    NEW + "/press-releases?page=2",
+    NEW + "/press-releases/reserve-bank-india-bulletin-weekly-statistical-supplement-extract-645771",
+    NEW + "/press-releases/calendar-auction-government-india-treasury-bills-645787",
+    NEW + "/rbi-bulletin/monthly-issues",
+    NEW + "/statistics",
+    NEW + "/publications",
+    NEW + "/weekly-statistical-supplement",
+    NEW + "/sdds",
 ]
 
 
@@ -73,7 +60,7 @@ def main(out: Path) -> None:
                 "type": kind,
                 "bytes": len(body),
                 "title": title.group(1).strip()[:120] if title else "",
-                "links": keep[:60],
+                "links": keep[:400],
                 "start": re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", text))[:0],
             }
         )
