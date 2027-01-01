@@ -15,19 +15,21 @@ from indiaopendata.liquidity.http import USER_AGENT
 
 NEW = "https://www.rbi.org.in"
 WSS = NEW + "/web/rbi/-/publications/weekly-statistical-supplement/"
+API = "https://services.rbi.org.in/content/api/v1"
 URLS = [
-    NEW + "/press-releases",
-    NEW + "/press-releases?page=3",
-    NEW + "/data-releases/money-market-operations",
-    NEW + "/data-releases/data-on-reserve-money",
-    NEW + "/press-releases/money-market-operations-december-31-2026-645759",
-    NEW + "/press-releases/calendar-auction-government-india-treasury-bills-645787",
-    NEW + "/press-releases/reserve-bank-india-bulletin-weekly-statistical-supplement-extract-645771",
-    NEW + "/statistics/public-debt-statistics",
-    NEW + "/rbi-bulletin/statistical-tables",
-    NEW + "/rbi-bulletin/monthly-issues/rbi-bulletin-december-2026",
-    NEW + "/data-releases/sources-of-variation-in-foreign-exchange-reserves-in-india",
-    NEW + "/publications/weekly",
+    "https://services.rbi.org.in/robots.txt",
+    API + "/listing/items?page=1&per_page=50&sort=newest&content_type=press_releases&lang=en",
+    API + "/listing/items?page=1&per_page=10&sort=newest&content_type=press_releases&year=2026&month=12&lang=en",
+    API + "/listing/items?page=1&per_page=10&sort=newest&content_type=press_releases&years=2026&months=12&lang=en",
+    API + "/listing/items?page=1&per_page=10&sort=oldest&content_type=press_releases&terms=256&lang=en",
+    API + "/press-releases/money-market-operations-december-31-2026-645759?lang=en",
+    API + "/press-releases/x-645759?lang=en",
+    API + "/data-releases/money-market-operations?lang=en",
+    API + "/publications/weekly?lang=en",
+    API + "/listing/filters?frequency=40014&lang=en",
+    API + "/statistics/public-debt-statistics?lang=en",
+    API + "/rbi-bulletin/statistical-tables?lang=en",
+    API + "/listing/filters?content_type=press_releases&months_by_year=1&facets=category&lang=en",
 ]
 
 
