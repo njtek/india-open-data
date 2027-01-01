@@ -1,0 +1,36 @@
+{
+ "lang": "en",
+ "content_types": [
+  "press_releases"
+ ],
+ "total_results": 1,
+ "items": [
+  {
+   "nid": 645706,
+   "type": "press_releases",
+   "type_label": "Press Releases",
+   "tag": "Press Release",
+   "title": "Money Market Operations as on December 30, 2026",
+   "slug": "press-releases/money-market-operations-december-30-2026-645706",
+   "date": "31 December 2026",
+   "date_iso": "2026-12-31T11:00:00",
+   "is_new": true,
+   "thumbnail": null,
+   "pdf": {
+    "url": "https://media.rbi.org.in/press-releases/2026-12/pr1811mmo5892d8730aed47469dd33e6660c79e0e.pdf",
+    "filename": "pr1811mmo5892d8730aed47469dd33e6660c79e0e.pdf",
+    "size_raw": 448,
+    "size_label": "448 KB",
+    "button_label": "PDF (448KB)"
+   },
+   "doc": null,
+   "langcode": "en"
+  }
+ ],
+ "pagination": {
+  "page": 1,
+  "per_page": 50,
+  "total_items": 1,
+  "total_pages": 1
+ }
+}

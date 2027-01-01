@@ -5,9 +5,11 @@
 The last three years are read first. Once they are complete, each run also goes a few releases
 further back, towards --from, so older years are added slowly.
 
-Each month's list is one form post. Each release is fetched once and kept unchanged under
-`data/raw/`; parsed records go to `data/parsed/`. The current and previous month's lists are read
-again after a day, because RBI adds to them; older lists and all releases are never fetched twice.
+Since RBI's new website (January 1, 2027), each month's list comes from the site's content API, 50 releases a
+page, and each release's text from the same API (`sources.NEW_SITE_FROM`). Months before the move were read on
+the old site, whose kept copies stay under `data/raw/` and are still parsed again after a parser fix. Each
+release is fetched once and kept unchanged; parsed records go to `data/parsed/`. The current and previous
+month's lists are read again after six hours, because RBI adds to them; older lists are never fetched twice.
 """
 
 from __future__ import annotations

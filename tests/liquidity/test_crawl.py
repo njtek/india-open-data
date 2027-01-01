@@ -2,7 +2,7 @@ from datetime import date
 
 from indiaopendata.liquidity.crawl import crawl, crawl_recent_first, months, reparse
 from indiaopendata.liquidity.fetch import PoliteFetcher
-from indiaopendata.liquidity.sources import PRESS_RELEASES_URL, ReleaseKind, press_release_url
+from indiaopendata.liquidity.sources import ReleaseKind, listing_url, release_api_url
 from indiaopendata.liquidity.store import Store
 
 
@@ -20,13 +20,25 @@ def _fetcher(tmp_path, backend):
     return PoliteFetcher(backend, tmp_path / "raw", min_interval_s=0, sleep=lambda s: None)
 
 
+MMO = "press-releases/money-market-operations-december-31-2026-645759"
+BROKEN = "press-releases/money-market-operations-december-31-2026-645760"
+TBILLS = "press-releases/calendar-auction-government-india-treasury-bills-645787"
+JAN, TODAY = date(2027, 1, 1), date(2027, 1, 20)
+
+
 def _pages(fixture_html):
+    mmo = fixture_html("mmo_2026_12_31.json")
     return {
-        PRESS_RELEASES_URL: fixture_html("press_releases_2025_09.html"),
-        press_release_url(61219): fixture_html("mmo_2025_09_18.html"),
-        press_release_url(61200): fixture_html("mmo_2025_09_18.html").replace("September 18, 2025</b>", "x</b>"),
-        press_release_url(61199): fixture_html("tbill_calendar_q3fy27.html"),
+        listing_url(JAN, 1): fixture_html("press_release_list_2027_01.json"),
+        listing_url(date(2026, 12, 1), 1): fixture_html("press_release_list_2026_12.json"),
+        release_api_url(MMO): mmo,
+        release_api_url(BROKEN): mmo.replace("December 31, 2026", "x"),
+        release_api_url(TBILLS): fixture_html("tbill_calendar_q4fy27.json"),
     }
+
+
+def _releases(calls):
+    return [url for url, _ in calls if "/press-releases/" in url]
 
 
 def test_months_newest_first():
@@ -41,23 +53,31 @@ def test_months_newest_first():
 def test_crawl_reads_known_kinds_once(tmp_path, fixture_html):
     backend = FakeBackend(_pages(fixture_html))
     store = Store(tmp_path)
-    counts = crawl(_fetcher(tmp_path, backend), store, date(2025, 9, 1), date(2025, 9, 1), date(2025, 9, 20), 10)
+    counts = crawl(_fetcher(tmp_path, backend), store, JAN, JAN, TODAY, 10)
     assert counts["mmo_ok"] == 1
     assert counts["mmo_unparsed"] == 1
     assert counts["tbill_calendar_ok"] == 1
-    assert [r.as_on for r in store.mmo()] == [date(2025, 9, 18)]
-    assert len(store.tbill_auctions()) == 9
+    [mmo] = store.mmo()
+    assert (mmo.as_on, mmo.net_liquidity_injected, len(mmo.operations)) == (date(2026, 12, 31), 150960.72, 4)
+    assert len(store.tbill_auctions()) == 36
+    assert store.seen_rows()[0]["slug"]  # kept, so a kept copy can be read again
     calls = len(backend.calls)
-    crawl(_fetcher(tmp_path, backend), store, date(2025, 9, 1), date(2025, 9, 1), date(2025, 9, 20), 10)
-    fetched_again = [url for url, _ in backend.calls[calls:] if "prid=" in url]
-    assert fetched_again == []
+    crawl(_fetcher(tmp_path, backend), store, JAN, JAN, TODAY, 10)
+    assert _releases(backend.calls[calls:]) == []
+
+
+def test_months_before_the_move_list_nothing_and_old_site_reads_are_not_repeated(tmp_path, fixture_html):
+    backend = FakeBackend(_pages(fixture_html))
+    store = Store(tmp_path)
+    store.mark_seen(64289, "mmo", "Money Market Operations as on December 30, 2026", True)  # read on the old site
+    counts = crawl(_fetcher(tmp_path, backend), store, date(2026, 11, 1), date(2026, 12, 1), TODAY, 10)
+    assert counts["fetched"] == 0
+    assert [url for url, _ in backend.calls] == [listing_url(date(2026, 12, 1), 1)]
 
 
 def test_budget_stops_the_run(tmp_path, fixture_html):
     backend = FakeBackend(_pages(fixture_html))
-    counts = crawl(
-        _fetcher(tmp_path, backend), Store(tmp_path), date(2025, 9, 1), date(2025, 9, 1), date(2025, 9, 20), 1
-    )
+    counts = crawl(_fetcher(tmp_path, backend), Store(tmp_path), JAN, JAN, TODAY, 1)
     assert counts["fetched"] == 1
     assert counts["releases_left"] == 2
 
@@ -65,7 +85,7 @@ def test_budget_stops_the_run(tmp_path, fixture_html):
 def test_reparse_uses_kept_copies(tmp_path, fixture_html):
     backend = FakeBackend(_pages(fixture_html))
     store = Store(tmp_path)
-    crawl(_fetcher(tmp_path, backend), store, date(2025, 9, 1), date(2025, 9, 1), date(2025, 9, 20), 10)
+    crawl(_fetcher(tmp_path, backend), store, JAN, JAN, TODAY, 10)
     calls = len(backend.calls)
     counts = reparse(_fetcher(tmp_path, backend), store)
     assert counts["mmo_ok"] == 1
@@ -117,7 +137,8 @@ def test_wss_pages_rbi_turned_away_are_not_marked_and_are_read_again(tmp_path, f
 def test_recent_years_come_first_then_older_ones_slowly(tmp_path, fixture_html):
     backend = FakeBackend(_pages(fixture_html))
     store = Store(tmp_path)
-    args = (date(2025, 6, 1), date(2025, 9, 1), date(2025, 9, 20), 0)
+    store.mark_seen(64289, "mmo", "Money Market Operations as on December 30, 2026", True)  # read on the old site
+    args = (date(2026, 6, 1), date(2027, 1, 1), TODAY, 0)
     # Budget runs out inside the recent window: nothing older is read.
     counts = crawl_recent_first(_fetcher(tmp_path, backend), store, *args, 1, 0, 5, 0)
     assert counts["releases_left"] == 2
@@ -125,18 +146,18 @@ def test_recent_years_come_first_then_older_ones_slowly(tmp_path, fixture_html):
     # Recent window complete: the run goes back towards the oldest month.
     counts = crawl_recent_first(_fetcher(tmp_path, backend), store, *args, 10, 0, 5, 0)
     assert counts["releases_left"] == 0
-    assert counts["backfill_months"] == 3
+    assert counts["backfill_months"] == 7
 
 
 def test_unparsed_releases_are_read_again_from_the_kept_copy(tmp_path, fixture_html):
     backend = FakeBackend(_pages(fixture_html))
     store = Store(tmp_path)
-    crawl(_fetcher(tmp_path, backend), store, date(2025, 9, 1), date(2025, 9, 1), date(2025, 9, 20), 10)
+    crawl(_fetcher(tmp_path, backend), store, JAN, JAN, TODAY, 10)
     calls = len(backend.calls)
-    counts = crawl(_fetcher(tmp_path, backend), store, date(2025, 9, 1), date(2025, 9, 1), date(2025, 9, 20), 10)
+    counts = crawl(_fetcher(tmp_path, backend), store, JAN, JAN, TODAY, 10)
     assert counts["mmo_unparsed_again"] == 1
     assert counts["fetched"] == 0
-    assert [url for url, _ in backend.calls[calls:] if "prid=" in url] == []
+    assert _releases(backend.calls[calls:]) == []
 
 
 def test_cga_crawl_stops_after_missing_pages(tmp_path):
@@ -161,8 +182,7 @@ def test_cga_crawl_stops_after_missing_pages(tmp_path):
 
 def test_only_named_kinds_are_fetched(tmp_path, fixture_html):
     backend = FakeBackend(_pages(fixture_html))
-    day = date(2025, 9, 1)
     kinds = (ReleaseKind.TBILL_CALENDAR,)
-    counts = crawl(_fetcher(tmp_path, backend), Store(tmp_path), day, day, date(2025, 9, 20), 10, kinds)
+    counts = crawl(_fetcher(tmp_path, backend), Store(tmp_path), JAN, JAN, TODAY, 10, kinds)
     assert counts["fetched"] == 1 and counts["tbill_calendar_ok"] == 1
-    assert [url for url, _ in backend.calls if "prid=" in url] == [press_release_url(61199)]
+    assert _releases(backend.calls) == [release_api_url(TBILLS)]
