@@ -1,0 +1,4 @@
+{"months": 2, "fetched": 4, "tbill_calendar_ok": 2, "mmo_ok": 2}
+mmo 2026-12-30 317111.72 595182.0 4
+mmo 2026-12-31 150960.72 605167.0 4
+tbills 36
