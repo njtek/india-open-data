@@ -234,8 +234,9 @@ def parse_sdl_notice(html: str) -> list[SdlOffered]:
     for state, rest in loans:
         if len(rest) < 3 or amount(rest[0]) is None:
             continue
-        greenshoe = amount(rest[1])
-        last = " ".join(rest[2:3])
+        # With a greenshoe column: amount, greenshoe, tenor, type. Without (some weeks): amount, tenor, type.
+        greenshoe = amount(rest[1]) if len(rest) >= 4 else None
+        last = rest[2] if len(rest) >= 4 else rest[1]
         security, _, _, first = _security(last)
         tenor = None if security else _tenor(last)
         if security is None and tenor is None:

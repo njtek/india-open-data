@@ -205,3 +205,10 @@ def test_crawl_stops_at_the_request_budget(tmp_path):
     counts = crawl.run(dec, date(2026, 12, 30), 1)
     assert counts["releases_left"] == 1
     assert counter.calls == 1
+
+
+def test_notice_without_greenshoe_column():
+    offered = parse_sdl_notice(_html("sdl_notice_2026_12_18.json"))
+    assert sum(o.amount for o in offered) == 36550.0
+    assert offered[0].state == "Assam" and offered[0].security == "7.66% Assam SGS 2036"
+    assert {o.greenshoe for o in offered} == {None}
