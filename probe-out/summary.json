@@ -1,0 +1,20 @@
+[
+ {
+  "i": 0,
+  "url": "https://www.rbi.org.in/publications/weekly-statistical-supplement/monthly-issues",
+  "status": 200,
+  "bytes": 566618
+ },
+ {
+  "i": 1,
+  "url": "https://www.rbi.org.in/data-releases/government-india-securities-outstanding",
+  "status": 200,
+  "bytes": 611942
+ },
+ {
+  "i": 2,
+  "url": "https://www.rbi.org.in/rbi-bulletin/statistical-tables?table=reserve-bank-of-india",
+  "status": 200,
+  "bytes": 494714
+ }
+]
