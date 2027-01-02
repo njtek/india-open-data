@@ -24,7 +24,7 @@ def test_other_pages_are_not_taken_for_the_list(fixture_html):
         parse_outstanding(fixture_html("forward_book_2026_09_30.html"))
 
 
-def test_crawl_keeps_the_list_and_checks_its_total(tmp_path, fixture_html):
+def test_an_answer_that_is_not_the_api_is_counted_as_refused(tmp_path, fixture_html):
     from indiaopendata.liquidity.crawl import crawl_outstanding
     from indiaopendata.liquidity.fetch import PoliteFetcher
     from indiaopendata.liquidity.sources import GSEC_OUTSTANDING_URL
@@ -33,14 +33,11 @@ def test_crawl_keeps_the_list_and_checks_its_total(tmp_path, fixture_html):
     class Backend:
         def get(self, url: str, timeout_s: float, form: dict[str, str] | None = None) -> str:
             assert url == GSEC_OUTSTANDING_URL
-            return fixture_html("gsec_outstanding_2026_11_30.html")
+            return fixture_html("gsec_outstanding_2026_11_30.html")  # an old-site page, not the API's JSON
 
-    fetcher = PoliteFetcher(Backend(), tmp_path / "raw", min_interval_s=0, sleep=lambda s: None)
     store = Store(tmp_path)
-    counts = crawl_outstanding(fetcher, store)
-    assert counts["securities"] == 4 and counts["total_mismatch"] == 0
-    kept = store.outstanding_lists()
-    assert kept[0].as_on == date(2026, 11, 30) and kept[0].securities[0].matures_on == date(2027, 2, 15)
+    counts = crawl_outstanding(PoliteFetcher(Backend(), tmp_path / "raw", min_interval_s=0), store)
+    assert counts["rejected"] == 1 and store.outstanding_lists() == []
 
 
 def test_crawl_reads_the_list_from_the_new_site(tmp_path, fixture_html):

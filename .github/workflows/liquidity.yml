@@ -101,3 +101,8 @@ jobs:
         if: always() && steps.today.outputs.done != 'true' && steps.archive.outcome == 'success'
         run: |
           scripts/data_branch.sh publish mirror "liquidity: $(date -u +%FT%TZ)"
+      - name: Check the data's health
+        # After publishing, so the data is kept either way. Fails the run, so GitHub sends its failure notice,
+        # when RBI refused requests, releases could not be read or a dataset is staler than usual (finish.py).
+        if: always() && steps.today.outputs.done != 'true'
+        run: python -m indiaopendata.liquidity.finish --data mirror/liquidity --check
