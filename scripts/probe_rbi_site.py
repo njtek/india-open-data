@@ -14,11 +14,11 @@ from pathlib import Path
 from indiaopendata.liquidity.http import USER_AGENT
 
 API = "https://services.rbi.org.in/content/api/v1"
-SITE = "https://www.rbi.org.in"
+WSS = "publications/weekly-statistical-supplement/monthly-issues"
 URLS = [
-    SITE + "/publications/weekly-statistical-supplement/monthly-issues",
-    SITE + "/data-releases/government-india-securities-outstanding",
-    SITE + "/rbi-bulletin/statistical-tables?table=reserve-bank-of-india",
+    API + "/" + WSS + "/weekly-statistical-supplement-december-18-2026-18-december-2026?lang=en",
+    API + "/listing/items?page=1&per_page=10&sort=newest&content_type=weekly_statistical_supplement&parent=" + WSS
+    + "&series=40067&year=2023&month=3&lang=en",
 ]
 
 
