@@ -9,7 +9,7 @@ from datetime import date, datetime
 from urllib.parse import parse_qs, urljoin, urlsplit
 
 from indiaopendata.liquidity.parse.common import cell_text, soup
-from indiaopendata.liquidity.sources import ReleaseKind, release_kind, release_slug_id
+from indiaopendata.liquidity.sources import ReleaseKind, release_kind, release_slug_id, wss_table_id
 
 _DATE = re.compile(r"^[A-Z][a-z]{2} \d{1,2}, \d{4}$")
 
@@ -61,6 +61,31 @@ def parse_listing_items(text: str) -> tuple[list[ListedRelease], int]:
         on = str(item.get("date_iso") or "")[:10]
         listed_on = date.fromisoformat(on) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", on) else None
         found.append(ListedRelease(nid, title, listed_on, release_kind(title), slug))
+    pages = int((data.get("pagination") or {}).get("total_pages") or 0)
+    return found, pages
+
+
+@dataclass(frozen=True)
+class ListedWssTable:
+    nid: int
+    title: str
+    slug: str
+    listed_on: date | None
+
+
+def parse_wss_listing(text: str) -> tuple[list[ListedWssTable], int]:
+    """One page of the new site's WSS list (its content API's JSON): the tables, not the issues, and how
+    many pages there are."""
+    data = json.loads(text)
+    found: list[ListedWssTable] = []
+    for item in data.get("items") or []:
+        slug, title = str(item.get("slug") or ""), " ".join(str(item.get("title") or "").split())
+        nid = wss_table_id(slug)
+        if nid is None or not title:
+            continue
+        on = str(item.get("date_iso") or "")[:10]
+        listed_on = date.fromisoformat(on) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", on) else None
+        found.append(ListedWssTable(nid, title, slug, listed_on))
     pages = int((data.get("pagination") or {}).get("total_pages") or 0)
     return found, pages
 

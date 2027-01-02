@@ -1,0 +1,235 @@
+{
+ "lang": "en",
+ "series": {
+  "id": 40067,
+  "title": "Weekly Statistical Supplement",
+  "langcode": "en"
+ },
+ "content_types": [
+  "weekly_statistical_supplement"
+ ],
+ "total_results": 5,
+ "items": [
+  {
+   "nid": 644927,
+   "type": "weekly_statistical_supplement",
+   "type_label": "Weekly Statistical Supplement",
+   "tag": "Weekly Statistical Supplement",
+   "title": "Government of India : Treasury Bills Outstanding",
+   "slug": "publications/weekly-statistical-supplement/monthly-issues/weekly-statistical-supplement-december-18-2026-18-december-2026/government-india-treasury-bills-outstanding-18-december-2026-644927",
+   "date": "18 December 2026",
+   "date_iso": "2026-12-18T17:00:00",
+   "is_new": false,
+   "thumbnail": null,
+   "pdf": {
+    "url": "https://rbidocs.rbi.org.in/rdocs/Wss/PDFs/13T_18122026FAE22536448E45439B934EB6BA434FC5.PDF",
+    "filename": "13T_18122026FAE22536448E45439B934EB6BA434FC5.PDF",
+    "size_raw": 97,
+    "size_label": "97 KB",
+    "button_label": "PDF (97KB)"
+   },
+   "doc": {
+    "url": "https://rbidocs.rbi.org.in/rdocs/Wss/DOCs/13T_18122026FAE22536448E45439B934EB6BA434FC5.XLSX",
+    "filename": "13T_18122026FAE22536448E45439B934EB6BA434FC5.XLSX",
+    "size_raw": 9,
+    "size_label": "9 KB",
+    "button_label": "XLS (9KB)"
+   },
+   "files": [
+    {
+     "url": "https://rbidocs.rbi.org.in/rdocs/Wss/DOCs/13T_18122026FAE22536448E45439B934EB6BA434FC5.XLSX",
+     "type": "doc",
+     "filename": "13T_18122026FAE22536448E45439B934EB6BA434FC5.XLSX",
+     "size_kb": 9,
+     "size_label": "9 KB"
+    },
+    {
+     "url": "https://rbidocs.rbi.org.in/rdocs/Wss/PDFs/13T_18122026FAE22536448E45439B934EB6BA434FC5.PDF",
+     "type": "pdf",
+     "filename": "13T_18122026FAE22536448E45439B934EB6BA434FC5.PDF",
+     "size_kb": 97,
+     "size_label": "97 KB"
+    }
+   ],
+   "langcode": "en"
+  },
+  {
+   "nid": 644939,
+   "type": "weekly_statistical_supplement",
+   "type_label": "Weekly Statistical Supplement",
+   "tag": "Weekly Statistical Supplement",
+   "title": "Money Stock : Components and Sources",
+   "slug": "publications/weekly-statistical-supplement/monthly-issues/weekly-statistical-supplement-december-18-2026-18-december-2026/money-stock-components-and-sources-18-december-2026-644939",
+   "date": "18 December 2026",
+   "date_iso": "2026-12-18T17:00:00",
+   "is_new": false,
+   "thumbnail": null,
+   "pdf": {
+    "url": "https://rbidocs.rbi.org.in/rdocs/Wss/PDFs/6T_1812202673AF93573F89421FA1CDD697256B1306.PDF",
+    "filename": "6T_1812202673AF93573F89421FA1CDD697256B1306.PDF",
+    "size_raw": 105,
+    "size_label": "105 KB",
+    "button_label": "PDF (105KB)"
+   },
+   "doc": {
+    "url": "https://rbidocs.rbi.org.in/rdocs/Wss/DOCs/6T_1812202673AF93573F89421FA1CDD697256B1306.XLSX",
+    "filename": "6T_1812202673AF93573F89421FA1CDD697256B1306.XLSX",
+    "size_raw": 11,
+    "size_label": "11 KB",
+    "button_label": "XLS (11KB)"
+   },
+   "files": [
+    {
+     "url": "https://rbidocs.rbi.org.in/rdocs/Wss/DOCs/6T_1812202673AF93573F89421FA1CDD697256B1306.XLSX",
+     "type": "doc",
+     "filename": "6T_1812202673AF93573F89421FA1CDD697256B1306.XLSX",
+     "size_kb": 11,
+     "size_label": "11 KB"
+    },
+    {
+     "url": "https://rbidocs.rbi.org.in/rdocs/Wss/PDFs/6T_1812202673AF93573F89421FA1CDD697256B1306.PDF",
+     "type": "pdf",
+     "filename": "6T_1812202673AF93573F89421FA1CDD697256B1306.PDF",
+     "size_kb": 105,
+     "size_label": "105 KB"
+    }
+   ],
+   "langcode": "en"
+  },
+  {
+   "nid": 644946,
+   "type": "weekly_statistical_supplement",
+   "type_label": "Weekly Statistical Supplement",
+   "tag": "Weekly Statistical Supplement",
+   "title": "Reserve Bank of India - Liabilities and Assets",
+   "slug": "publications/weekly-statistical-supplement/monthly-issues/weekly-statistical-supplement-december-18-2026-18-december-2026/reserve-bank-india-liabilities-and-assets-18-december-2026-644946",
+   "date": "18 December 2026",
+   "date_iso": "2026-12-18T17:00:00",
+   "is_new": false,
+   "thumbnail": null,
+   "pdf": {
+    "url": "https://rbidocs.rbi.org.in/rdocs/Wss/PDFs/1T_1812202643278FE7C1E74BB3A5CBB2DD4008D2C4.PDF",
+    "filename": "1T_1812202643278FE7C1E74BB3A5CBB2DD4008D2C4.PDF",
+    "size_raw": 228,
+    "size_label": "228 KB",
+    "button_label": "PDF (228KB)"
+   },
+   "doc": {
+    "url": "https://rbidocs.rbi.org.in/rdocs/Wss/DOCs/1T_1812202643278FE7C1E74BB3A5CBB2DD4008D2C4.XLSX",
+    "filename": "1T_1812202643278FE7C1E74BB3A5CBB2DD4008D2C4.XLSX",
+    "size_raw": 10,
+    "size_label": "10 KB",
+    "button_label": "XLS (10KB)"
+   },
+   "files": [
+    {
+     "url": "https://rbidocs.rbi.org.in/rdocs/Wss/DOCs/1T_1812202643278FE7C1E74BB3A5CBB2DD4008D2C4.XLSX",
+     "type": "doc",
+     "filename": "1T_1812202643278FE7C1E74BB3A5CBB2DD4008D2C4.XLSX",
+     "size_kb": 10,
+     "size_label": "10 KB"
+    },
+    {
+     "url": "https://rbidocs.rbi.org.in/rdocs/Wss/PDFs/1T_1812202643278FE7C1E74BB3A5CBB2DD4008D2C4.PDF",
+     "type": "pdf",
+     "filename": "1T_1812202643278FE7C1E74BB3A5CBB2DD4008D2C4.PDF",
+     "size_kb": 228,
+     "size_label": "228 KB"
+    }
+   ],
+   "langcode": "en"
+  },
+  {
+   "nid": 644937,
+   "type": "weekly_statistical_supplement",
+   "type_label": "Weekly Statistical Supplement",
+   "tag": "Weekly Statistical Supplement",
+   "title": "Reserve Money : Components and Sources",
+   "slug": "publications/weekly-statistical-supplement/monthly-issues/weekly-statistical-supplement-december-18-2026-18-december-2026/reserve-money-components-and-sources-18-december-2026-644937",
+   "date": "18 December 2026",
+   "date_iso": "2026-12-18T17:00:00",
+   "is_new": false,
+   "thumbnail": null,
+   "pdf": {
+    "url": "https://rbidocs.rbi.org.in/rdocs/Wss/PDFs/7T_18122026D84F69F9C53E43139BFBBB9A5312943A.PDF",
+    "filename": "7T_18122026D84F69F9C53E43139BFBBB9A5312943A.PDF",
+    "size_raw": 105,
+    "size_label": "105 KB",
+    "button_label": "PDF (105KB)"
+   },
+   "doc": {
+    "url": "https://rbidocs.rbi.org.in/rdocs/Wss/DOCs/7T_18122026D84F69F9C53E43139BFBBB9A5312943A.XLSX",
+    "filename": "7T_18122026D84F69F9C53E43139BFBBB9A5312943A.XLSX",
+    "size_raw": 11,
+    "size_label": "11 KB",
+    "button_label": "XLS (11KB)"
+   },
+   "files": [
+    {
+     "url": "https://rbidocs.rbi.org.in/rdocs/Wss/DOCs/7T_18122026D84F69F9C53E43139BFBBB9A5312943A.XLSX",
+     "type": "doc",
+     "filename": "7T_18122026D84F69F9C53E43139BFBBB9A5312943A.XLSX",
+     "size_kb": 11,
+     "size_label": "11 KB"
+    },
+    {
+     "url": "https://rbidocs.rbi.org.in/rdocs/Wss/PDFs/7T_18122026D84F69F9C53E43139BFBBB9A5312943A.PDF",
+     "type": "pdf",
+     "filename": "7T_18122026D84F69F9C53E43139BFBBB9A5312943A.PDF",
+     "size_kb": 105,
+     "size_label": "105 KB"
+    }
+   ],
+   "langcode": "en"
+  },
+  {
+   "nid": 644948,
+   "type": "weekly_statistical_supplement",
+   "type_label": "Weekly Statistical Supplement",
+   "tag": "Weekly Statistical Supplement",
+   "title": "Weekly Statistical Supplement (December 18, 2026)",
+   "slug": "publications/weekly-statistical-supplement/monthly-issues/weekly-statistical-supplement-december-18-2026-18-december-2026",
+   "date": "18 December 2026",
+   "date_iso": "2026-12-18T17:00:00",
+   "is_new": false,
+   "thumbnail": null,
+   "pdf": {
+    "url": "https://rbidocs.rbi.org.in/rdocs/Wss/PDFs/WSS18122026_E4662689CCAA44FD7B8A1D57B4B5BB68E.PDF",
+    "filename": "WSS18122026_E4662689CCAA44FD7B8A1D57B4B5BB68E.PDF",
+    "size_raw": 275,
+    "size_label": "275 KB",
+    "button_label": "PDF (275KB)"
+   },
+   "doc": {
+    "url": "https://rbidocs.rbi.org.in/rdocs/Wss/DOCs/WSS18122026_E4662689CCAA44FD7B8A1D57B4B5BB68E.XLSX",
+    "filename": "WSS18122026_E4662689CCAA44FD7B8A1D57B4B5BB68E.XLSX",
+    "size_raw": 35,
+    "size_label": "35 KB",
+    "button_label": "XLS (35KB)"
+   },
+   "files": [
+    {
+     "url": "https://rbidocs.rbi.org.in/rdocs/Wss/DOCs/WSS18122026_E4662689CCAA44FD7B8A1D57B4B5BB68E.XLSX",
+     "type": "doc",
+     "filename": "WSS18122026_E4662689CCAA44FD7B8A1D57B4B5BB68E.XLSX",
+     "size_kb": 35,
+     "size_label": "35 KB"
+    },
+    {
+     "url": "https://rbidocs.rbi.org.in/rdocs/Wss/PDFs/WSS18122026_E4662689CCAA44FD7B8A1D57B4B5BB68E.PDF",
+     "type": "pdf",
+     "filename": "WSS18122026_E4662689CCAA44FD7B8A1D57B4B5BB68E.PDF",
+     "size_kb": 275,
+     "size_label": "275 KB"
+    }
+   ],
+   "langcode": "en"
+  }
+ ],
+ "pagination": {
+  "page": 1,
+  "per_page": 100,
+  "total_items": 5,
+  "total_pages": 1
+ }
+}
