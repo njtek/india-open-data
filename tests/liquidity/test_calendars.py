@@ -37,3 +37,19 @@ def test_gsec_week_starting_midweek_settles_on_the_next_monday():
 
     week = GSecWeek(date(2026, 4, 1), date(2026, 4, 3), 29000.0)  # Wednesday to Friday
     assert week.settles_on == date(2026, 4, 6)
+
+
+def test_gsec_calendar_security_allocation(fixture_html):
+    weeks = parse_gsec_calendar(fixture_html("gsec_calendar_h2fy27.html"))
+    assert weeks[0].parts == (("3 Year", 9000.0),)
+    page = (
+        '<table class="tablebg"><tr><td class="tableheader"><b>Issuance Calendar</b></td></tr>'
+        '<tr class="tablecontent1"><td><table>'
+        "<tr><td>1</td><td>September 28-October 02, 2026</td><td>33,000</td><td>(i) 3 Year for ₹9,000 crore</td></tr>"
+        "<tr><td>(ii) 7 Year for ₹12,000 crore</td></tr><tr><td>(iii) 30 Year SGrB for ₹12,000 crore</td></tr>"
+        "<tr><td>2</td><td>October 05-09, 2026</td><td>36,000</td><td>(i) 15 Year for ₹36,000 crore</td></tr>"
+        "</table></td></tr></table>"
+    )
+    first, second = parse_gsec_calendar(page)
+    assert first.parts == (("3 Year", 9000.0), ("7 Year", 12000.0), ("30 Year SGrB", 12000.0))
+    assert second.parts == (("15 Year", 36000.0),)
