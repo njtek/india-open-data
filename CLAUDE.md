@@ -5,7 +5,7 @@ Read [CODEQUALITY.md](CODEQUALITY.md) before you plan work. This repository is p
 - `indiaopendata/rbiregs/mirror.py`: mirrors RBI regulation pages (cache layout of `fetch.py`); `listed.json`, `status.json`.
 - `indiaopendata/rbiregs/`: fetcher, list and page parsers and bank-scope tags, shared with RBIRegHelper (keep in step).
 - `indiaopendata/liquidity/`: crawler, parsers and JSONL store, shared with LiquidityLens (keep in step); `finish.py` writes `status.json`.
-- `indiaopendata/liquidity/sdl.py`: State Government Securities calendar (PDF annexes from 2026-27), notices and results since 2016, and the SDL outstanding lists saved by hand in `dataupload/sdl_outstanding/` (RBI's file is behind a bot check for runners), into `liquidity/parsed/sdl_*.jsonl` (`sdl.yml`, read by LiquidityLens's auction pages).
+- `indiaopendata/liquidity/sdl.py`: State Government Securities calendar (PDF annexes from 2026-27), notices and results since 2016, and the SDL outstanding lists saved by hand in `dataupload/sdl_outstanding/` (RBI's file is behind a bot check for runners) and RBI's market borrowings table (WSS Table 14) saved by hand in `dataupload/market_borrowings/`, into `liquidity/parsed/sdl_*.jsonl` (`sdl.yml`, read by LiquidityLens's auction pages).
 - `indiaopendata/mandi/pull.py`: data.gov.in Agmarknet daily snapshot into `mandi/` (read by PricePulseIndia).
 - `indiaopendata/agmarknet/pull.py`: Agmarknet 2.0 monthly state-wise report for extra CPI food items into `agmarknet/` (read by PricePulseIndia).
 - `indiaopendata/agmarknet/arrivals.py`: Agmarknet 2.0 monthly mandi arrivals for onion, potato, tomato (district panel) into `agmarknet-arrivals/` (read by PricePulseIndia).

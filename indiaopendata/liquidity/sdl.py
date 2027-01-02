@@ -37,6 +37,7 @@ from urllib.parse import urlsplit
 from indiaopendata.liquidity.crawl import LIST_MAX_AGE_S, MAX_LISTING_PAGES, RbiRefused, api_text, months
 from indiaopendata.liquidity.fetch import FetchError, PoliteFetcher
 from indiaopendata.liquidity.http import USER_AGENT, HttpBackend
+from indiaopendata.liquidity.parse.borrowings import NotMarketBorrowings, parse_market_borrowings
 from indiaopendata.liquidity.parse.listing import ListedRelease, parse_listing_items
 from indiaopendata.liquidity.parse.release import parse_release, release_text
 from indiaopendata.liquidity.parse.sdl import (
@@ -242,6 +243,23 @@ def save_lists(folder: Path, store: Store) -> Counter:
     return counts
 
 
+def save_borrowings(folder: Path, store: Store) -> Counter:
+    """RBI's market borrowings table (WSS Table 14), as CSV files kept in this repository
+    (`dataupload/market_borrowings/`, saved by hand): the Centre's and States' gross and net borrowing so far
+    in each fiscal year, week by week. Every week of every file is kept (`market_borrowings.jsonl`, by date);
+    a newer file's figure for a week replaces an older one's."""
+    counts: Counter = Counter()
+    for path in sorted(folder.glob("*.csv")) if folder.exists() else []:
+        try:
+            weeks = parse_market_borrowings(path.read_text(encoding="utf-8-sig"))
+        except (NotMarketBorrowings, UnicodeDecodeError):
+            counts["borrowings_unparsed"] += 1
+            continue
+        store._upsert("market_borrowings", "as_on", [{**_encode(w), "file": path.name} for w in weeks])
+        counts["borrowing_weeks"] += len(weeks)
+    return counts
+
+
 def _month(text: str) -> date:
     year, month = text.split("-")
     return date(int(year), int(month), 1)
@@ -254,11 +272,14 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--max-requests", type=int, default=40, help="most requests to RBI in this run")
     parser.add_argument("--interval", type=float, default=2.5, help="least seconds between two requests to RBI")
     parser.add_argument("--lists", type=Path, default=None, help="folder of SDL outstanding lists saved as CSV")
+    parser.add_argument("--borrowings", type=Path, default=None, help="folder of WSS Table 14 files saved as CSV")
     args = parser.parse_args(argv)
     counter = CountingBackend(HttpBackend())
     fetcher = PoliteFetcher(counter, args.data / "raw", min_interval_s=max(args.interval, 2.5))
     crawl = SdlCrawl(fetcher, Store(args.data), args.data, counter)
     counts = save_lists(args.lists, crawl.store) if args.lists else Counter()
+    if args.borrowings:
+        counts.update(save_borrowings(args.borrowings, crawl.store))
     counts.update(crawl.run(_month(args.start), date.today(), args.max_requests))
     for key in sorted(counts):
         print(f"{key}: {counts[key]}")
