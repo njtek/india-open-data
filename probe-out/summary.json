@@ -1,0 +1,32 @@
+[
+ {
+  "i": 0,
+  "url": "https://services.rbi.org.in/content/api/v1/publications/weekly-statistical-supplement/monthly-issues?lang=en",
+  "status": 200,
+  "bytes": 4210
+ },
+ {
+  "i": 1,
+  "url": "https://services.rbi.org.in/content/api/v1/publications/weekly-statistical-supplement-extract?lang=en",
+  "status": 200,
+  "bytes": 3689
+ },
+ {
+  "i": 2,
+  "url": "https://services.rbi.org.in/content/api/v1/functions/financial-markets/financial-markets-watch/outstanding-government-india-securities?lang=en",
+  "status": 200,
+  "bytes": 2822
+ },
+ {
+  "i": 3,
+  "url": "https://services.rbi.org.in/content/api/v1/rbi-bulletin/statistical-tables?lang=en",
+  "status": 200,
+  "bytes": 17651
+ },
+ {
+  "i": 4,
+  "url": "https://services.rbi.org.in/content/api/v1/data-releases/data-on-reserve-money?lang=en",
+  "status": 200,
+  "bytes": 4023
+ }
+]
