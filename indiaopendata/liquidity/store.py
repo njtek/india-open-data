@@ -156,6 +156,18 @@ class Store:
         """Pages of templates kept in full. One kept without its over 1 year bucket is read again."""
         return {str(r["page"]) for r in self._read("sdds_forward_book") if r.get("over_1y") is not None}
 
+    # The IMF's copy of the template (IRFCL): the same buckets, read from the IMF's data API. One row per
+    # month end; `released_on_estimated` marks a date that no RBI page gave (see crawl_imf_forward_book).
+    def save_imf_books(self, books: list[tuple[ForwardBook, bool]]) -> int:
+        rows = [{**_encode(b), "source": "IMF IRFCL", "released_on_estimated": est} for b, est in books]
+        return self._upsert("imf_forward_book", "as_on", rows)
+
+    def imf_books(self) -> list[ForwardBook]:
+        return [_decode(ForwardBook, row) for row in self._read("imf_forward_book")]
+
+    def imf_rows(self) -> list[dict[str, Any]]:
+        return self._read("imf_forward_book")
+
     def forward_book_pages(self) -> dict[int, date]:
         """Bulletin page id of each forward book kept, with its 'as on' date."""
         return {int(r["page_id"]): date.fromisoformat(r["as_on"]) for r in self._read("forward_book")}
