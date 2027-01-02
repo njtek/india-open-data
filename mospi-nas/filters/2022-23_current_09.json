@@ -1,0 +1,64 @@
+{
+ "data": {
+  "institutional_sector": [
+   {
+    "institutional_code": 1,
+    "institutional_name": "Public Non-Financial Corporations"
+   },
+   {
+    "institutional_code": 2,
+    "institutional_name": "Private Non-Financial Corporations"
+   },
+   {
+    "institutional_code": 3,
+    "institutional_name": "Public Financial Corporations"
+   },
+   {
+    "institutional_code": 4,
+    "institutional_name": "Private Financial Corporations"
+   },
+   {
+    "institutional_code": 5,
+    "institutional_name": "General Government"
+   },
+   {
+    "institutional_code": 8,
+    "institutional_name": "Household Sector"
+   },
+   {
+    "institutional_code": 9,
+    "institutional_name": "Total Gross Fixed Capital Formation"
+   }
+  ],
+  "revision": [
+   {
+    "revision_code": 3,
+    "revision_name": "Provisional Estimates"
+   },
+   {
+    "revision_code": 4,
+    "revision_name": "First Revised Estimates"
+   },
+   {
+    "revision_code": 8,
+    "revision_name": "Final Estimates"
+   }
+  ],
+  "year": [
+   {
+    "year": "2025-26"
+   },
+   {
+    "year": "2024-25"
+   },
+   {
+    "year": "2023-24"
+   },
+   {
+    "year": "2022-23"
+   }
+  ]
+ },
+ "msg": "Data fetched successfully",
+ "statusCode": true
+}

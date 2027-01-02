@@ -1,0 +1,27 @@
+{
+ "data": {
+  "revision": [
+   {
+    "revision_code": 4,
+    "revision_name": "First Revised Estimates"
+   },
+   {
+    "revision_code": 8,
+    "revision_name": "Final Estimates"
+   }
+  ],
+  "year": [
+   {
+    "year": "2024-25"
+   },
+   {
+    "year": "2023-24"
+   },
+   {
+    "year": "2022-23"
+   }
+  ]
+ },
+ "msg": "Data fetched successfully",
+ "statusCode": true
+}

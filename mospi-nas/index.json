@@ -1,0 +1,506 @@
+{
+ "nas_2022-23_back_annually_01.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 1,
+   "limit": 100,
+   "series": "Back"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 2028
+ },
+ "nas_2022-23_back_annually_02.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 2,
+   "limit": 100,
+   "series": "Back"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 73
+ },
+ "nas_2022-23_back_annually_05.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 5,
+   "limit": 100,
+   "series": "Back"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 73
+ },
+ "nas_2022-23_back_annually_06.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 6,
+   "limit": 100,
+   "series": "Back"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 73
+ },
+ "nas_2022-23_back_annually_07.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 7,
+   "limit": 100,
+   "series": "Back"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 73
+ },
+ "nas_2022-23_back_annually_08.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 8,
+   "limit": 100,
+   "series": "Back"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 73
+ },
+ "nas_2022-23_back_annually_09.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 9,
+   "limit": 100,
+   "series": "Back"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 73
+ },
+ "nas_2022-23_back_annually_10.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 10,
+   "limit": 100,
+   "series": "Back"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 73
+ },
+ "nas_2022-23_back_annually_11.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 11,
+   "limit": 100,
+   "series": "Back"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 73
+ },
+ "nas_2022-23_back_annually_12.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 12,
+   "limit": 100,
+   "series": "Back"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 73
+ },
+ "nas_2022-23_back_annually_13.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 13,
+   "limit": 100,
+   "series": "Back"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 24
+ },
+ "nas_2022-23_back_annually_14.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 14,
+   "limit": 100,
+   "series": "Back"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 73
+ },
+ "nas_2022-23_back_annually_15.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 15,
+   "limit": 100,
+   "series": "Back"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 73
+ },
+ "nas_2022-23_back_annually_16.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 16,
+   "limit": 100,
+   "series": "Back"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 73
+ },
+ "nas_2022-23_back_annually_17.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 17,
+   "limit": 100,
+   "series": "Back"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 73
+ },
+ "nas_2022-23_back_annually_18.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 18,
+   "limit": 100,
+   "series": "Back"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 73
+ },
+ "nas_2022-23_back_annually_19.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 19,
+   "limit": 100,
+   "series": "Back"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 73
+ },
+ "nas_2022-23_back_annually_20.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 20,
+   "limit": 100,
+   "series": "Back"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 73
+ },
+ "nas_2022-23_current_annually_01.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 1,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 129
+ },
+ "nas_2022-23_current_annually_02.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 2,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 4
+ },
+ "nas_2022-23_current_annually_03.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 3,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 3
+ },
+ "nas_2022-23_current_annually_04.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 4,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 3
+ },
+ "nas_2022-23_current_annually_05.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 5,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 4
+ },
+ "nas_2022-23_current_annually_06.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 6,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 24
+ },
+ "nas_2022-23_current_annually_07.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 7,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 4
+ },
+ "nas_2022-23_current_annually_08.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 8,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 75
+ },
+ "nas_2022-23_current_annually_09.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 9,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 22
+ },
+ "nas_2022-23_current_annually_10.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 10,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 4
+ },
+ "nas_2022-23_current_annually_11.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 11,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 4
+ },
+ "nas_2022-23_current_annually_12.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 12,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 4
+ },
+ "nas_2022-23_current_annually_13.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 13,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 4
+ },
+ "nas_2022-23_current_annually_14.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 14,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 4
+ },
+ "nas_2022-23_current_annually_15.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 15,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 4
+ },
+ "nas_2022-23_current_annually_16.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 16,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 3
+ },
+ "nas_2022-23_current_annually_17.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 17,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 4
+ },
+ "nas_2022-23_current_annually_18.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 18,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 3
+ },
+ "nas_2022-23_current_annually_19.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 19,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 4
+ },
+ "nas_2022-23_current_annually_20.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 20,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 24
+ },
+ "nas_2022-23_current_annually_21.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 21,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 75
+ },
+ "nas_2022-23_current_annually_22.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Annually",
+   "indicator_code": 22,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 3
+ },
+ "nas_2022-23_current_quarterly_01.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Quarterly",
+   "indicator_code": 1,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 162
+ },
+ "nas_2022-23_current_quarterly_05.json.gz": {
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "frequency_code": "Quarterly",
+   "indicator_code": 5,
+   "limit": 100,
+   "series": "Current"
+  },
+  "read_at": "2027-01-01T06:36:51+00:00",
+  "records": 18
+ }
+}

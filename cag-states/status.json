@@ -1,0 +1,21 @@
+{
+ "failure_count": 9,
+ "failures": [
+  "Delhi: no documents found",
+  "Goa: no documents found",
+  "Pondicherry: no documents found",
+  "https://d1jmc0u14z2tmp.cloudfront.net/uploads/state_accounts_report/account-report-account-report-MKI-upto-07-2026-06a82dbe37f52f1-53166565-06ab0b8e56f4f72-55440094.pdf: d1jmc0u14z2tmp.cloudfront.net failed (HTTPError: 403)",
+  "https://cag.gov.in/cag.gov.in/uploads/media/Monthly-KEY-INDICATOR-FOR-JUNE-2026-06-06a5729f4bd6127-91434319.xlsx: cag.gov.in failed (HTTPError: 404)",
+  "https://d1jmc0u14z2tmp.cloudfront.net/uploads/state_accounts_report/account-report-MKI-September-2026-English-06acfd29a174c83-49201857.pdf: d1jmc0u14z2tmp.cloudfront.net failed (HTTPError: 403)",
+  "https://d1jmc0u14z2tmp.cloudfront.net/uploads/state_accounts_report/account-report-MKI-September-2026-Excel-06acfd29a584e92-18492031.xlsx: d1jmc0u14z2tmp.cloudfront.net failed (HTTPError: 403)",
+  "https://d1jmc0u14z2tmp.cloudfront.net/uploads/state_accounts_report/account-report-MP-July-2026-27-06ab21fa88af187-85510948.pdf: d1jmc0u14z2tmp.cloudfront.net failed (HTTPError: 403)",
+  "https://d1jmc0u14z2tmp.cloudfront.net/uploads/state_accounts_report/account-report-account-report-MKI-JULY-2026-06a859a5f281090-36012275-06aba05c88a9a06-72663339.pdf: d1jmc0u14z2tmp.cloudfront.net failed (HTTPError: 403)"
+ ],
+ "fetched_this_run": 1300,
+ "finished_at": "2026-12-29T15:42:27+00:00",
+ "held": 5200,
+ "listed": 8267,
+ "ok": false,
+ "states": 31,
+ "wanted": 5577
+}

@@ -1,0 +1,8 @@
+[
+ {
+  "fetched_at": "2027-01-02T03:16:43.008362+00:00",
+  "sha256": "f9c08911708d9ceb76afac4073515f957a35537ab889385dd973b04f4c646a22",
+  "file": "20270102T031643008362Z-f9c08911708d.html",
+  "url": "https://services.rbi.org.in/content/api/v1/listing/items?page=2&per_page=100&sort=newest&content_type=weekly_statistical_supplement&parent=publications/weekly-statistical-supplement/monthly-issues&series=40067&year=2022&month=11&lang=en"
+ }
+]

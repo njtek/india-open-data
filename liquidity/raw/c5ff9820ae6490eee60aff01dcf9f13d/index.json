@@ -1,0 +1,8 @@
+[
+ {
+  "fetched_at": "2027-01-02T03:15:14.155667+00:00",
+  "sha256": "4f1a3f91648c01b15d05d2a5a3397eaf790a87e926e9fb118ede93e1aca75d46",
+  "file": "20270102T031514155667Z-4f1a3f91648c.html",
+  "url": "https://services.rbi.org.in/content/api/v1/listing/items?page=2&per_page=100&sort=newest&content_type=weekly_statistical_supplement&parent=publications/weekly-statistical-supplement/monthly-issues&series=40067&year=2023&month=1&lang=en"
+ }
+]

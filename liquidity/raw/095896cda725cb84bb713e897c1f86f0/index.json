@@ -1,0 +1,9 @@
+[
+ {
+  "fetched_at": "2027-01-02T02:32:50.172617+00:00",
+  "sha256": "bf5f826381f24a3a7b367695ce25b0016996ba1e1059ce0697fe040847fdb80f",
+  "file": "20270102T023250172617Z-bf5f826381f2.html",
+  "url": "https://services.rbi.org.in/content/api/v1/listing/items?page=4&per_page=50&sort=newest&content_type=press_releases&year=2026&month=12&lang=en",
+  "checked_at": "2027-01-02T12:04:57.758879+00:00"
+ }
+]

@@ -1,0 +1,33 @@
+{
+ "crude": {
+  "latest_month": "2026-11",
+  "months": 323,
+  "note": "",
+  "ok": true
+ },
+ "finished_at": "2027-01-02T14:34:53+00:00",
+ "monsoon_jjas": {
+  "latest_year": "2019",
+  "note": "kept",
+  "ok": true,
+  "years": 119
+ },
+ "ok": true,
+ "oni": {
+  "latest": "SON 2026",
+  "note": "",
+  "ok": true
+ },
+ "soil_moisture": {
+  "latest_month": "2026-12",
+  "note": "",
+  "ok": true,
+  "states": 22
+ },
+ "sources": {
+  "crude": "FRED: POILBREUSDM (IMF Brent) and EXINUS (Federal Reserve H.10)",
+  "monsoon_jjas": "IMD via data.gov.in (GODL-India), all-India June-September rainfall 1901-2019",
+  "oni": "NOAA CPC Oceanic Nino Index (public domain)",
+  "soil_moisture": "Open-Meteo archive (ERA5-Land reanalysis), CC BY 4.0"
+ }
+}

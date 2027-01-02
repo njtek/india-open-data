@@ -1,0 +1,16 @@
+{"items": [{"announced_on": "2019-03-13", "buy_sell": true, "far_leg": "2022-03-28", "near_leg": "2019-03-26", "usd_billion": 5.0}], "prid": 46542, "released_on": "2019-03-13"}
+{"items": [{"announced_on": "2019-04-01", "buy_sell": true, "far_leg": "2022-04-25", "near_leg": "2019-04-23", "usd_billion": 5.0}], "prid": 46698, "released_on": "2019-04-01"}
+{"items": [{"announced_on": "2020-03-12", "buy_sell": false, "far_leg": "2020-09-18", "near_leg": "2020-03-16", "usd_billion": 2.0}], "prid": 49501, "released_on": "2020-03-12"}
+{"items": [{"announced_on": "2020-03-16", "buy_sell": false, "far_leg": "2020-09-18", "near_leg": "2020-03-18", "usd_billion": 2.0}], "prid": 49519, "released_on": "2020-03-16"}
+{"items": [{"announced_on": "2020-03-23", "buy_sell": false, "far_leg": "2020-09-25", "near_leg": "2020-03-26", "usd_billion": 2.0}], "prid": 49555, "released_on": "2020-03-23"}
+{"items": [{"announced_on": "2025-01-28", "buy_sell": true, "far_leg": "2025-08-04", "near_leg": "2025-01-31", "usd_billion": 5.0}], "prid": 59623, "released_on": "2025-01-28"}
+{"items": [{"announced_on": "2025-02-21", "buy_sell": true, "far_leg": "2028-03-06", "near_leg": "2025-02-28", "usd_billion": 10.0}], "prid": 59819, "released_on": "2025-02-21"}
+{"items": [{"announced_on": "2025-03-10", "buy_sell": true, "far_leg": "2028-03-27", "near_leg": "2025-03-24", "usd_billion": 10.0}], "prid": 59942, "released_on": "2025-03-10"}
+{"items": [{"announced_on": "2025-12-08", "buy_sell": true, "far_leg": "2028-12-18", "near_leg": "2025-12-16", "usd_billion": 5.0}], "prid": 61773, "released_on": "2025-12-08"}
+{"items": [{"announced_on": "2025-12-16", "buy_sell": true, "far_leg": "2028-12-18", "near_leg": "2025-12-18", "usd_billion": 5.0}], "prid": 61829, "released_on": "2025-12-16"}
+{"items": [{"announced_on": "2025-12-24", "buy_sell": true, "far_leg": "2029-01-16", "near_leg": "2026-01-13", "usd_billion": 10.0}], "prid": 61884, "released_on": "2025-12-24"}
+{"items": [{"announced_on": "2026-01-13", "buy_sell": true, "far_leg": "2029-01-16", "near_leg": "2026-01-16", "usd_billion": 10.0}], "prid": 62025, "released_on": "2026-01-13"}
+{"items": [{"announced_on": "2026-01-27", "buy_sell": true, "far_leg": "2029-02-06", "near_leg": "2026-02-04", "usd_billion": 10.0}], "prid": 62110, "released_on": "2026-01-27"}
+{"items": [{"announced_on": "2026-02-04", "buy_sell": true, "far_leg": "2029-02-06", "near_leg": "2026-02-06", "usd_billion": 10.0}], "prid": 62158, "released_on": "2026-02-04"}
+{"items": [{"announced_on": "2026-05-20", "buy_sell": true, "far_leg": "2029-05-29", "near_leg": "2026-05-26", "usd_billion": 5.0}], "prid": 62775, "released_on": "2026-05-20"}
+{"items": [{"announced_on": "2026-05-26", "buy_sell": true, "far_leg": "2029-05-29", "near_leg": "2026-05-29", "usd_billion": 5.0}], "prid": 62807, "released_on": "2026-05-26"}

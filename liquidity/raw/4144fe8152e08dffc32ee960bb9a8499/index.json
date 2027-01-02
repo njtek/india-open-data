@@ -1,0 +1,32 @@
+[
+ {
+  "fetched_at": "2026-12-28T05:08:55.079999+00:00",
+  "sha256": "66bc805cb5f562d7099b48b7d12b022f87173de5582336812afc35b4fabae076",
+  "file": "20261228T050855079999Z-66bc805cb5f5.html",
+  "url": "https://www.rbi.org.in/Scripts/BS_ViewBulletin.aspx?Id=24671"
+ },
+ {
+  "fetched_at": "2026-12-29T05:09:28.514623+00:00",
+  "sha256": "4af001b548bcd7991081d0e7672f1d1994134179525f847e9c00efe23052f25d",
+  "file": "20261229T050928514623Z-4af001b548bc.html",
+  "url": "https://www.rbi.org.in/Scripts/BS_ViewBulletin.aspx?Id=24671"
+ },
+ {
+  "fetched_at": "2026-12-30T12:45:41.961473+00:00",
+  "sha256": "1cefade44473cbca5aeeff2fe225b7bfdfd7aa81ebb030f418e9d29e4f746684",
+  "file": "20261230T124541961473Z-1cefade44473.html",
+  "url": "https://www.rbi.org.in/Scripts/BS_ViewBulletin.aspx?Id=24671"
+ },
+ {
+  "fetched_at": "2026-12-31T13:01:13.174840+00:00",
+  "sha256": "4e446091dc45ca6e85c15a740258d5e61b85946ea8896f195796c08a1d456792",
+  "file": "20261231T130113174840Z-4e446091dc45.html",
+  "url": "https://www.rbi.org.in/Scripts/BS_ViewBulletin.aspx?Id=24671"
+ },
+ {
+  "fetched_at": "2027-01-01T13:29:23.579688+00:00",
+  "sha256": "c598ea3a9a3ca16e47ff59da42b4e5b368685a9377a6953c54c4dfa4c2e0ac71",
+  "file": "20270101T132923579688Z-c598ea3a9a3c.html",
+  "url": "https://www.rbi.org.in/Scripts/BS_ViewBulletin.aspx?Id=24671"
+ }
+]

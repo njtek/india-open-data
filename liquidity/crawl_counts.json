@@ -1,0 +1,14 @@
+{
+ "bulletin_fetched": 26,
+ "bulletin_gap": 1,
+ "bulletin_next_not_found": 1,
+ "bulletin_other": 26,
+ "cga_fetched": 24,
+ "cga_ok": 2,
+ "cga_unparsed": 22,
+ "imf_months": 220,
+ "imf_new": 0,
+ "months": 37,
+ "outstanding_securities": 122,
+ "wss_months": 2
+}

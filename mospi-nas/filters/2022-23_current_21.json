@@ -1,0 +1,185 @@
+{
+ "data": {
+  "industry": [
+   {
+    "industry_code": 1,
+    "industry_name": "Agriculture, Livestock, Forestry and Fishing"
+   },
+   {
+    "industry_code": 2,
+    "industry_name": "Mining and Quarrying"
+   },
+   {
+    "industry_code": 3,
+    "industry_name": "Manufacturing"
+   },
+   {
+    "industry_code": 4,
+    "industry_name": "Electricity, Gas, Water Supply & Other Utility Services"
+   },
+   {
+    "industry_code": 5,
+    "industry_name": "Construction"
+   },
+   {
+    "industry_code": 6,
+    "industry_name": "Trade, Hotels, Transport, Communication & Services Related to Broadcasting"
+   },
+   {
+    "industry_code": 7,
+    "industry_name": "Trade, Repair, Hotels and Restaurants"
+   },
+   {
+    "industry_code": 8,
+    "industry_name": "Transport, Storage, Communication & Services Related to Broadcasting"
+   },
+   {
+    "industry_code": 9,
+    "industry_name": "Financial, Real Estate & Professional Services"
+   },
+   {
+    "industry_code": 10,
+    "industry_name": "Financial Services"
+   },
+   {
+    "industry_code": 11,
+    "industry_name": "Real Estate, Ownership of Dwelling & Professional Services"
+   },
+   {
+    "industry_code": 12,
+    "industry_name": "Public Administration, Defence & Other Services"
+   },
+   {
+    "industry_code": 13,
+    "industry_name": "Public Administration and Defence"
+   },
+   {
+    "industry_code": 14,
+    "industry_name": "Other Services"
+   },
+   {
+    "industry_code": 15,
+    "industry_name": "Total Gross Value Added"
+   }
+  ],
+  "revision": [
+   {
+    "revision_code": 3,
+    "revision_name": "Provisional Estimates"
+   },
+   {
+    "revision_code": 4,
+    "revision_name": "First Revised Estimates"
+   },
+   {
+    "revision_code": 8,
+    "revision_name": "Final Estimates"
+   }
+  ],
+  "subindustry": [
+   {
+    "industry_code": 1,
+    "subindustry_code": 1,
+    "subindustry_name": "Crops"
+   },
+   {
+    "industry_code": 1,
+    "subindustry_code": 2,
+    "subindustry_name": "Livestock"
+   },
+   {
+    "industry_code": 1,
+    "subindustry_code": 3,
+    "subindustry_name": "Forestry and Logging"
+   },
+   {
+    "industry_code": 1,
+    "subindustry_code": 4,
+    "subindustry_name": "Fishing and Aquaculture"
+   },
+   {
+    "industry_code": 3,
+    "subindustry_code": 5,
+    "subindustry_name": "Food Products, Beverages and Tobacco"
+   },
+   {
+    "industry_code": 3,
+    "subindustry_code": 6,
+    "subindustry_name": "Textiles, Apparel and Leather Products"
+   },
+   {
+    "industry_code": 3,
+    "subindustry_code": 7,
+    "subindustry_name": "Metal Products"
+   },
+   {
+    "industry_code": 3,
+    "subindustry_code": 8,
+    "subindustry_name": "Machinery and Equipment"
+   },
+   {
+    "industry_code": 3,
+    "subindustry_code": 9,
+    "subindustry_name": "Other Manufactured Goods"
+   },
+   {
+    "industry_code": 7,
+    "subindustry_code": 10,
+    "subindustry_name": "Trade & Repair Services"
+   },
+   {
+    "industry_code": 7,
+    "subindustry_code": 11,
+    "subindustry_name": "Hotels & Restaurants"
+   },
+   {
+    "industry_code": 8,
+    "subindustry_code": 12,
+    "subindustry_name": "Railways"
+   },
+   {
+    "industry_code": 8,
+    "subindustry_code": 13,
+    "subindustry_name": "Road Transport"
+   },
+   {
+    "industry_code": 8,
+    "subindustry_code": 14,
+    "subindustry_name": "Water Transport"
+   },
+   {
+    "industry_code": 8,
+    "subindustry_code": 15,
+    "subindustry_name": "Air Transport"
+   },
+   {
+    "industry_code": 8,
+    "subindustry_code": 16,
+    "subindustry_name": "Services Incidental to Transport"
+   },
+   {
+    "industry_code": 8,
+    "subindustry_code": 17,
+    "subindustry_name": "Storage"
+   },
+   {
+    "industry_code": 8,
+    "subindustry_code": 18,
+    "subindustry_name": "Communication & Services Related to Broadcasting"
+   }
+  ],
+  "year": [
+   {
+    "year": "2025-26"
+   },
+   {
+    "year": "2024-25"
+   },
+   {
+    "year": "2023-24"
+   }
+  ]
+ },
+ "msg": "Data fetched successfully",
+ "statusCode": true
+}

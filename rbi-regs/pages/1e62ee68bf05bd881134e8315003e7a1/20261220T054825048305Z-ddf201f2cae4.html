@@ -1,0 +1,1614 @@
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+
+    <title>Notifications | Official Website of Reserve Bank of India </title>
+    <meta name="description" content="Notifications - Reserve Bank of India" />
+    <meta name="keyword" content="RBI Notifications" />
+
+    <meta name="author " content="Reserve Bank of India" />
+    <meta name="viewport" content="width=device-width" />
+    <script type="text/javascript" src="/js/libs/modernizr-2.5.3.min.js"></script>
+
+</head>
+<body onload="SetTreeStyles()">
+    <form method="post" action="./NotificationUser.aspx?Id=11035&amp;Mode=0" id="form1">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="/wEPDwUKLTkyNjU3NzAzN2RkQgmRo0318k5Gfq5w5ECYQ/xrQnCXX1ezt/NyS1ZhOjA=" />
+
+<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="B1534F13" />
+<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="/wEdAAz0n+dkB8EzeBIbNmzUJUV2lK+XrsQEVyjeDxQ0A4GYXFBwzdjZXczwplb2HKGyLlrNyH2BRDHW7ZJm+s8yUnNgi6wX7g7V+51d5y/uZ409MaU74zTCJ05u4w6h9ODXzwxkOnLtYme9ze2BdjTwJgskP6t93AkC4GhUEhJREhdaXBugERoe+4YdP6+Dm7i9UwLINzYr5zRLekLCkqLwgivbfcX9ZaEV78oETjPwNTvjRyaLpyghhgB3dOM81YQT2c/gumm1K6hTqwRBA59047MMjBc6ytv97yCmsAnJv+j67A==" />
+        <input type="hidden" name="hdnYear" id="hdnYear" />
+        <input type="hidden" name="hdnMonth" id="hdnMonth" value="0" />
+        
+<link href="/JQuery/css/jquery-ui-1.8.18.custom2.css" rel="stylesheet" type="text/css" />
+<link href="/includes/print.css" rel="stylesheet" media="print" type="text/css" />
+
+<link href="/Styles/960.css?v=1.0" rel="stylesheet" type="text/css" />
+<link href="/Includes1/rbi.css?v=5.0" rel="Stylesheet" type="text/css" />
+<script type="text/javascript" src="/js/libs/jquery.min.js"></script>
+<script type="text/javascript" src="/JQuery/ui/jquery.ui.revampRBI.js"></script>
+<script type="text/javascript" src="/js/ImgSaveDisable.js"></script>
+
+<script type="text/javascript">
+  
+//Redirect to mobile site start
+    function detectmob() {
+        if (screen.width <= 599 || screen.Height <= 975) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    if (detectmob()) {
+       window.location.href = "https://m.rbi.org.in" + window.location.pathname;
+		
+       
+    }
+
+	//Redirect to mobile site End
+    $(document).ready(function () {
+        Search();
+	SearchLastUpdateDate(); //Fetch Last Date Page
+    });
+
+
+
+  // Fetch Last Date Page
+
+    function SearchLastUpdateDate() {
+        var strFilterComments = new RegExp("^[a-zA-Z0-9 =_:.&?'%,()-–]+$");
+	var url=window.location.href;
+	if(url.indexOf("WSSViewDetail.aspx")>0 || url.indexOf("PublicationReportDetails.aspx")>0)
+	{
+		url=url.substring(url,url.indexOf("?"));
+	}
+        var param = { keyWord1: url.slice(url.lastIndexOf('/') + 1) };
+	param.keyWord1=param.keyWord1.replaceAll("%20"," ");
+	if(param.keyWord1.indexOf("#")>0)
+	{
+		param.keyWord1=param.keyWord1.substring(param.keyWord1,param.keyWord1.indexOf("#"));
+	}
+        if (!strFilterComments.test(param.keyWord1)) {            
+            return false;
+        }
+        else {
+            $.ajax({
+                url: "/Home.aspx/GetLastUpdateDate_new",
+                data: JSON.stringify(param),
+                dataType: "json",
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                dataFilter: function (data) { return data; },
+                success: function (data) {
+                    if (data.d.length > 0) {
+                        $('#lblGetLastUpdateDate').text(data.d);
+                    }
+                    else {
+                        response([{ label: "No results found", value: ""}]);
+                    }
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                }
+            });
+
+        }
+    }
+    // Fetch Last Date Page
+
+
+
+    function Search() {
+        highlightTextAutocomplete();
+        $(".autoSuggest").autocomplete({
+
+
+            source: function (request, response) {
+                var param = { keyWord: document.getElementById('txtSearch').value };
+
+                $.ajax({
+                    url: "/Home.aspx/GetKeywords",
+                    data: JSON.stringify(param),
+                    dataType: "json",
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    dataFilter: function (data) { return data; },
+                    success: function (data) {
+
+                        if (data.d.length > 0) {
+                            response($.map(data.d, function (item) {
+                                return {
+                                    value: RemoveSpecialChars(item)
+
+                                }
+                            }))
+                        }
+                        else {
+                            response([{ label: "No results found", value: ""}]);
+                        }
+                    },
+                    error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        alert(textStatus);
+                    }
+                });
+            },
+
+            
+            minLength: 3
+
+        });
+    }
+
+    function highlightTextAutocomplete() {
+
+        var oldFn = $.ui.autocomplete.prototype._renderItem;
+
+        $.ui.autocomplete.prototype._renderItem = function (ul, item) {
+
+            var t = String(item.value).replace(
+                new RegExp(this.term, "gi"),
+                "<span class='ui-state-highlight'>$&</span>");
+            if (item.value != "") {
+                return $("<li class='borderAutocomplete'></li>")
+                  .data("item.autocomplete", item)
+                  .append("<a role='link'>" + t + "</a>")
+                  .appendTo(ul);
+            }
+
+            else {
+                return $("<li></li>")
+                  .data("item.autocomplete", item)
+                  .append("")
+                  .appendTo(ul);
+            }
+        };
+    }
+
+
+    function RemoveSpecialChars(inputText) {
+        var filteredString = inputText.replace(/[\*\^\'\!\@\$\.\#\(\)\-\?\<\>\;\"\&\+\{\}\:]/g, '');
+        
+        return filteredString;
+    }
+    
+
+    function LoadSearchData(id, key) {
+        if (id == "txtSearch") {
+            if (key == 13) {
+                validateSearchText();
+                return false;
+            }
+        }
+        else validateSearchText();
+        return true;
+    }
+    function validateSearchText() {
+        if (validation()) {
+            var strloc = new String(document.location.href.toString());
+            if (strloc.indexOf("SearchResults.aspx") == -1) {//             
+                window.open("/scripts/SearchResults.aspx?search=" + document.getElementById("txtSearch").value,"_self");
+            }
+            else window.open("/scripts/SearchResults.aspx?search=" + document.getElementById("txtSearch").value,"_self");
+        }
+    }
+    function validation() {
+        strSearch = trim(document.getElementById('txtSearch').value);
+        if (strSearch == "") { alert('Please enter the search text'); return false; }
+        else {
+           
+            var strFilterChars = new RegExp("^[0-9a-zA-Z ]*$");
+            if (!strFilterChars.test(strSearch)) { alert("Please remove special characters from search text"); return false; }
+        }
+        return true;
+    }
+    function trim(value) {
+        value = value.replace(/^\s+/, '');
+        value = value.replace(/\s+$/, '');
+        return value;
+    }
+
+</script>
+
+    <style type="text/css">
+    .blink_msm1 
+{
+    -webkit-animation-name: blinker;
+    -webkit-animation-duration: 3s;
+    -webkit-animation-timing-function: linear;
+    -webkit-animation-iteration-count: infinite;
+
+    -moz-animation-name: blinker;
+    -moz-animation-duration: 3s;
+    -moz-animation-timing-function: linear;
+    -moz-animation-iteration-count: infinite;
+
+    animation-name: blinker;
+    animation-duration: 3s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+@-moz-keyframes blinker {  
+    0% { opacity: 1.0; }
+    50% { opacity: 0.0; }
+    100% { opacity: 1.0; }
+}
+
+@-webkit-keyframes blinker {  
+    0% { opacity: 1.0; }
+    50% { opacity: 0.0; }
+    100% { opacity: 1.0; }
+}
+
+@keyframes blinker {  
+    0% { opacity: 1.0; }
+    50% { opacity: 0.0; }
+    100% { opacity: 1.0; }
+}
+
+.blink_NewWebsite {
+        animation:blinker 1.5s linear 3;
+        color:blue;
+        font-size:1.5em;
+        margin-bottom:0px;
+        }
+    @keyframes blinker
+    {
+        50%{
+            opacity:0;
+        }
+    }
+
+.sr-only {
+position: absolute;
+left: -9999px;
+}
+</style>
+<div class="top_setting">
+    <div class="container_12">
+        <div class="grid_5 top_settings">
+            <a href="#mainsection">Skip to main content </a>
+        </div>
+        <div id="UsrFontCntr_tblThemes" style="float: right" class="grid_4 prefix_3 top_settings">
+            <ul style="margin:0px; padding:0px;">
+               <li class="fonts"> 
+                <a id="UsrFontCntr_LinkBtnSpace" role="button" title="Increase Letter Spacing" href="javascript:__doPostBack(&#39;UsrFontCntr$LinkBtnSpace&#39;,&#39;&#39;)"><img src="/images/letspace.png" alt="Increase Letter Spacing" />
+                                <span id="UsrFontCntr_spanBtnSpace" class="sr-only">Not Pressed</span></a>                                
+            </li>
+
+            <li class="fonts">
+                <a id="UsrFontCntr_LinkBtnFontIncrease" role="button" title="Increase Font Size" href="javascript:__doPostBack(&#39;UsrFontCntr$LinkBtnFontIncrease&#39;,&#39;&#39;)"><img src="/images/font-increase.gif" alt="Increase Font Size" />
+                    
+                </a>
+            </li>
+            <li class="fonts">
+                <a id="UsrFontCntr_LinkBtnFontRegular" role="button" title="Regular Font Size" href="javascript:__doPostBack(&#39;UsrFontCntr$LinkBtnFontRegular&#39;,&#39;&#39;)"><img src="/images/font-reset.gif" alt="Regular Font Size" />
+                    
+                </a>
+            </li>
+            <li class="fonts">
+                <a id="UsrFontCntr_LinkBtnFontDecrease" role="button" title="Decrease Font Size" href="javascript:__doPostBack(&#39;UsrFontCntr$LinkBtnFontDecrease&#39;,&#39;&#39;)"><img src="/images/font-decrease.gif" alt="Decrease Font Size" />
+                    
+                </a>
+            </li></ul>
+		<ul style="margin:0px;padding:0px;">
+            <li class="black">
+                <a id="UsrFontCntr_LinkBtnAccessibilty" role="button" title="Apply Dark Theme" href="javascript:__doPostBack(&#39;UsrFontCntr$LinkBtnAccessibilty&#39;,&#39;&#39;)"><img src="/images/dark-theme.gif" alt="Apply Dark Theme" />
+                    
+                </a>
+            </li>
+            <li class="white">
+                <a id="UsrFontCntr_LinkBtnUndoAccessibilty" role="button" title="Apply Normal Theme" href="javascript:__doPostBack(&#39;UsrFontCntr$LinkBtnUndoAccessibilty&#39;,&#39;&#39;)"><img src="/images/bright-theme.gif" alt="Apply Normal Theme" />
+                     
+                </a>
+            </li>
+            <li class="white">
+            <a id="UsrFontCntr_LinkBtnGreyScale" role="button" title="Apply Grey Theme" href="javascript:__doPostBack(&#39;UsrFontCntr$LinkBtnGreyScale&#39;,&#39;&#39;)"><img src="/images/graytheme.gif" alt="Apply Grey Theme" />
+                                
+                                </a></li>
+
+            </ul>
+		<div>
+		     <a href="#" onclick="javascript:window.print();" id="A1" title="Print This Page" style="text-decoration:none;" >
+                <img src="/images/print-icon.png" alt="Print this page" class="print" />
+		</a></div>
+            <div style="float: right">
+                <label style="margin-right: 6px;">
+                    Change Language</label>
+			
+			<a href="#" onclick="SetLink();" class="link1" title="Change language to Hindi">हिंदी</a>
+			</div>
+                   
+        </div>
+        <div class="clearfix">
+        </div>
+    </div>
+   
+</div>
+<div class="container_12">
+    <div class="grid_4" role="banner">
+        <div class="logo">
+            <a href="/" >
+                <img src="/images/rbi-company-logo.jpg" alt="Logo of Official website of Reserve Bank of India" /></a></div>
+    </div>
+    <div class="grid_5" align="right" role="search" style="float: right">
+        <label for="searchbox" class="search_label">
+            Search the Website</label>
+        <input name="UsrFontCntr$txtSearch" type="text" maxlength="103" id="txtSearch" class="search_box autoSuggest" title="Search the Website" aria-label="Search the Website" onkeydown="return LoadSearchData(&#39;txtSearch&#39;,event.keyCode);" placeHolder="Search" />
+        <button id="btnSearch" onclick="return LoadSearchData('btnSearch',event.keyCode);"
+            type="button" class="search_button">
+            Search</button>
+    </div>
+	<div class="grid_2" align="CENTER" role="" style="float: right">
+        <div class="logo" >
+           
+            <img src="../images/BBBP_Logo_4.png" alt="Beti Bachao Beti Padhao Logo" style="width:47%;">
+        </div>
+    	</div>
+    <div class="clearfix">
+    </div>
+</div>
+<!--  NAVIGATION START-->
+<nav role="navigation" aria-label="Main">
+       <div class="menu"><div class="centermenu">
+<ul class="menu">
+  <li><a href="/">Home</a></li>
+<li><a href="#" aria-expanded="false" role="button" aria-controls="Ab-Sub1">About Us ▼</a>
+ <ul class="submenu1" id="Ab-Sub1" >
+	 <li><a href="/scripts/AboutUsDisplay.aspx">About Us</a></li>
+     <li><a href="#" aria-expanded="false" role="button" aria-controls="Ab-org">Organisation & Functions <span aria-hidden="true">▶</span></a>
+		 <ul class="submenu1" id="Ab-org">             
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=OrganizationStructure.htm">Organisation Structure</a></li>
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=Depts.htm">Departments</a></li>
+            <li><a href="Regionaloffices.aspx">Offices</a></li>
+			<li><a href="#" aria-expanded="false" role="button" aria-controls="Ab-tra">Training Establishment <span aria-hidden="true">▶</span></a>                
+				<ul class="submenu1" id="Ab-tra">
+                    <li ><a href="https://cab.rbi.org.in" target="_blank" id="CBOverview">College of Agricultural Banking</a></li>
+                    <li ><a href="/scripts/rbsc.aspx" id="CBNotifications">Reserve Bank Staff College</a></li>
+					<li ><a href="https://cos.rbi.org.in/" id="CBSupervisors">College of Supervisors</a></li>
+                </ul>
+            </li>
+            <li><a href="/scripts/OccasionalPublications.aspx?head=RBI%27s%20Functions%20and%20Working">RBI's Functions and Working</a></li>
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=PastGovernors.htm">Governors</a></li>
+			<li><a href="/scripts/AboutUsDisplay.aspx?pg=deputygovernors.htm">Deputy Governors</a></li>
+			<li><a href="/scripts/AboutUsDisplay.aspx?pg=ExecutiveDirectors.htm">Executive Directors</a></li>
+        </ul>		
+	 </li>
+<li><a href="AboutUsDisplay.aspx?pg=MediaKit.htm">Media Kit</a></li>
+	 <li><a href="CommunicationPolicy.aspx">Communication Policy of RBI</a></li>
+	
+     <li>
+        <a href="#" aria-expanded="false" role="button" aria-controls="Ab-soi">Sources of Information <span aria-hidden="true">▶</span></a>
+        <ul class="submenu1" id="Ab-soi">
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=AllPublications.htm#AP">Annual Publications</a></li>
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=AllPublications.htm#HP">Half-yearly Publications</a></li>
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=AllPublications.htm#QP">Quarterly Publications</a></li>
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=AllPublications.htm#MP">Monthly Publications</a></li>
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=AllPublications.htm#WP">Weekly Publications</a></li>
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=AllPublications.htm#OP">Occasional Publications</a></li>
+            <li><a href="/scripts/SDDSview.aspx">SDDS</a></li>
+            <li><a href="/scripts/BS_NSDPDisplay.aspx">NSDP</a></li>
+            <li><a href="/scripts/Statistics.aspx">Data Releases</a></li>
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=AllPublications.htm#PS">Publications available on Subscription</a></li>
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=AllPublications.htm#GI">General Information</a></li>	  
+        </ul>
+     </li>  
+	 <li><a href="/scripts/Project1.aspx">RBI History</a></li>
+	 <li><a href="#" aria-expanded="false" role="button" aria-controls="Ab-mus">Museum <span aria-hidden="true">▶</span></a>
+		<ul class="submenu1" id="Ab-mus">
+			<li><a href="https://therbimuseum.rbi.org.in/">The RBI Museum</a></li>
+			<li><a href="/scripts/ic_museum.aspx">RBI Monetary Museum</a></li>
+         </ul>
+	 </li>
+</ul>
+</li>
+  <li>
+    <a href="#" aria-expanded="false" role="button" aria-controls="No-Sub1">Notifications ▼</a>
+    <ul class="submenu1" id="No-Sub1">
+      <li><a href="/scripts/NotificationUser.aspx">Notifications </a></li>
+             <li><a href="/scripts/BS_ViewMasterDirections.aspx">Master Directions </a></li>
+             <li><a href="/scripts/BS_ViewMasterCirculardetails.aspx">Master Circulars </a></li> 
+	     <li><a href="/scripts/Fs_AmendmentDirections.aspx">Amendment Directions </a></li> 
+	     <li><a href="#" aria-expanded="false" role="button" aria-controls="No-draft">Draft Notifications/Guidelines <span aria-hidden="true">▶</span></a>
+		<ul class="submenu1" id="No-draft">
+			<li><a href="/scripts/DraftNotificationsGuildelines.aspx">Draft Notifications/Guidelines</a></li>
+			<li><a href="/scripts/BS_ViewREwiseDraftDirections.aspx">Draft Directions (RE-wise)</a></li> 
+         	</ul>
+	     </li>
+
+            
+             <li><a href="/scripts/BS_CircularIndexDisplay.aspx">Index To RBI Circulars </a></li> 
+             <li><a href="/scripts/BS_ViewListofstandalonecirculars.aspx">Standalone Circulars </a></li>
+             <li><a href="/scripts/NotificationUserWithdrawnCircular.aspx">Circulars Withdrawn </a></li>
+
+      
+    </ul>
+  </li>
+
+  <li><a href="/scripts/BS_PressReleaseDisplay.aspx">Press Releases</a></li>
+  <li><a href="#" aria-expanded="false" role="button" aria-controls="Sp-Sub1">Speeches & Media Interactions ▼</a>
+	<ul class="submenu1" id="Sp-Sub1">
+	  <li><a href="/scripts/BS_ViewSpeeches.aspx">Speeches</a></li>
+      <li><a href="/scripts/BS_ViewInterviews.aspx">Media Interactions</a></li>
+      <li><a href="/scripts/Lectures.aspx">Memorial Lectures</a></li>
+      <li><a href="/scripts/BS_ViewPodcast.aspx">Podcasts</a></li>
+	</ul>
+  </li>
+  <li><a href="#"  aria-expanded="false" role="button" aria-controls="Pu-Sub1">Publications ▼</a>
+		<ul class="submenu1" id="Pu-Sub1">
+			<li><a href="/scripts/Publications.aspx?publication=Biennial">Biennial</a></li>
+            <li><a href="/scripts/Publications.aspx?publication=Annual">Annual</a></li>
+            <li><a href="/scripts/Publications.aspx?publication=HalfYearly">Half-Yearly</a></li>
+            <li><a href="/scripts/Publications.aspx?publication=Quarterly">Quarterly</a></li>
+		    <li><a href="/scripts/Publications.aspx?publication=Bimonthly">Bi-monthly</a></li>
+            <li><a href="/scripts/Publications.aspx?publication=Monthly">Monthly</a></li>
+            <li><a href="/scripts/Publications.aspx?publication=Weekly">Weekly</a></li>
+            <li><a href="/scripts/Publications.aspx?publication=Occasional">Occasional</a></li>
+            <li><a href="/scripts/Publications.aspx?publication=Reports">Reports</a></li>
+		    <li><a href="/scripts/OccasionalPublications.aspx?head=Working Papers">Working Papers</a></li>
+		</ul>
+	</li>				  
+  <li><a href="#" aria-expanded="false" role="button" aria-controls="Le-Sub1">Legal Framework ▼</a>
+	<ul class="submenu1" id="Le-Sub1">
+	   <li><a href="/scripts/Act.aspx">Act </a></li>
+       <li><a href="/scripts/Rules.aspx">Rules </a></li>
+       <li><a href="/scripts/Regulations.aspx">Regulations </a></li> 
+       <li class="last"><a href="/scripts/Schemes.aspx">Schemes </a></li>
+	   </ul>
+  </li>
+  <li><a href="#" aria-expanded="false" role="button" aria-controls="Re-Sub1">Research ▼</a>
+		<ul class="submenu1" id="Re-Sub1">
+			<li><a href="/Scripts/ExternalResearchSchemes.aspx">External Research Schemes</a></li>
+			<li><a href="/Scripts/OccasionalPapers.aspx">RBI Occasional Papers</a></li>
+			<li><a href="/Scripts/OccasionalPublications.aspx?head=Working%20Papers">Working Papers</a></li>
+			<li><a href="/Scripts/BS_ViewBulletin.aspx">RBI Bulletin</a></li>
+			<li><a href="/Scripts/Project1.aspx">History</a></li>
+			<li><a href="/Scripts/Occas_DRG_Studies.aspx">DRG Studies</a></li>
+			<li><a href="/Scripts/KLEMS.aspx">KLEMS</a></li>
+			<li class="last"><a href="/Scripts/StateStatisticsFinances.aspx">State Statistics and Finances</a></li>
+        </ul>
+  </li>
+  <li><a href="#" aria-expanded="false" role="button" aria-controls="St-Sub1">Statistics ▼</a>
+		<ul class="submenu1" id="St-Sub1">
+		  <li><a href="/scripts/Statistics.aspx">Data Releases</a></li>
+          <li><a href="https://data.rbi.org.in" target="_blank">Database on Indian Economy</a></li>
+          <li><a href="/scripts/FS_PDS.aspx">Public Debt Statistics</a></li>
+		</ul> 
+  </li>
+  <li><a href="#" aria-expanded="false" role="button" aria-controls="St-Sub1">Regulatory Reporting ▼</a>
+		<ul class="submenu1">
+			<li><a href="/scripts/BS_Listofallreturns.aspx">List of Returns</a></li>
+			<li><a href="/scripts/DataDefinition.aspx">Data Definition</a></li>
+			<li><a href="/scripts/ValidationRules.aspx">Validation rules/ Taxonomy</a></li>
+			<li><a href="/scripts/ReportingPlaform.aspx">List of RBI Reporting Portals</a></li>
+			<li class="last"><a href="/scripts/ReportingFAQ.aspx">FAQs of RBI Reporting Portals</a></li>
+		</ul>
+   </li>
+</ul>
+</div></div>
+</nav>
+<div class="container_12" >
+    <section>
+        <div class="grid_12" >
+            <div id="dialogAlert" title="" tabindex="-1"  style="text-align: center; display: none;">
+                <p id="AM_Message" tabindex="-1" style="color: #444; font-size: 15px; margin: 20px 0; min-height: 40px;"></p>
+            </div>
+        </div>
+    </section>
+</div>
+<!--  NAVIGATION END-->
+<!--HEADER END-->
+<input type="submit" name="UsrFontCntr$btn" value="" id="btn" style="visibility: hidden; height: 0px; width: 0px;" />
+
+<script type="text/javascript">
+    function SetLink() {
+        //a.href = "https://www.rbi.org.in/hindi/Home.aspx";
+        var txt="This will lead you to Hindi (हिन्दी) language website. Are you sure you want to switch to this language?"
+        if(window.confirm(txt)==true){
+            //document.cookie = 'preferLang' + '=;secure; expires=Thu, 01-Jan-70 00:00:01 GMT;path=/;';
+            window.location.replace("https://www.rbi.org.in/hindi/");
+        }
+        else return false;
+        
+    }
+
+
+
+
+	const allMenuItems = document.querySelectorAll("nav ul li");
+	
+	allMenuItems.forEach(item => {
+		item.addEventListener("focusin", (event) => {	
+			const MenuText =event.target.textContent;
+			const allMenuItems1 = document.querySelectorAll(".hasSubmenu");
+			allMenuItems1.forEach(item1 => {
+				if (MenuText === 'Press Releases')
+				{	
+					
+					item1.classList.remove('focused');
+					rollback(item1)
+					item1.classList.remove('open');
+				}
+			});
+			
+		});
+	});
+
+
+const menuItems = document.querySelectorAll(".hasSubmenu");
+menuItems.forEach(item => {
+	item.addEventListener("mouseenter", (event) => {
+		item.className="hasSubmenu open focused"
+		expandThis(item);
+	});
+	item.addEventListener("mouseleave", (event) => {		
+		rollback(item)
+		item.className="hasSubmenu"
+	});
+	item.addEventListener("focusin", (event) => {		
+		const allMenuItems = document.querySelectorAll("nav ul li");
+		allMenuItems.forEach(item1 => {
+			item1.classList.remove('focused');
+			if(item!==item1)
+			rollback(item1)
+			item1.classList.remove('open');	
+		});							
+		item.classList.add('focused');
+	});
+	item.addEventListener("focusout", (event) => {
+		
+		if(!item.className.includes('focused')){
+		
+		rollback(item)
+		item.className="hasSubmenu"
+		}
+		item.classList.remove('focused');
+		item.classList.remove('open');
+	});
+
+    item.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+		if(item.className.includes("hasSubmenu open")){
+			rollback(item)
+			item.className="hasSubmenu"
+		}
+		else{
+          	item.className="hasSubmenu open focused"
+		var ele=item.querySelectorAll("a")[0];
+		
+		expandThis(item);	
+		}
+				
+        }
+	
+    });
+	
+});
+function expandThis(menu){
+ var $targetul = $(menu).children("ul:eq(0)")
+				    if ($targetul.queue().length <= 1) 
+				        if (this.istopheader)
+					$targetul.css({ left: $(this).children('a').eq(0).position().left, top: $mainmenu.position().top + this._dimensions.h - 2 })
+				            
+				    if (document.all && !window.XMLHttpRequest) 
+				        $mainmenu.find('ul').css({ overflow: (this.istopheader) ? 'hidden' : 'visible' })
+					
+					
+				    $targetul.dequeue().stop(true, true).slideDown(droplinemenu.animateduration.over)
+}
+const menuItemsf = document.querySelectorAll("nav .midmenu ul li");
+
+menuItemsf.forEach(item => {
+    item.addEventListener("keydown", (event) => {
+	
+	if(item.className.includes("last") ){
+		 if (pressedKeys['shift'] && event.key === "Tab"){}else{
+		var lastItem = document.getElementsByClassName('hasSubmenu open');
+		rollback(lastItem[0])
+		lastItem[0].className="hasSubmenu";
+		}
+	}
+	
+	});
+	
+	});
+	
+
+function rollback(menu){
+ var $targetul = $(menu).children("ul:eq(0)")
+$targetul.dequeue().stop(true, true).slideUp(droplinemenu.animateduration.out);
+}
+ 
+
+function setLetterSpace(val) {
+    
+	
+    if (false) {
+                    document.body.setAttribute("style", "letter-spacing:1px; line-height:20px; word-spacing:2px;");
+       
+    }
+    else {
+                    document.body.removeAttribute("style");
+    }
+    return false;
+
+    
+    }
+   
+
+// Toggle submenu
+    document.querySelectorAll('.menu li > a').forEach(link => {
+        link.addEventListener('click', function (e) {
+            const submenu = this.nextElementSibling;
+
+            if (submenu && submenu.classList.contains('submenu1')) {linkMessage();
+                e.preventDefault();
+                e.stopPropagation();
+
+                const parentLi = this.parentElement;
+
+                // Close sibling menus ONLY (not entire menu)
+                closeSiblings(parentLi);   
+ 
+
+               
+ 
+                const isExpanded=link.getAttribute('aria-expanded') ==='true';
+                link.setAttribute('aria-expanded',!isExpanded);
+                submenu.hidden=isExpanded;
+                
+                submenu.setAttribute('aria-hidden', isExpanded);
+                setTimeout(()=>{
+                    // Toggle current submenu
+                    submenu.classList.toggle('show', !isExpanded);
+            },50);
+
+        }
+        });
+    });
+
+    //  Close only sibling menus (important fix)
+    function closeSiblings(currentLi) {
+        const siblings = currentLi.parentElement.children;
+
+        Array.from(siblings).forEach(li => {
+            if (li !== currentLi) {
+            const submenus = li.querySelectorAll('.submenu1');
+        submenus.forEach(menu => menu.classList.remove('show'));
+    }
+    });
+    }
+
+    //  Click outside → close all
+    document.addEventListener('click', function () {
+		
+        document.querySelectorAll('.menu li > a').forEach(menu => {
+		if(menu.hasAttribute('aria-expanded')){
+            menu.setAttribute('aria-expanded','false');
+	}
+	
+    });
+
+    document.querySelectorAll('.submenu1').forEach(menu => {
+        menu.setAttribute('aria-hidden','true');
+    menu.classList.remove('show');
+	
+
+    });
+    });
+
+    //  Prevent closing when clicking inside menu
+    document.querySelector('.menu').addEventListener('click', function (e) {linkMessage();
+        e.stopPropagation();
+    });
+
+
+    //  Keyboard support
+    document.querySelectorAll('.menu li > a').forEach(link => {
+        link.addEventListener('keydown', function (e) {
+            const submenu = this.nextElementSibling;
+
+            if ((e.key === 'Enter' || e.key === ' ') && submenu) {
+                e.preventDefault();
+
+                const parentLi = this.parentElement;
+                closeSiblings(parentLi);
+
+
+                const isExpanded=link.getAttribute('aria-expanded') ==='true';
+                link.setAttribute('aria-expanded',!isExpanded);
+                submenu.hidden=isExpanded;
+                submenu.setAttribute('aria-hidden', isExpanded);
+                setTimeout(()=>{
+                    // Toggle current submenu
+                    submenu.classList.toggle('show', !isExpanded);
+            },50);
+
+
+           
+        }
+
+          if (e.key === 'Escape') {
+        document.querySelectorAll('.submenu').forEach(menu => {
+            menu.classList.remove('show');
+    });
+    this.blur();
+    }
+    });
+    });
+    // When focusing main menu items → close other submenus
+    document.querySelectorAll('.menu > li > a').forEach(item => {
+        item.addEventListener('focus', function() {
+
+            document.querySelectorAll('.submenu1').forEach(menu => {
+                
+                if (menu !== this.nextElementSibling) {
+              
+
+            document.querySelectorAll('.menu li > a').forEach(menu => {
+                if(menu.hasAttribute('aria-expanded'))
+                menu.setAttribute('aria-expanded','false');
+		
+            document.querySelectorAll('.submenu1').forEach(menu => {
+                menu.setAttribute('aria-hidden','true');
+            
+            menu.classList.remove('show');
+            
+
+
+        });
+
+	
+    });
+
+    }
+    });
+
+    });
+    });
+
+    //  Close submenu when focus leaves it (TAB navigation)
+    document.querySelectorAll('.menu li').forEach(li => {
+        li.addEventListener('focusout', function (e) {
+            // Check if focus is still inside this <li>
+            if (!li.contains(e.relatedTarget)) {
+                const submenu = li.querySelector('.submenu1');
+                if (submenu) {
+                    submenu.classList.remove('show');
+                    if(li.querySelector('a').hasAttribute('aria-expanded'))
+                        li.querySelector('a').setAttribute('aria-expanded','false');
+	
+
+                    submenu.setAttribute('aria-hidden','true');
+                }
+            }
+        });
+    });
+
+document.addEventListener("DOMContentLoaded", () => {
+  const links = document.querySelectorAll("nav.breadcrumbs a");
+
+  links.forEach((link) => {
+    if (link.textContent.trim() === "Home") {
+      link.href = "https://www.rbi.org.in/";
+    }
+  });
+});
+
+</script>
+        <div>
+            <div role="main" class="container_12">
+                <a id="mainsection" name="mainsection"></a>
+
+                <nav aria-label="Breadcrumb" class="grid_12 breadcrumbs">
+                    <ul>
+                        <li><a href="../Home.aspx">Home</a></li>
+                        <span id="lblNav"><li><a href="NotificationUser.aspx">Notifications</a></li></span>
+                    </ul>
+
+                </nav>
+                <div class="clear">
+                </div>
+                
+                <div id="pnlDetails" class="grid_11 omega right_blue_border">
+	
+                    <div>
+                        <div id="NotificationUser" class="text1">
+
+
+                            <h1 class="page_title">Notifications</h1>
+                            <div id="example-min">
+                                <div id="doublescroll">
+                                    <table width="100%" border="0" align="center" cellpadding="0" cellspacing="0">
+                                        
+                                        <table class="tablebg" width="100%"><tr><td class="tableheader"><a id='APDF_MC1027405CCCCF864596B24C22366055A13D' target="_blank" href="https://rbidocs.rbi.org.in/rdocs/notification/PDFs/MC1027405CCCCF864596B24C22366055A13D.PDF" aria-labelledby='APDF_MC1027405CCCCF864596B24C22366055A13D SPDF_MC1027405CCCCF864596B24C22366055A13D'>
+   <img alt='PDF - Master Circular – Deendayal Antyodaya Yojana - National Rural Livelihoods Mission (DAY-NRLM)' style='padding: 8px;' src="../Images/pdf.gif" border="0" align="absmiddle"></a> (<span id='SPDF_MC1027405CCCCF864596B24C22366055A13D' aria-hidden="true">406 kb</span>)</td></tr><tr><td align="center" class="tableheader"><b>Master Circular – Deendayal Antyodaya Yojana - National Rural Livelihoods Mission (DAY-NRLM)</b></td></tr><tr class="tablecontent2"><td><table width="100%" border="0" align="center" class="td">  <tr>    <td><p>RBI/2017-18/10<br>    FIDD.GSSD.CO.BC.No.04/09.01.01/2017-18</p>    <p align="right">July 01, 2017</p>    <p>The Chairman/ Managing Director & CEO<br>    All Scheduled Commercial Banks</p>    <p>Dear Sir/Madam,</p>    <p class="head">Master Circular – Deendayal Antyodaya Yojana - National Rural Livelihoods Mission (DAY-NRLM)</p>    <p>Please refer to the <a href="https://www.rbi.org.in/Scripts/BS_ViewMasCirculardetails.aspx?id=10494" target="_blank" class="links">Master Circular FIDD.GSSD.CO.BC.No.07/09.01.01/2016-17 dated July 01, 2016</a> consolidating guidelines / instructions / directions issued to banks with regards to Deendayal Antyodaya Yojana - National Rural Livelihoods Mission. The Master Circular has been suitably updated by incorporating the instructions on DAY-NRLM issued up to June 30, 2017, which are listed in the <a href="#APP1" class="links">Appendix</a> and also been placed on website (<a href="https://www.rbi.org.in" target="_blank" class="links">https://www.rbi.org.in</a>).</p>    <p><a href="#MCC1" class="links">A copy of Master Circular is enclosed</a>.</p>    <p>Yours faithfully.</p>    <p>(Ajay Kumar Misra)<br>    Chief General Manager</p>    <p>Encls: As above</p><hr>    <p class="head" align="center"><a id="MCC1"></a>Deendayal Antyodaya Yojana - National Rural Livelihoods Mission (DAY-NRLM)</p>    <p class="head">1. Background</p>    <p>1.1 The Ministry of Rural Development, Government of India launched a new programme known as National Rural Livelihoods Mission (NRLM) by restructuring and replacing the Swarnjayanti Gram Swarozgar Yojana (SGSY) scheme with effect from April 01, 2013. Detailed ‘Guidelines’ were circulated to all Scheduled Commercial Banks including Regional Rural Banks vide RBI <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=8075&Mode=0" target="_blank" class="links">circular RPCD.GSSD.CO.No.81/09.01.03/2012-13 dated June 27, 2013</a>.</p>    <p>1.2 NRLM was renamed as DAY-NRLM (Deendayal Antyodaya Yojana - National Rural Livelihoods Mission) w.e.f. March 29, 2016 and is the flagship program of Govt. of India for promoting poverty reduction through building strong institutions of the poor, particularly women, and enabling these institutions to access a range of financial services and livelihoods services. DAY-NRLM is designed to be a highly intensive program and focuses on intensive application of human and material resources in order to mobilize the poor into functionally effective community owned institutions, promote their financial inclusion and strengthen their livelihoods. DAY-NRLM complements these institutional platforms of the poor with services that include financial and capital services, production and productivity enhancement services, technology, knowledge, skills and inputs, market linkage, etc. The community institutions also offer a platform for convergence and partnerships with various stakeholders by building environment for the poor to access their rights and entitlements and public service.</p>    <p>1.3 A women’s self-help group, coming together on the basis of mutual affinity is the primary building block of the DAY-NRLM community institutional design. DAY-NRLM focuses on building, nurturing and strengthening the institutions of the poor women, including the SHGs and their Federations at village and higher levels. In addition, DAY-NRLM promotes livelihood institutions of rural poor. The mission provides a continuous hand-holding support to the institutions of poor for a period of 5-7 years till they come out of abject poverty. The community institutional architecture put in place under DAY- NRLM will provide support for a much longer duration and of a greater intensity.</p>    <p>1.4 The support from DAY-NRLM includes all round capacity building of the SHGs ensuring that the group functions effectively on all issues concerning their members, financial management, providing them with initial fund support to address vulnerabilities and high cost indebtedness, formation and nurturing of SHG federations, making the federations evolve as strong support organizations, making livelihoods of the poor sustainable, formation and nurturing of livelihoods organizations, skill development of the rural youth to start their own enterprises or take up jobs in organized sector, enabling these institutions to access their entitlements from the key line departments, etc.</p>    <p>1.5 The implementation of DAY-NRLM has been in a Mission Mode since April, 2013. DAY-NRLM adopts a demand driven approach, enabling the States to formulate their own State specific poverty reduction action plans. DAY-NRLM enables the State rural livelihoods missions to professionalize their human resources at State, district and block level. The State missions are capacitated to deliver a wide range of quality services to the rural poor. DAY-NRLM emphasizes continuous capacity building, imparting requisite skills and creating linkages with livelihoods opportunities for the poor, including those emerging in the organized sector, and monitoring against targets of poverty reduction outcomes. The blocks and districts in which all the components of DAY-NRLM will be implemented, either through the SRLMs or partner institutions or NGOs, will be the intensive blocks and districts, whereas remaining will be non-intensive blocks and districts. The selections of intensive districts are done by the states based on the demographic vulnerabilities. It will be rolled out in a phased manner over the next 7-8 years. All blocks in the country will become intensive blocks over time. The key features of DAY-NRLM have been furnished in <a href="#ANN1" class="links">Annex I</a>.</p>    <p class="head">2. Women SHGs and their Federations</p>    <p>2.1 Women SHGs under DAY-NRLM consist of 10-20 persons. In case of special SHGs i.e. groups in the difficult areas, groups with disabled persons, and groups formed in remote tribal areas, this number may be a minimum of 5 persons.</p>    <p>2.2 DAY-NRLM promotes affinity based women Self –help groups.</p>    <p>2.3 Only for groups to be formed with Persons with disabilities, and other special categories like elders, transgenders, DAY-NRLM will have both men and women in the self-help groups.</p>    <p>2.4 SHG is an informal group and registration under any Societies Act, State cooperative Act or a partnership firm is not mandatory vide Circular RPCD.No. Plan BC.13/PL-09.22/90-91 dated July 24th, 1991. However, Federations of Self Help Groups formed at village, Gram Panchayat, Cluster or higher level may be registered under appropriate acts prevailing in their States.</p>    <p class="head">Financial Assistance to the SHGs</p>    <p><span class="head">3. Revolving Fund (RF):</span> DAY-NRLM would provide Revolving Fund (RF) support to SHGs in existence for a minimum period of 3/6 months and follow the norms of good SHGs, i.e. they follow ‘Panchasutra’ – regular meetings, regular savings, regular internal lending, regular recoveries and maintenance of proper books of accounts. Only such SHGs that have not received any RF earlier will be provided with RF, as corpus, with a minimum of ₹10,000 and up to a maximum of ₹15,000 per SHG. The purpose of RF is to strengthen their institutional and financial management capacity and build a good credit history within the group.</p>    <p class="head">4. Capital Subsidy has been discontinued under DAY-NRLM:</p>    <p>No Capital Subsidy will be sanctioned to any SHG from the date of implementation of DAY-NRLM.</p>    <p class="head">5. Community Investment support Fund (CIF)</p>    <p>CIF will be provided to the SHGs in the intensive blocks, routed through the Village level/ Cluster level Federations, to be maintained in perpetuity by the Federations. The CIF will be used, by the Federations, to advance loans to the SHGs and/or to undertake the common/collective socio-economic activities.</p>    <p class="head">6. Introduction of Interest subvention:</p>    <p>DAY-NRLM has a provision for interest subvention, to cover the difference between the Lending Rate of the banks and 7%, on all credit from the banks/ financial institutions availed by women SHGs, for a maximum of ₹ 3,00,000 per SHG. This will be available across the country in two ways:</p>    <p>(i) In 250 identified districts, banks will lend to the women SHGs @7% up to an aggregated loan amount of ₹ 3,00,000/-. The SHGs will also get additional interest subvention of 3% on prompt payment, reducing the effective rate of interest to 4%.</p>    <p>(ii) In the remaining districts also, all women SHGs under DAY-NRLM are eligible for interest subvention to the extent of difference between the lending rates and 7% for the loan up to ₹ 3,00,000, subjected to the norms prescribed by the respective SRLMs. This part of the scheme will be operationalized by SRLMs.</p>    <p>(A separate circular on August 25, 2016 was issued to all Public and Private Sector Banks containing the detailed guidelines on interest subvention and its operationalization across the country for the year 2016-17 along with the list of 250 identified districts. Salient features and the implementation procedure of the Scheme are enclosed in <a href="#ANN2" class="links">Annex II</a>. Interest subvention for subsequent years will be communicated separately to the banks by GOI/RBI).</p>    <p class="head">7. Role of banks:</p>    <p class="head">7.1 Opening of Savings accounts:</p>    <p><span class="head">7.1.1 Opening of Savings account of SHGs:</span> The role of banks would commence with opening of accounts for all the Women SHGs including members with disability and the Federations of the SHGs. The ‘Know Your Customer’ (KYC) norms regarding SHGs as specified from time to time by Reserve Bank of India will be applicable. Banks are advised to maintain separate Savings and loan account for Self Help Groups</p>    <p><span class="head">7.1.2 Opening of Savings account of Federation of SHGs:</span> Banks are advised to open savings account of Federations of SHGs at village, Gram Panchayat, Cluster or higher level. These accounts may be categorized as savings account for ‘Association of persons’. The ‘Know Your Customer’ (KYC) norms for the signatories of such accounts as specified from time to time by Reserve Bank of India will be applicable.</p>    <p><span class="head">7.1.3 Transaction in Savings account of SHGs and Federation of SHGs:</span> SHGs and their federations may be encouraged to transact through their respective saving account on regular basis. To facilitate this, banks are advised to enable transactions in jointly operated savings account of SHGs and their federations at retail outlets managed by Business Correspondent Agents. Banks are also advised to extend all such services to SHGs and their federations through Business Correspondent agents permitted vide <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=8955&Mode=0" target="_blank" class="links">circular DBOD.No.BAPD.BC.122./22.01.009/2013-14 dated June 24, 2014</a>.</p>    <p class="head">7.2 Lending Norms:</p>    <p class="head">7.2.1 The eligibility criteria for the SHGs to avail loans:</p>    <ul>      <li>        <p>SHG should be in active existence at least since the last 6 months as per the books of account of SHGs and not from the date of opening of S/B account.</p>      </li>      <li>        <p>SHG should be practicing ‘Panchasutras’ i.e. Regular meetings; Regular savings; Regular inter-loaning; Timely repayment; and Up-to-date books of accounts;</p>      </li>      <li>        <p>Qualified as per grading norms fixed by NABARD. As and when the federations of the SHGs come to existence, the grading exercise can be done by the Federations to support the Banks.</p>      </li>      <li>        <p>The existing defunct SHGs are also eligible for credit if they are revived and continue to be active for a minimum period of 3 months.</p>      </li>      </ul>    <p><span class="head">7.2.2 Loan amount:</span> Emphasis is laid on the multiple doses of assistance under DAY-NRLM. This would mean assisting an SHG over a period of time, through repeat doses of credit, to enable them to access higher amounts of credit for taking up sustainable livelihoods and improve on the quality of life.</p>    <p>SHGs can avail either Term Loan (TL) or a Cash Credit Limit (CCL) loan or both based on the need. In case of need, additional loan can be sanctioned even though the previous loan is outstanding.</p>    <p>The amount of credit under different facilities should be as follows:</p>    <p><span class="head">Cash Credit Limit (CCL):</span> In case of CCL, banks are advised to sanction minimum loan of ₹5 lakhs to each eligible SHGs for a period of 5 years with a yearly drawing power (DP). The drawing power may be enhanced annually based on the repayment performance of the SHG. The drawing power may be calculated as follows:</p>    <ul>      <li>        <p>DP for First Year: 6 times of the existing corpus or minimum of ₹1 lakh whichever is higher.</p>      </li>      <li>        <p>DP for Second Year: 8 times of the corpus at the time review/ enhancement or minimum of ₹2 lakh, whichever is higher</p>      </li>      <li>        <p>DP for Third Year: Minimum of ₹3 lakhs based on the Micro credit plan prepared by SHG and appraised by the Federations /Support agency and the previous credit History.</p>      </li>      <li>        <p>DP for Fourth Year onwards: Minimum of ₹5 lakhs based on the Micro credit plan prepared by SHG and appraised by the Federations /Support agency and the previous credit History.</p>      </li>      </ul>    <p><span class="head">Term Loan:</span> In case of Term Loan, banks are advised to sanction loan amount in doses as mentioned below:</p>    <ul>      <li>        <p>First Dose: 6 times of the existing corpus or minimum of ₹1 lakh whichever is higher.</p>      </li>      <li>        <p>Second Dose: 8 times of the existing corpus or minimum of ₹2 lakh, whichever is higher</p>      </li>      <li>        <p>Third Dose: Minimum of ₹3 lakhs based on the Micro credit plan prepared by the SHGs and appraised by the Federations /Support agency and the previous credit History</p>      </li>      <li>        <p>Fourth Dose: Minimum of ₹5 lakhs based on the Micro credit plan prepared by the SHGs and appraised by the Federations /Support agency and the previous credit History</p>      </li>      </ul>    <p>Banks should take necessary measures to ensure that eligible SHG are provided with repeat loans. Banks are advised to work with DAY-NRLM to institutionalize a mechanism for online submission of loan application of SHGs for tracking and timely disposal of application.</p>    <p>(Corpus is inclusive of revolving funds, if any, received by that SHG, its own savings, interest earning by SHG from on-lending to its members, income from other sources, and funds from other sources in case of promotion by other institutes/NGOs.)</p>    <p class="head">7.3 Purpose of loan and repayment:</p>    <p>7.3.1 The loan amount will be distributed among members based on the Micro Credit Plan prepared by the SHGs. The loans may be used by members for meeting social needs, high cost debt swapping, construction or repair of house, construction of toilets and taking up sustainable livelihoods by the individual members within the SHGs or to finance any viable common activity started by the SHGs.</p>    <p>7.3.2 Repayment schedule could be as follows:</p>    <ul>      <li>        <p>The First year/ first dose of loan will be repaid in 6-12 months in monthly/ quarterly instalments</p>      </li>      <li>        <p>The Second year/ Second dose of loan will be repaid in 12-24 months in monthly/ quarterly instalments</p>      </li>      <li>        <p>The Third year/ Third dose of loan will be repaid in 24-36 months in monthly/ quarterly instalments</p>      </li>      <li>        <p>The loan from Fourth year/ Fourth dose onwards has to be repaid between 3-6 years based on the cash flow in monthly/ quarterly installments.</p>      </li>      </ul>    <p><span class="head">7.4. Security and Margin:</span> No collateral and no margin will be charged up to ₹10.00 lakhs limit to the SHGs. No lien should be marked against savings bank account of SHGs and no deposits should be insisted upon while sanctioning loans.</p>    <p class="head">7.5. Dealing with Defaulters:</p>    <p>7.5.1 It is desirable that willful defaulters should not be financed under DAY-NRLM. In case willful defaulters are members of a group, they might be allowed to benefit from the thrift and credit activities of the group including the corpus built up with the assistance of Revolving Fund. But at the stage of accessing bank loan by SHG for financing economic activities by its members, the willful defaulters should not have the benefit of such bank loan until the outstanding loans are repaid. Willful defaulters of the group should not get benefits under the DAY-NRLM Scheme and the group may be financed excluding such defaulters while documenting the loan. However, banks should not deny loan to entire SHG on the pretext that spouse or other family members of individual members of SHG being a defaulter with the bank. Further, non-willful defaulters should not be debarred from receiving the loan. In case default is due to genuine reasons, Banks may follow the norms suggested for restructuring the account with revised repayment schedule.</p>    <p class="head">8. Credit Target Planning</p>    <p>8.1 Based on the Potential Linked Plan/State Focus Paper prepared by NABARD, SLBC sub-committee may arrive at the district-wise, block-wise and branch-wise credit plan. The sub- committee has to consider the existing SHGs, New SHGs proposed, and number of SHGs eligible for fresh and repeat loans as suggested by the SRLMs to arrive at the credit targets for the states. The targets so decided should be approved in the SLBC and should be reviewed and monitored periodically for effective implementation.</p>    <p>8.2. The district-wise credit plans should be communicated to the DCC. The Block-wise/Cluster-wise targets are to be communicated to the bank Branches through the Controllers.</p>    <p class="head">9. Post credit follow-up</p>    <p>9.1 Loan pass books in regional languages may be issued to the SHGs which may contain all the details of the loans disbursed to them and the terms and conditions applicable to the loan sanctioned. The passbook should be updated with every transaction made by the SHGs. At the time of documentation and disbursement of loan, it is advisable to clearly explain the terms and conditions as part of financial literacy.</p>    <p>9.2 Bank branches may observe one fixed day in a fortnight to enable the staff to go to the field and attend the meetings of the SHGs and Federations to observe the operations of the SHGs and keep a track of the regularity in the SHGs meetings and performance.</p>    <p class="head">10. Repayment:</p>    <p>Prompt repayment of the loans is necessary to ensure the success of the programme. Banks shall take all possible measures, i.e. personal contact, organization of joint recovery camps with District Mission Management Units (DPMUs) / DRDAs to ensure the recovery of loans. Keeping in view, the importance of loan recovery, banks should prepare a list of defaulting SHGs under DAY-NRLM every month and furnish the list in the BLBC, DLCC meetings. This would ensure that DAY-NRLM staff at the district/ block level will assist the bankers in initiating the repayment.</p>    <p class="head">11. Deputation of the bank officials to SRLMs</p>    <p>As a measure of strengthening the (DPMUs) / DRDAs and for promoting a better credit environment, deputation of the bank officials to DPMUs/ DRDAs has been suggested. Banks may consider deputing officers at various levels to the State Governments/DRDAs in consultation with them.</p>    <p class="head">12. Supervision and monitoring of the Scheme</p>    <p>Banks may set up DAY-NRLM cells at Regional/Zonal offices. These cells should periodically monitor and review the flow of credit to the SHGs, ensure the implementation of the guidelines to the scheme, collect data from the branches and make available consolidated data to the Head office and the DAY-NRLM units at the districts/ blocks. The cell should also discuss this consolidated data in the SLBC, BLBC and DCC meetings regularly to maintain the effective communication with the state staff and all banks.</p>    <p><span class="head">12.1 State Level Bankers’ Committee:</span> SLBCs shall constitute a sub-committee on SHG-bank linkage. The sub-committee should consist of members from all banks operating in the State, RBI, NABARD, CEO of SRLM, representatives of State Rural Development Department, Secretary-Institutional Finance and Representatives of Development Departments etc. The sub- committee shall meet once in a month with a specific agenda of review, implementation and monitoring of the SHG-Bank linkage and the issues/ constraints in achievement of the credit target. The decisions of SLBCs should be derived from the analysis of the reports of the sub-committee.</p>    <p><span class="head">12.2 District Coordination Committee:</span> The DCC (DAY-NRLM sub-committee) shall regularly monitor the flow of credit to SHGs at the district level and resolve issues that constrain the flow of credit to the SHGs at district level. This committee meeting should have participation of LDMs, AGM of NABARD, district coordinators of the banks and DPMU staff representing DAY-NRLM and office bearers of SHG federations.</p>    <p><span class="head">12.3 Block level Bankers Committee:</span> The BLBC shall meet regularly and take up issues of SHG bank linkage at the block level. In this Committee, the SHGs/ Federations of the SHGs should be included as members to raise their voice in the forum. Branch wise status of SHG credit shall be monitored at the BLBC (Annex B and C may be used for the purpose)</p>    <p><span class="head">12.4 Reporting to Lead District Managers:</span> The branches may furnish the progress report and the delinquency report under various activities of DAY-NRLM in the format at <a href="http://rbidocs.rbi.org.in/rdocs/content/pdfs/10MC03072017_ANN4.pdf" target="_blank" class="links">Annex ‘IV’</a> and <a href="http://rbidocs.rbi.org.in/rdocs/content/pdfs/10MC03072017_ANN5.pdf" target="_blank" class="links">‘Annex V’</a> to the LDM every month for onward submission to Special Steering Committee/sub-committee constituted by SLBC.</p>    <p>12.5 Reporting to RBI: Banks may give a state-wise consolidated report on the progress made on DAY-NRLM to RBI/NABARD at quarterly intervals.</p>    <p>12.6 LBR returns: Existing procedure of submitting LBR returns to be continued duly furnishing the correct code.</p>    <p class="head">13. Data Sharing:</p>    <p>Data sharing on a mutually agreed format / interval may be provided to DAY-NRLM or State Rural Livelihood Missions (SRLMs) for initiating various strategies including recovery etc. The financing banks are advised to regularly share data on loans to SHGs with the DAY-NRLM or SRLMs, directly from the CBS platform.</p>    <p class="head">14. DAY-NRLM support to the bankers:</p>    <p>14.1 SRLM would develop strategic partnerships with major banks at various levels. It would invest in creating enabling conditions for both the banks and the poor for a mutually rewarding relationship.</p>    <p>14.2 SRLM will assist the SHGs through imparting financial literacy, extending counselling services on savings, credit and training on Micro-investment Planning embedded in capacity building.</p>    <p>14.3 SRLMs will extend support to banks for improving quality of banking services to poor clients including follow-up for recovery of over dues if any, by utilising the services of customer relationship managers (i.e Bank Mitra/ Sakhi) with every bank branch involved in financing of SHGs. Banks are advised to extend necessary cooperation to Bank Mitra/Sakhi for performing their roles.</p>    <p>14.4 Leveraging IT mobile technologies and institutions of poor, youth or SHG member as business facilitators and business correspondents.</p>    <p><span class="head">14.5. Community Based Repayment mechanism (CBRM):</span> One exclusive sub - committee for SHG Bank Linkage may be formed at village/cluster/ block level which will provide support to the banks in ensuring proper utilization of loan amount, recovery etc. The bank linkage sub - committee members from each village level federation along with project staff will meet once in a month under the chairmanship of the Branch Manager in the branch premises with the agenda items relating to bank linkage.</p><hr>    <p class="head" align="right"><a id="ANN1"></a>Annex I</p>    <p class="head" align="center">Key Features of DAY-NRLM</p>    <p><span class="head">1. Universal Social Mobilization:</span> To begin with, DAY-NRLM would ensure that at least one member from each identified rural poor household, preferably a woman, is brought under the Self Help Group (SHG) network in a time bound manner. Subsequently, both women and men would be organized for addressing livelihoods issues i.e. farmers organizations, milk producers’ cooperatives, weavers associations, etc. All these institutions are inclusive and no poor would be left out of them. DAY-NRLM would ensure adequate coverage of vulnerable sections of the society such that 50% of the beneficiaries are SC/STs, 15% are minorities and 3% are persons with disability, while keeping in view the ultimate target of 100% coverage of BPL families.</p>    <p><span class="head">2. Participatory Identification of poor (PIP):</span> The experience from SGSY suggests that the current BPL list has large inclusion and exclusion errors. To widen the target groups beyond the BPL list and to include all the needy poor, DAY-NRLM will undertake community based process i.e. participation of the poor in the process of identifying the target group. Participatory process based on sound methodology and tools (social mapping and well-being categorization, deprivation indicators) and also locally understood and accepted criterion ensures local consensus that inadvertently reduces the inclusion and exclusion errors, and enables formation of the groups on the basis of mutual affinity. Over the years, the participatory method of identifying the poor have been developed and applied successfully in the states like AP, Kerala, Tamil Nadu and Odisha.</p>    <p>The households identified as poor through the P.I.P process will be accepted as DAY-NRLM target group and will be eligible for all the benefits under the programme. The list finalized after PIP process will be vetted by the Gram Sabha and approved by the Gram Panchayat.</p>    <p>Till the PIP process is undertaken by the State in a particular district/Block, the rural households already included in the official BPL list will be targeted under DAY-NRLM. As already provided in the Framework for implementation of DAY-NRLM, up to 30% of the total membership of the SHGs may be from among the population marginally above the poverty line, subject to the approval of the BPL members of the group. This 30% also includes the excluded poor, those who are really as poor as those included in BPL list but their name does not figure in the list.</p>    <p><span class="head">3. Promotion of Institutions of the poor:</span> Strong institutions of the poor such as SHGs and their village level and higher level federations are necessary to provide space, voice and resources for the poor and for reducing their dependence on external agencies. They empower them and also act as instruments of knowledge and technology dissemination, and hubs of production, collectivization and commerce. DAY-NRLM, therefore, would focus on setting up these institutions at various levels. In addition, DAY-NRLM would promote specialized institutions like Livelihoods collectives, producers’ cooperative/companies for livelihoods promotion through deriving economies of scale, backward and forward linkages, and access to information, credit, technology, markets etc. The Livelihoods collectives would enable the poor to optimize their limited resource.</p>    <p><span class="head">4. Strengthening all existing SHGs and federations of the poor.</span> There are existing institutions of the poor women formed by Government efforts and efforts of NGOs. DAY-NRLM would strengthen all existing institutions of the poor in a partnership mode. The self-help promoting institutions both in the Government and in the NGO sector would promote social accountability practices to introduce greater transparency. This would be in addition to the mechanisms that would be evolved by SRLMs and state governments. The learning from one another underpins the key processes of learning in DAY-NRLM.</p>    <p><span class="head">5. Emphasis on Training, Capacity building and skill building:</span> DAY-NRLM would ensure that the poor are provided with the requisite skills for managing their institutions, linking up with markets, managing their existing livelihoods, enhancing their credit absorption capacity and credit worthiness, etc. A multi-pronged approach is envisaged for continuous capacity building of the targeted families, SHGs, their federations, government functionaries, bankers, NGOs and other key stakeholders. Particular focus would be on developing and engaging community professionals and community resource persons for capacity building of SHGs and their federations and other collectives. DAY-NRLM would make extensive use of ICT to make knowledge dissemination and capacity building more effective.</p>    <p><span class="head">6. Revolving Fund and Community investment support Fund (C.I.F):</span> A Revolving Fund would be provided to eligible SHGs as an incentive to inculcate the habit of thrift and accumulate their own funds towards meeting their credit needs in the long-run and immediate consumption needs in the short-run. The C.I.F would be a corpus and used for meeting the members’ credit needs directly and as catalytic capital for leveraging repeat bank finance. The C.I.F would be routed to the SHGs through the Federations. The key to coming out of poverty is continuous and easy access to finance, at reasonable rates, till they accumulate their own funds in large measure.</p>    <p><span class="head">7. Universal Financial Inclusion:</span> DAY-NRLM would work towards achieving universal financial inclusion, beyond basic banking services to all the poor households, SHGs and their federations. DAY-NRLM would work on both demand and supply side of Financial Inclusion. On the demand side, it would promote financial literacy among the poor and provides catalytic capital to the SHGs and their federations. On the supply side, it would coordinate with the financial sector and encourage use of Information, Communication & Technology (ICT) based financial technologies, business correspondents and community facilitators like ‘Bank Mitras’. It would also work towards universal coverage of rural poor against loss of life, health and assets. Further, it would work on remittances, especially in areas where migration is endemic.</p>    <p><span class="head">8. Provision of Interest Subvention:</span> The rural poor need credit at low rate of interest and in multiple doses to make their ventures economically viable. In order to ensure affordable credit, DAY-NRLM has a provision for subvention on interest rate above 7% per annum for all eligible SHGs, who have availed loans from mainstream financial institutions.</p>    <p><span class="head">9. Funding Pattern:</span> DAY-NRLM is a Centrally Sponsored Scheme and the financing of the programme would be shared between the Centre and the States in the ratio of 75:25 (90:10 in case of North Eastern States including Sikkim; completely from the Centre in case of UTs). The Central allocation earmarked for the States would broadly be distributed in relation to the incidence of poverty in the States.</p>    <p><span class="head">10. Phased Implementation:</span> Social capital of the poor consists of the institutions of the poor, their leaders, community professionals and more importantly community resource persons (poor women whose lives have been transformed through the support of their institutions). Building up social capital takes some time in the initial years, but it multiplies rapidly after some time. If the social capital of the poor does not play the lead role in DAY-NRLM, then it would not be a people’s programme. Further, it is important to ensure that the quality and effectiveness of the interventions is not diluted. Therefore, a phased implementation approach is adopted in DAY-NRLM. DAY-NRLM would reach all districts by the end of 12th Five-year Plan.</p>    <p><span class="head">11. Intensive blocks.</span> The blocks that are taken up for implementation of DAY-NRLM, ‘intensive blocks’, would have access to a full complement of trained professional staff and cover a whole range of activities of universal and intense social and financial inclusion, livelihoods, partnerships etc. However, in the remaining blocks or non-intensive blocks, the activities may be limited in scope and intensity.</p>    <p><span class="head">12. Rural Self Employment Training Institutes (RSETIs).</span> RSETI concept is built on the model pioneered by Rural Development Self Employment Institute (RUDSETI) – a collaborative partnership between SDME Trust, Syndicate Bank and Canara Bank. The model envisages transforming unemployed youth into confident self- employed entrepreneurs through a short duration experiential learning programme followed by systematic long duration hand holding support. The need-based training builds entrepreneurship qualities, improves self-confidence, reduces risk of failure and develops the trainees into change agents. Banks are fully involved in selection, training and post training follow up stages. The needs of the poor articulated through the institutions of the poor would guide RSETIs in preparing the participants/trainees in their pursuits of self-employment and enterprises. DAY-NRLM would encourage public sector banks to set up RSETIs in all districts of the country.</p><hr>    <p class="head" align="right"><a id="ANN2"></a>Annex II</p>    <p class="head">Interest subvention scheme for Women SHGs</p>    <p><span class="head">I.</span> Interest subvention scheme on Credit to Women SHG for all Commercial Banks (only Public Sector Banks, Private Sector Banks and Regional Rural Banks) and Co-operative banks in 250 districts</p>    <p>i. All women SHGs will be eligible for interest subvention on credit up to 3 lakhs at 7% per annum. SHG availing capital subsidy under SGSY in their existing credit outstanding will not be eligible for benefit under this scheme.</p>    <p>ii. The Commercial Banks and Cooperative Banks will lend to all the women SHGs at the rate of 7% in the 250 districts. <a href="#ANN3" class="links">Annex III</a> provides the names of the 250 districts.</p>    <p>iii. All Commercial Banks (excluding RRBs) will be subvented to the extent of difference between the Weighted Average Interest Charged (WAIC as specified by Department of Financial Services, Ministry of Finance) and 7% subject to the maximum limit of 5.5%. This subvention will be available to all the Banks on the condition that they make SHG credit available at 7% p.a. in the 250 districts.</p>    <p>iv. RRBs and Cooperative Banks will be subvented to the extent of difference between the maximum lending rates (as specified by NABARD) and 7% subject to the maximum limit of 5.5%. This subvention will be available to all RRBs and Cooperative Banks on the condition that they make SHG credit available at 7% p.a. in the 250 districts. RRBs and Cooperative Banks will also get concessional refinance from NABARD. Detailed guidelines for RRBs and Cooperative Banks will be issued by NABARD.</p>    <p>v. Further, the SHGs will be provided with an additional 3% subvention on the prompt repayment of loans. For the purpose of Interest Subvention of additional 3% on prompt repayment, an SHG account will be considered prompt payee if it satisfies the following criterion.</p>    <p>For Cash Credit Limit:</p>    <p>i. Outstanding balance shall not have remained in excess of the limit /drawing power continuously for more than 30 days.</p>    <p>ii. There should be regular credit and debits in the accounts. In any case there shall be at least one customer induced credit during a month.</p>    <p>iii. Customer induced credit should be sufficient to cover the interest debited during the month.</p>    <p>b. For the Term loans: A term loan account where all of the interest payments and/or instalments of principal were paid within 30 days of the due date during the tenure of the loan, would be considered as an account having prompt payment.</p>    <p>All prompt payee SHG accounts as on the end of the reporting quarter will be eligible for the additional interest subvention of 3%. The banks should credit the amount of 3% interest subvention to the eligible SHG loan accounts and thereafter seek the reimbursement.</p>    <p>vi. The Interest Subvention scheme shall be implemented for all commercial banks (excluding RRBs) through a Nodal Bank selected by the Ministry of Rural Development.</p>    <p>vii. For the RRBs and Cooperative Banks the scheme will be operationalized by NABARD similar to the short term crop loan scheme.</p>    <p>viii. All Commercial Banks (including the PSBs, Private Banks and RRBs) who are operating on the Core Banking Solutions (CBS) can avail the interest subvention under the scheme.</p>    <p>ix. In order to avail the Interest Subvention on credit extended to the SHGs @ 7%, regular subvention, all commercial banks (excluding RRBs) are required to upload the SHG loan account information on the Nodal Bank’s portal as per the required technical specification. Banks must submit the claims for 3% additional subvention on the same portal.</p>    <p>x. The claims submitted by bank should be accompanied by a Statutory Auditor’s certificate (in original) certifying the claims for subvention as true and correct.</p>    <p>xi. In order to avail the Interest Subvention on credit extended to the SHGs @ 7%, all RRBs and Cooperative Banks are required to submit their claims to respective NABARD - Regional Offices on a quarterly basis as at June, September, December and March. The claims for the last quarter should be accompanied with a Statutory Auditor’s certificate certifying the claims for the Financial Year as true and correct. The claims of any Bank for the quarter ending March will be settled by MoRD only on receipt of the Statutory Audited certificate for the complete Financial Year by the Bank.</p>    <p>xii. RRBs and Cooperative Banks may submit their consolidated claims pertaining to the 3% additional subvention on disbursements made during the entire year to respective NABARD - Regional Offices latest by June every year, duly audited by Statutory Auditors certifying the correctness.</p>    <p>xiii. Any remaining claim pertaining to the disbursements made during the year and not included during the year, may be consolidated separately and marked as an 'Additional Claim' and submitted to Nodal Bank (for all Commercial banks except RRBs) and NABARD Regional Offices (for all RRBs and Cooperative Banks) latest by June every year, duly audited by Statutory Auditors certifying the correctness.</p>    <p> xiv. Any corrections in claims by PSBs and Pvt. Sector Banks shall be adjusted from later claims based on auditor’s certificate. The corrections must be made on the nodal banks portal accordingly.</p>    <p>xv. For process of submission of claims by RRBs and Cooperative Banks, detailed guidelines will be issued by NABARD</p>    <p class="head">II. Interest subvention scheme for Category II Districts</p>    <p class="head">(Other than 250 districts).</p>    <p>For category II districts, comprising of districts other than the above 250 districts, all women SHGs under DAY-NRLM will continue to be eligible for interest subvention to avail the loan facility at an interest rate of 7%. The funding for this subvention will be provided to the State Rural Livelihoods Missions (S.R.L.Ms). The State-wise distribution of the provision under this budget head would be determined each year. In the Category II districts, Banks will charge the SHGs as per their respective lending norms and the difference between the lending rates and 7% subjected to a maximum limit of 5.5% will be subvented in the loan accounts of the SHGs by the SRLM. In pursuance of the above, the salient features and the operational guidelines in respect of the interest subvention for the category II districts, are as follows:</p>    <p class="head">(A) Role of the Banks:</p>    <p>All banks who are operating on the Core Banking Solution (CBS) are required to furnish the details of the Credit disbursement and Credit outstanding of the SHGs across all districts in the desired format as suggested by the MoRD, directly from the CBS platform, to the Ministry of Rural Development (through FTP) and to the SRLMs. The information should be provided on a monthly basis to facilitate the calculation and disbursement of the Interest Subvention amount to SHGs.</p>    <p class="head">B) Role of the State Governments:</p>    <p>i. All women SHGs, comprising of more than 70% BPL or rural poor members (rural poor as per the Participatory Identification Process) are regarded as SHGs under DAY-NRLM. Such SHGs, comprising of rural poor members from the intended DAY-NRLM target group will be eligible for interest subvention on credit up to ₹ 3 lakhs at the rate of 7% per annum on prompt repayment.</p>    <p>ii. This scheme will be implemented by the State Rural Livelihood Missions (SRLMs). SRLMs will provide interest subvention to the eligible SHGs who have accessed loan from Commercial and Cooperative Banks. The funding for this subvention will be met out of the Central Allocation: State Contribution in the ratio of 75:25.</p>    <p>iii. The SHGs will be subvented with the extent of difference between the lending Rate of the banks and 7% subjected to a maximum limit of 5.5% by the SRLMs, directly on a monthly / quarterly basis. An e-transfer of the subvention amount will be made by the SRLM to the loan accounts of the SHGs who have repaid promptly.</p>    <p>iv. Women SHGs who have availed capital subsidy under SGSY in their existing loans, will not be eligible for benefit of Interest Subvention for their subsisting loan under this scheme.</p>    <p>v. SRLMs should submit Quarterly Utilization Certificate indicating subvention amounts transferred to the Loan accounts of the eligible SHGs</p>    <p>The States with state specific interest subvention schemes are advised to harmonize their guidelines with the Central scheme</p><hr>    <p class="head" align="right"><a id="ANN3"></a>Annex III</p>    <p class="head" align="center">List of 250 eligible Districts for the Interest Subvention on the loan at 7%<br>      and additional interest Subvention of 3% on the prompt repayment</p>    <table width="80%" border="0" align="center" cellpadding="0" cellspacing="1" class="tablebg">      <tr class="head">        <td width="7%" align="center">Sl No</td>        <td width="42%" align="center">States</td>        <td width="7%" align="center">Sl</td>        <td width="44%" align="center">Name of districts</td>      </tr>      <tr>        <td rowspan="6" align="center" valign="top">1</td>        <td rowspan="6" valign="top">ANDHRA PRADESH</td>        <td align="center">1</td>        <td>Guntur</td>      </tr>      <tr>        <td align="center">2</td>        <td>Krishna</td>      </tr>      <tr>        <td align="center">3</td>        <td>Srikakulam</td>      </tr>      <tr>        <td align="center">4</td>        <td>East Godavari</td>      </tr>      <tr>        <td align="center">5</td>        <td>Vijaynagram</td>      </tr>      <tr>        <td align="center">6</td>        <td>Visakhapatnam</td>      </tr>      <tr>        <td rowspan="4" align="center" valign="top">2</td>        <td rowspan="4" valign="top">ARUNACHAL PRADESH</td>        <td align="center">1</td>        <td>East Siang</td>      </tr>      <tr>        <td align="center">2</td>        <td>East Kameng</td>      </tr>      <tr>        <td align="center">3</td>        <td>Papumpare</td>      </tr>      <tr>        <td align="center">4</td>        <td>Lohit</td>      </tr>      <tr>        <td rowspan="8" align="center" valign="top">3</td>        <td rowspan="8" valign="top">ASSAM</td>        <td align="center">1</td>        <td>Chirang</td>      </tr>      <tr>        <td align="center">2</td>        <td>Karbi Anglong</td>      </tr>      <tr>        <td align="center">3</td>        <td>Sonitpur</td>      </tr>      <tr>        <td align="center">4</td>        <td>Tinsukiya</td>      </tr>      <tr>        <td align="center">5</td>        <td>Hailakandi</td>      </tr>      <tr>        <td align="center">6</td>        <td>Dhemeji</td>      </tr>      <tr>        <td align="center">7</td>        <td>Jorhat</td>      </tr>      <tr>        <td align="center">8</td>        <td>Nagaon</td>      </tr>      <tr>        <td rowspan="17" align="center" valign="top">4</td>        <td rowspan="17" valign="top">BIHAR</td>        <td align="center">1</td>        <td>Saharsa</td>      </tr>      <tr>        <td align="center">2</td>        <td>Supaul</td>      </tr>      <tr>        <td align="center">3</td>        <td>Madhepura</td>      </tr>      <tr>        <td align="center">4</td>        <td>Nalanda</td>      </tr>      <tr>        <td align="center">5</td>        <td>Khagria</td>      </tr>      <tr>        <td align="center">6</td>        <td>EastChamparan (Motihari)</td>      </tr>      <tr>        <td align="center">7</td>        <td>Arwal</td>      </tr>      <tr>        <td align="center">8</td>        <td>Aurangabad</td>      </tr>      <tr>        <td align="center">9</td>        <td>Gaya</td>      </tr>      <tr>        <td align="center">10</td>        <td>Jamui</td>      </tr>      <tr>        <td align="center">11</td>        <td>Jehanabad</td>      </tr>      <tr>        <td align="center">12</td>        <td>Kaimur</td>      </tr>      <tr>        <td align="center">13</td>        <td>Munger</td>      </tr>      <tr>        <td align="center">14</td>        <td>Nawada</td>      </tr>      <tr>        <td align="center">15</td>        <td>Rohtas</td>      </tr>      <tr>        <td align="center">16</td>        <td>Paschim Champaran</td>      </tr>      <tr>        <td align="center"> 17</td>        <td>Sitamarhi</td>      </tr>      <tr>        <td rowspan="18" align="center" valign="top">5</td>        <td rowspan="18" valign="top">CHATTISGARH</td>        <td align="center">1</td>        <td>Balarampur</td>      </tr>      <tr>        <td align="center">2</td>        <td>Surajpur</td>      </tr>      <tr>        <td align="center">3</td>        <td>Sukama</td>      </tr>      <tr>        <td align="center">4</td>        <td>Kondagaon</td>      </tr>      <tr>        <td align="center">5</td>        <td>Gariyaband</td>        </tr>      <tr>        <td align="center">6</td>        <td>Baloda Bazar</td>        </tr>      <tr>        <td align="center">7</td>        <td>Dhamtari</td>        </tr>      <tr>        <td align="center">8</td>        <td>Raigarh</td>        </tr>      <tr>        <td align="center">9</td>        <td>Bastar</td>        </tr>      <tr>        <td align="center">10</td>        <td>Bijapur</td>        </tr>      <tr>        <td align="center">11</td>        <td>Dantewada</td>        </tr>      <tr>        <td align="center">12</td>        <td>Jashpur</td>        </tr>      <tr>        <td align="center">13</td>        <td>Kanker</td>        </tr>      <tr>        <td align="center">14</td>        <td>Kawardha</td>        </tr>      <tr>        <td align="center">15</td>        <td>Koriya</td>        </tr>      <tr>        <td align="center">16</td>        <td>Narayanpur</td>        </tr>      <tr>        <td align="center">17</td>        <td>Rajnandgaon</td>        </tr>      <tr>        <td align="center">18</td>        <td>Sarguja</td>        </tr>      <tr>        <td rowspan="7" align="center" valign="top">6</td>        <td rowspan="7" valign="top">GUJARAT</td>        <td align="center">1</td>        <td>Chhotaudepur</td>        </tr>      <tr>        <td align="center">2</td>        <td>Mahisagar</td>        </tr>      <tr>        <td align="center">3</td>        <td>Mehsana</td>        </tr>      <tr>        <td align="center">4</td>        <td>Junagadh</td>        </tr>      <tr>        <td align="center">5</td>        <td>Vadodara</td>        </tr>      <tr>        <td align="center">6</td>        <td>Banaskantha</td>        </tr>      <tr>        <td align="center">7</td>        <td>Panchmahal</td>        </tr>      <tr>        <td rowspan="20" align="center" valign="top">7</td>        <td rowspan="20" valign="top">JHARKHAND</td>        <td align="center">1</td>        <td>Pakkur</td>        </tr>      <tr>        <td align="center">2</td>        <td>Dumka</td>        </tr>      <tr>        <td align="center">3</td>        <td>Godda</td>        </tr>      <tr>        <td align="center">4</td>        <td>Bokarao</td>        </tr>      <tr>        <td align="center">5</td>        <td>Chatra</td>        </tr>      <tr>        <td align="center">6</td>        <td>Garhwa</td>        </tr>      <tr>        <td align="center">7</td>        <td>Giridh</td>        </tr>      <tr>        <td align="center">8</td>        <td>Gumla</td>        </tr>      <tr>        <td align="center">9</td>        <td>Hazaribagh</td>        </tr>      <tr>        <td align="center">10</td>        <td>Khunti</td>        </tr>      <tr>        <td align="center">11</td>        <td>Kodarma</td>        </tr>      <tr>        <td align="center">12</td>        <td>Latehar(N)</td>        </tr>      <tr>        <td align="center">13</td>        <td>Lohardaga</td>        </tr>      <tr>        <td align="center">14</td>        <td>Paschim Singhbhum</td>        </tr>      <tr>        <td align="center">15</td>        <td>Palamu</td>        </tr>      <tr>        <td align="center">16</td>        <td>Purbi Singhbhum</td>        </tr>      <tr>        <td align="center">17</td>        <td>Ramgarh</td>        </tr>      <tr>        <td align="center">18</td>        <td>Ranchi(Rural)</td>        </tr>      <tr>        <td align="center">19</td>        <td>Saraikela(N)</td>        </tr>      <tr>        <td align="center">20</td>        <td>Simdega(N)</td>        </tr>      <tr>        <td rowspan="8" align="center" valign="top">8</td>        <td rowspan="8" valign="top">KARNATAKA</td>        <td align="center">1</td>        <td>Bijapur</td>        </tr>      <tr>        <td align="center">2</td>        <td>Chamrajnagar</td>        </tr>      <tr>        <td align="center">3</td>        <td>Chitradurga</td>        </tr>      <tr>        <td align="center">4</td>        <td>Gulbarga</td>        </tr>      <tr>        <td align="center">5</td>        <td>Mysore</td>        </tr>      <tr>        <td align="center">6</td>        <td>Tumkur</td>        </tr>      <tr>        <td align="center">7</td>        <td>Gadag</td>        </tr>      <tr>        <td align="center">8</td>        <td>Koppal</td>        </tr>          <tr>        <td rowspan="20" align="center" valign="top">9</td>        <td rowspan="20" valign="top">MADHYA PRADESH</td>        <td align="center">1</td>        <td>Sager</td>        </tr>      <tr>        <td align="center">2</td>        <td>Damoh</td></tr>      <tr>        <td align="center">3</td>        <td>Tikamgarh</td></tr>      <tr>        <td align="center">4</td>        <td>Panna</td></tr>      <tr>        <td align="center">5</td>        <td>Chahatapur</td></tr>      <tr>        <td align="center">6</td>        <td>Jhabua</td></tr>      <tr>        <td align="center">7</td>        <td>Dhar</td></tr>      <tr>        <td align="center">8</td>        <td>Annupur</td></tr>      <tr>        <td align="center">9</td>        <td>Balaghat</td></tr>      <tr>        <td align="center">10</td>        <td>Dindori</td></tr>      <tr>        <td align="center">11</td>        <td>Mandala</td></tr>      <tr>        <td align="center">12</td>        <td>Seoni</td></tr>      <tr>        <td align="center">13</td>        <td>Shahdol</td></tr>      <tr>        <td align="center">14</td>        <td>Sidhi</td></tr>      <tr>        <td align="center">15</td>        <td>Umaria</td></tr>      <tr>        <td align="center">16</td>        <td>Chhindwara</td>        </tr>      <tr>        <td align="center">17</td>        <td>Singrauli</td>        </tr>      <tr>        <td align="center">18</td>        <td>Badwani</td>        </tr>      <tr>        <td align="center">19</td>        <td>Sheopur</td>        </tr>      <tr>        <td align="center">20</td>        <td>Alirajpur</td>        </tr>      <tr>        <td rowspan="13" align="center" valign="top">10</td>        <td rowspan="13" valign="top">MAHARASHTRA</td>        <td align="center">1</td>        <td>Solapur</td>        </tr>      <tr>        <td align="center">2</td>        <td>Ratnagiri</td>        </tr>      <tr>        <td align="center">3</td>        <td>Thane</td>        </tr>      <tr>        <td align="center">4</td>        <td>Wardha</td>        </tr>      <tr>        <td align="center">5</td>        <td>Beed</td>        </tr>      <tr>        <td align="center">6</td>        <td>Sindhurdurg</td>        </tr>      <tr>        <td align="center">7</td>        <td>Chandrapur</td>        </tr>      <tr>        <td align="center">8</td>        <td>Gadchiroli</td>        </tr>      <tr>        <td align="center">9</td>        <td>Gondia</td>        </tr>      <tr>        <td align="center">10</td>        <td>Jalna</td>        </tr>      <tr>        <td align="center">11</td>        <td>Osmanabad</td>        </tr>      <tr>        <td align="center">12</td>        <td>Nandurbar</td>        </tr>      <tr>        <td align="center">13</td>        <td>Yavatmal</td>        </tr>      <tr>        <td rowspan="22" align="center" valign="top">11</td>        <td rowspan="22" valign="top">ODISHA</td>        <td align="center">1</td>        <td>Angul</td>        </tr>      <tr>        <td align="center">2</td>        <td>Bhadrak</td>        </tr>      <tr>        <td align="center">3</td>        <td>Balasore</td>        </tr>      <tr>        <td align="center">4</td>        <td>Cuttack</td>        </tr>      <tr>        <td align="center">5</td>        <td>Balangir</td>        </tr>      <tr>        <td align="center">6</td>        <td>Devagarh</td>        </tr>      <tr>        <td align="center">7</td>        <td>Gajapati</td>        </tr>      <tr>        <td align="center">8</td>        <td>Ganjam</td>        </tr>      <tr>        <td align="center">9</td>        <td>Jaipur</td>        </tr>      <tr>        <td align="center">10</td>        <td>Kalahandi</td>        </tr>      <tr>        <td align="center">11</td>        <td>Kandhamal</td>        </tr>      <tr>        <td align="center">12</td>        <td>Kendujhar</td>        </tr>      <tr>        <td align="center">13</td>        <td>Koraput</td>        </tr>      <tr>        <td align="center">14</td>        <td>Malkangiri</td>        </tr>      <tr>        <td align="center">15</td>        <td>Mayurbhanj</td>        </tr>      <tr>        <td align="center">16</td>        <td>Nabarangpur</td>        </tr>      <tr>        <td align="center">17</td>        <td>Nayagarh</td>        </tr>      <tr>        <td align="center">18</td>        <td>Nuapada</td>        </tr>      <tr>        <td align="center">19</td>        <td>Rayagada</td>        </tr>      <tr>        <td align="center">20</td>        <td>Sambalpur</td>        </tr>      <tr>        <td align="center">21</td>        <td>Sonapur</td>        </tr>      <tr>        <td align="center">22</td>        <td>Sundargarh</td>        </tr>      <tr>        <td rowspan="9" align="center" valign="top">12</td>        <td rowspan="9" valign="top">RAJASTHAN</td>        <td align="center">1</td>        <td>Dungarpur</td>        </tr>      <tr>        <td align="center">2</td>        <td>Banswara</td>        </tr>      <tr>        <td align="center">3</td>        <td>Dholpur</td>        </tr>      <tr>        <td align="center">4</td>        <td>Jhalawar</td>        </tr>      <tr>        <td align="center">5</td>        <td>Baran</td>        </tr>      <tr>        <td align="center">6</td>        <td>Ajmer</td>        </tr>      <tr>        <td align="center">7</td>        <td>Alwar</td>        </tr>      <tr>        <td align="center">8</td>        <td>Dausa</td>        </tr>      <tr>        <td align="center">9</td>        <td>Udaipur</td>        </tr>      <tr>        <td rowspan="9" align="center" valign="top">13</td>        <td rowspan="9" valign="top">TAMIL NADU</td>        <td align="center">1</td>        <td>Cuddalore</td>        </tr>      <tr>        <td align="center">2</td>        <td>Nagapattinam</td>        </tr>      <tr>        <td align="center">3</td>        <td>Thanjaore</td>        </tr>      <tr>        <td align="center">4</td>        <td>Trichy</td>        </tr>      <tr>        <td align="center">5</td>        <td>Dindugal</td>        </tr>      <tr>        <td align="center">6</td>        <td>Vilupuram</td>        </tr>      <tr>        <td align="center">7</td>        <td>Vellore</td>        </tr>      <tr>        <td align="center">8</td>        <td>Thiruvannamalai</td>        </tr>      <tr>        <td align="center">9</td>        <td>Dharmapuri</td>        </tr>      <tr>        <td rowspan="25" align="center" valign="top">14</td>        <td rowspan="25" valign="top">UTTAR PRADESH</td>        <td align="center">1</td>        <td>Agra</td>        </tr>      <tr>        <td align="center">2</td>        <td>Aligarh</td>        </tr>      <tr>        <td align="center">3</td>        <td>Auraiya</td>        </tr>      <tr>        <td align="center">4</td>        <td>Basti</td>        </tr>      <tr>        <td align="center">5</td>        <td>Bijnor</td>        </tr>      <tr>        <td align="center">6</td>        <td>Lakhimpur Kheri</td>        </tr>      <tr>        <td align="center">7</td>        <td>Unnao</td>        </tr>      <tr>        <td align="center">8</td>        <td>Varanasi</td>        </tr>      <tr>        <td align="center">9</td>        <td>Bara banki</td>        </tr>      <tr>        <td align="center">10</td>        <td>Gorakhpur</td>        </tr>      <tr>        <td align="center">11</td>        <td>Lucknow</td>        </tr>      <tr>        <td align="center">12</td>        <td>Chandauli</td>        </tr>      <tr>        <td align="center">13</td>        <td>Mirzapur</td>        </tr>      <tr>        <td align="center">14</td>        <td>Sonbhadra</td>        </tr>      <tr>        <td align="center">15</td>        <td>Badaun</td>        </tr>      <tr>        <td align="center">16</td>        <td>Hardoi</td>        </tr>      <tr>        <td align="center">17</td>        <td>Etwah</td>        </tr>      <tr>        <td align="center">18</td>        <td>Azamgarh</td>        </tr>      <tr>        <td align="center">19</td>        <td>Allahabad</td>        </tr>      <tr>        <td align="center">20</td>        <td>Ambedkarnagar</td>        </tr>      <tr>        <td align="center">21</td>        <td>Bahraich</td>        </tr>      <tr>        <td align="center">22</td>        <td>Deoria</td>        </tr>      <tr>        <td align="center">23</td>        <td>Jalaun</td>        </tr>      <tr>        <td align="center">24</td>        <td>Hamirpur</td>        </tr>      <tr>        <td align="center">25</td>        <td>Banda</td>        </tr>      <tr>        <td rowspan="8" align="center" valign="top">15</td>        <td rowspan="8" valign="top">WEST BENGAL</td>        <td align="center">1</td>        <td>Alipurdwar</td>        </tr>      <tr>        <td align="center">2</td>        <td>Purba Medinipur</td>        </tr>      <tr>        <td align="center">3</td>        <td>South 24 Parganas</td>        </tr>      <tr>        <td align="center">4</td>        <td>Bankura</td>        </tr>      <tr>        <td align="center">5</td>        <td>Medinipur West</td>        </tr>      <tr>        <td align="center">6</td>        <td>Coochbehar</td>        </tr>      <tr>        <td align="center">7</td>        <td>Birbhum</td>        </tr>      <tr>        <td align="center">8</td>        <td>Puruliya</td>        </tr>      <tr>        <td rowspan="5" align="center" valign="top">16</td>        <td rowspan="5" valign="top">TELANGANA</td>        <td align="center">1</td>        <td>Mahabubnagar</td>        </tr>      <tr>        <td align="center">2</td>        <td>Adilabad</td>        </tr>      <tr>        <td align="center">3</td>        <td>Warangal</td>        </tr>      <tr>        <td align="center">4</td>        <td>Khammam</td>        </tr>      <tr>        <td align="center">5</td>        <td>Karimnagar</td>        </tr>      <tr>        <td rowspan="4" align="center" valign="top">17</td>        <td rowspan="4" valign="top">KERALA</td>        <td align="center">1</td>        <td>Idukki</td>        </tr>      <tr>        <td align="center">2</td>        <td>Vayanadu</td>        </tr>      <tr>        <td align="center">3</td>        <td>Pallakkad</td>        </tr>      <tr>        <td align="center">4</td>        <td>Mallapuram</td>        </tr>      <tr>        <td rowspan="6" align="center" valign="top">18</td>        <td rowspan="6" valign="top">HARYANA</td>        <td align="center">1</td>        <td>Mahendergarh</td>        </tr>      <tr>        <td align="center">2</td>        <td>Karnal</td>        </tr>      <tr>        <td align="center">3</td>        <td>Jind</td>        </tr>      <tr>        <td align="center">4</td>        <td>Mewat</td>        </tr>      <tr>        <td align="center">5</td>        <td>Bhiwani</td>        </tr>      <tr>        <td align="center">6</td>        <td>Jhajjar</td>        </tr>      <tr>        <td rowspan="4" align="center" valign="top">19</td>        <td rowspan="4" valign="top">HIMACHAL PRADESH</td>        <td align="center">1</td>        <td>Kangra</td>        </tr>      <tr>        <td align="center">2</td>        <td>Una</td>        </tr>      <tr>        <td align="center">3</td>        <td>Shimla</td>        </tr>      <tr>        <td align="center">4</td>        <td>Mandi</td>        </tr>      <tr>        <td rowspan="6" align="center" valign="top">20</td>        <td rowspan="6" valign="top">JAMMU & KASHMIR</td>        <td align="center">1</td>        <td>Kupwara</td>        </tr>      <tr>        <td align="center">2</td>        <td>Poonch</td>        </tr>      <tr>        <td align="center">3</td>        <td>Kistwar</td>        </tr>      <tr>        <td align="center">4</td>        <td>Ganderbal</td>        </tr>      <tr>        <td align="center">5</td>        <td>Budgam</td>        </tr>      <tr>        <td align="center">6</td>        <td>Udhampur</td>        </tr>      <tr>        <td rowspan="6" align="center" valign="top">21</td>        <td rowspan="6" valign="top">PUNJAB</td>        <td align="center">1</td>        <td>Patiala</td>        </tr>      <tr>        <td align="center">2</td>        <td>Sangrur</td>        </tr>      <tr>        <td align="center">3</td>        <td>Bathinda</td>        </tr>      <tr>        <td align="center">4</td>        <td>Tarn Taran</td>        </tr>      <tr>        <td align="center">5</td>        <td>Gurdaspur</td>        </tr>      <tr>        <td align="center">6</td>        <td>Ferozepur</td>        </tr>      <tr>        <td rowspan="4" align="center" valign="top">22</td>        <td rowspan="4" valign="top">UTTRAKHAND</td>        <td align="center">1</td>        <td>Pithoragarh</td>        </tr>      <tr>        <td align="center">2</td>        <td>Pohri Garwal</td>        </tr>      <tr>        <td align="center">3</td>        <td>Chamoli</td>        </tr>      <tr>        <td align="center">4</td>        <td>Bageshwar</td>        </tr>      <tr>        <td rowspan="2" align="center" valign="top">23</td>        <td rowspan="2" valign="top">MANIPUR</td>        <td align="center">1</td>        <td>Chandel</td>        </tr>      <tr>        <td align="center">2</td>        <td>Imphal East</td>        </tr>      <tr>        <td rowspan="3" align="center" valign="top">24</td>        <td rowspan="3" valign="top">MEGHALAYA</td>        <td align="center">1</td>        <td>West Garo Hills</td>        </tr>      <tr>        <td align="center">2</td>        <td>South West Khasi Hills</td>        </tr>      <tr>        <td align="center">3</td>        <td>West Khasi Hill</td>        </tr>      <tr>        <td rowspan="3" align="center" valign="top">25</td>        <td rowspan="3" valign="top">MIZORAM</td>        <td align="center">1</td>        <td>Serchhip</td>        </tr>      <tr>        <td align="center">2</td>        <td>Aizwal</td>        </tr>      <tr>        <td align="center">3</td>        <td>Lunglei</td>        </tr>      <tr>        <td rowspan="5" align="center" valign="top">26</td>        <td rowspan="5" valign="top">NAGALAND</td>        <td align="center">1</td>        <td>Kiphere</td>        </tr>      <tr>        <td align="center">2</td>        <td>Longleng</td>        </tr>      <tr>        <td align="center">3</td>        <td>Peren</td>        </tr>      <tr>        <td align="center">4</td>        <td>Tuensang</td>        </tr>      <tr>        <td align="center">5</td>        <td>Mon</td>        </tr>      <tr>        <td rowspan="3" align="center" valign="top">27</td>        <td rowspan="3" valign="top">TRIPURA</td>        <td align="center">1</td>        <td>Dhalai</td>        </tr>      <tr>        <td align="center">2</td>        <td>West Tripura</td>        </tr>      <tr>        <td align="center">3</td>        <td>North Tripura</td>        </tr>      <tr>        <td align="center" valign="top">28</td>        <td valign="top">PUDUCHERRY</td>        <td align="center">1</td>        <td>Puducherry</td>        </tr>      <tr>        <td align="center" valign="top">29</td>        <td valign="top">ANDAMAN & NICOBAR ISLANDS</td>        <td align="center"> 1</td>        <td>North & Middle Andhman Dist</td>      </tr>      <tr>        <td rowspan="2" align="center" valign="top"> 30</td>        <td rowspan="2" valign="top">SIKKIM</td>        <td align="center"> 1</td>        <td>South Sikkim</td>      </tr>      <tr>        <td align="center"> 2</td>        <td>East Sikkim</td>      </tr>      <tr>        <td align="center" valign="top">31</td>        <td valign="top">GOA</td>        <td align="center">1</td>        <td>North Goa</td>        </tr>    </table><hr>    <p align="right" class="head"><a id="APP1"></a>Appendix</p>    <table width="95%" border="0" align="center" cellpadding="0" cellspacing="1" class="tablebg">      <tr class="head">        <td width="4%" align="center">No.</td>        <td width="29%" align="center">Circular No.</td>        <td width="9%" align="center">Date</td>        <td width="58%" align="center">Subject</td>      </tr>      <tr>        <td align="center">1.</td>        <td><a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=8075&Mode=0" target="_blank" class="links">RPCD.GSSD.CO.NO.81/09.01.03/2012-13</a></td>        <td align="center">27.06.2013</td>        <td>Priority Sector Lending – Restructuring of SGSY as National Rural Livelihoods Mission(DAY-NRLM)-Aajeevika</td>      </tr>      <tr>        <td align="center">2.</td>        <td><a href="https://rbi.org.in/Scripts/NotificationUser.aspx?Id=8443&Mode=0" target="_blank" class="links">RPCD.GSSD.CO.BC.No.38/09.01.03/2013-14</a></td>        <td align="center">20.09.2013</td>        <td>Credit Facility under National Rural Livelihoods Mission(NRLM)- Aajeevika- Reporting to RBI</td>      </tr>      <tr>        <td align="center">3.</td>        <td><a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=8580&Mode=0" target="_blank" class="links">RPCD.GSSD.CO.BC.No.57/09.01.03/2013-14</a></td>        <td align="center">19.11.2013</td>        <td>Restructuring of SGSY as National Rural Livelihoods Mission (NRLM)-Aajeevika-Interest Subvention Scheme</td>      </tr>      <tr>        <td align="center">4.</td>        <td><a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=9395&Mode=0" target="_blank" class="links">FIDD.GSSD.CO.BC.NO.45/09.01.03/2014-15</a></td>        <td align="center">09.12.2014</td>        <td>National Rural Livelihoods Mission(NRLM)- Aajeevika- Interest Subvention Scheme</td>      </tr>      <tr>        <td align="center">5.</td>        <td><a href="https://rbi.org.in/Scripts/NotificationUser.aspx?Id=10236&Mode=0" target="_blank" class="links">FIDD.GSSD.CO.BC.NO.19/09.01.03/2015-16</a></td>        <td align="center">21.01.2016</td>        <td>National Rural Livelihoods Mission(NRLM)- Aajeevika- Interest Subvention Scheme 2015-16</td>      </tr>      <tr>        <td align="center">6</td>        <td><a href="https://rbi.org.in/Scripts/NotificationUser.aspx?Id=10442&Mode=0" target="_blank" class="links">FIDD.GSSD.CO.BC.NO.26/09.01.03/2015-16</a></td>        <td align="center">09.06.2016</td>        <td>National Rural Livelihoods Mission(NRLM)- Aajeevika- Interest Subvention Scheme 2015-16 –Modification.</td>      </tr>      <tr>        <td align="center">7</td>        <td><a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=10562&Mode=0" target="_blank" class="links">FIDD.GSSD.CO.BC.NO.13/09.01.03/2016-17</a></td>        <td align="center">25.08.2016</td>        <td>National Rural Livelihoods Mission(NRLM)- Aajeevika- Interest Subvention Scheme 2016-17</td>      </tr>    </table></td>  </tr></table></td></tr></table>
+                                    </table>
+                                </div>
+                                <br />
+                                <div align="right">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                
+</div>
+                <div class="grid_1 archives alpha">
+                    <span id="DateSettree_lbltree"><div class="grid_subtree archives alpha" id="treeYearMonth_PR"><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2026">2026</a></h2><div class="accordionContent month" id="2026"><ul class="accordionlist"><li><a href="#" id="20260" onclick='GetYearMonth("2026","0")'>All Months</a></li><li><a href="#" id="20261" onclick='GetYearMonth("2026","1")'>January</a></li><li><a href="#" id="20262" onclick='GetYearMonth("2026","2")'>February</a></li><li><a href="#" id="20263" onclick='GetYearMonth("2026","3")'>March</a></li><li><a href="#" id="20264" onclick='GetYearMonth("2026","4")'>April</a></li><li><a href="#" id="20265" onclick='GetYearMonth("2026","5")'>May</a></li><li><a href="#" id="20266" onclick='GetYearMonth("2026","6")'>June</a></li><li><a href="#" id="20267" onclick='GetYearMonth("2026","7")'>July</a></li><li><a href="#" id="20268" onclick='GetYearMonth("2026","8")'>August</a></li><li><a href="#" id="20269" onclick='GetYearMonth("2026","9")'>September</a></li><li><a href="#" id="202610" onclick='GetYearMonth("2026","10")'>October</a></li><li><a href="#" id="202611" onclick='GetYearMonth("2026","11")'>November</a></li><li><a href="#" id="202612" onclick='GetYearMonth("2026","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2025">2025</a></h2><div class="accordionContent month" id="2025"><ul class="accordionlist"><li><a href="#" id="20250" onclick='GetYearMonth("2025","0")'>All Months</a></li><li><a href="#" id="20251" onclick='GetYearMonth("2025","1")'>January</a></li><li><a href="#" id="20252" onclick='GetYearMonth("2025","2")'>February</a></li><li><a href="#" id="20253" onclick='GetYearMonth("2025","3")'>March</a></li><li><a href="#" id="20254" onclick='GetYearMonth("2025","4")'>April</a></li><li><a href="#" id="20255" onclick='GetYearMonth("2025","5")'>May</a></li><li><a href="#" id="20256" onclick='GetYearMonth("2025","6")'>June</a></li><li><a href="#" id="20257" onclick='GetYearMonth("2025","7")'>July</a></li><li><a href="#" id="20258" onclick='GetYearMonth("2025","8")'>August</a></li><li><a href="#" id="20259" onclick='GetYearMonth("2025","9")'>September</a></li><li><a href="#" id="202510" onclick='GetYearMonth("2025","10")'>October</a></li><li><a href="#" id="202511" onclick='GetYearMonth("2025","11")'>November</a></li><li><a href="#" id="202512" onclick='GetYearMonth("2025","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2024">2024</a></h2><div class="accordionContent month" id="2024"><ul class="accordionlist"><li><a href="#" id="20240" onclick='GetYearMonth("2024","0")'>All Months</a></li><li><a href="#" id="20241" onclick='GetYearMonth("2024","1")'>January</a></li><li><a href="#" id="20242" onclick='GetYearMonth("2024","2")'>February</a></li><li><a href="#" id="20243" onclick='GetYearMonth("2024","3")'>March</a></li><li><a href="#" id="20244" onclick='GetYearMonth("2024","4")'>April</a></li><li><a href="#" id="20245" onclick='GetYearMonth("2024","5")'>May</a></li><li><a href="#" id="20246" onclick='GetYearMonth("2024","6")'>June</a></li><li><a href="#" id="20247" onclick='GetYearMonth("2024","7")'>July</a></li><li><a href="#" id="20248" onclick='GetYearMonth("2024","8")'>August</a></li><li><a href="#" id="20249" onclick='GetYearMonth("2024","9")'>September</a></li><li><a href="#" id="202410" onclick='GetYearMonth("2024","10")'>October</a></li><li><a href="#" id="202411" onclick='GetYearMonth("2024","11")'>November</a></li><li><a href="#" id="202412" onclick='GetYearMonth("2024","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2023">2023</a></h2><div class="accordionContent month" id="2023"><ul class="accordionlist"><li><a href="#" id="20230" onclick='GetYearMonth("2023","0")'>All Months</a></li><li><a href="#" id="20231" onclick='GetYearMonth("2023","1")'>January</a></li><li><a href="#" id="20232" onclick='GetYearMonth("2023","2")'>February</a></li><li><a href="#" id="20233" onclick='GetYearMonth("2023","3")'>March</a></li><li><a href="#" id="20234" onclick='GetYearMonth("2023","4")'>April</a></li><li><a href="#" id="20235" onclick='GetYearMonth("2023","5")'>May</a></li><li><a href="#" id="20236" onclick='GetYearMonth("2023","6")'>June</a></li><li><a href="#" id="20237" onclick='GetYearMonth("2023","7")'>July</a></li><li><a href="#" id="20238" onclick='GetYearMonth("2023","8")'>August</a></li><li><a href="#" id="20239" onclick='GetYearMonth("2023","9")'>September</a></li><li><a href="#" id="202310" onclick='GetYearMonth("2023","10")'>October</a></li><li><a href="#" id="202311" onclick='GetYearMonth("2023","11")'>November</a></li><li><a href="#" id="202312" onclick='GetYearMonth("2023","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2022">2022</a></h2><div class="accordionContent month" id="2022"><ul class="accordionlist"><li><a href="#" id="20220" onclick='GetYearMonth("2022","0")'>All Months</a></li><li><a href="#" id="20221" onclick='GetYearMonth("2022","1")'>January</a></li><li><a href="#" id="20222" onclick='GetYearMonth("2022","2")'>February</a></li><li><a href="#" id="20223" onclick='GetYearMonth("2022","3")'>March</a></li><li><a href="#" id="20224" onclick='GetYearMonth("2022","4")'>April</a></li><li><a href="#" id="20225" onclick='GetYearMonth("2022","5")'>May</a></li><li><a href="#" id="20226" onclick='GetYearMonth("2022","6")'>June</a></li><li><a href="#" id="20227" onclick='GetYearMonth("2022","7")'>July</a></li><li><a href="#" id="20228" onclick='GetYearMonth("2022","8")'>August</a></li><li><a href="#" id="20229" onclick='GetYearMonth("2022","9")'>September</a></li><li><a href="#" id="202210" onclick='GetYearMonth("2022","10")'>October</a></li><li><a href="#" id="202211" onclick='GetYearMonth("2022","11")'>November</a></li><li><a href="#" id="202212" onclick='GetYearMonth("2022","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2021">2021</a></h2><div class="accordionContent month" id="2021"><ul class="accordionlist"><li><a href="#" id="20210" onclick='GetYearMonth("2021","0")'>All Months</a></li><li><a href="#" id="20211" onclick='GetYearMonth("2021","1")'>January</a></li><li><a href="#" id="20212" onclick='GetYearMonth("2021","2")'>February</a></li><li><a href="#" id="20213" onclick='GetYearMonth("2021","3")'>March</a></li><li><a href="#" id="20214" onclick='GetYearMonth("2021","4")'>April</a></li><li><a href="#" id="20215" onclick='GetYearMonth("2021","5")'>May</a></li><li><a href="#" id="20216" onclick='GetYearMonth("2021","6")'>June</a></li><li><a href="#" id="20217" onclick='GetYearMonth("2021","7")'>July</a></li><li><a href="#" id="20218" onclick='GetYearMonth("2021","8")'>August</a></li><li><a href="#" id="20219" onclick='GetYearMonth("2021","9")'>September</a></li><li><a href="#" id="202110" onclick='GetYearMonth("2021","10")'>October</a></li><li><a href="#" id="202111" onclick='GetYearMonth("2021","11")'>November</a></li><li><a href="#" id="202112" onclick='GetYearMonth("2021","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2020">2020</a></h2><div class="accordionContent month" id="2020"><ul class="accordionlist"><li><a href="#" id="20200" onclick='GetYearMonth("2020","0")'>All Months</a></li><li><a href="#" id="20201" onclick='GetYearMonth("2020","1")'>January</a></li><li><a href="#" id="20202" onclick='GetYearMonth("2020","2")'>February</a></li><li><a href="#" id="20203" onclick='GetYearMonth("2020","3")'>March</a></li><li><a href="#" id="20204" onclick='GetYearMonth("2020","4")'>April</a></li><li><a href="#" id="20205" onclick='GetYearMonth("2020","5")'>May</a></li><li><a href="#" id="20206" onclick='GetYearMonth("2020","6")'>June</a></li><li><a href="#" id="20207" onclick='GetYearMonth("2020","7")'>July</a></li><li><a href="#" id="20208" onclick='GetYearMonth("2020","8")'>August</a></li><li><a href="#" id="20209" onclick='GetYearMonth("2020","9")'>September</a></li><li><a href="#" id="202010" onclick='GetYearMonth("2020","10")'>October</a></li><li><a href="#" id="202011" onclick='GetYearMonth("2020","11")'>November</a></li><li><a href="#" id="202012" onclick='GetYearMonth("2020","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2019">2019</a></h2><div class="accordionContent month" id="2019"><ul class="accordionlist"><li><a href="#" id="20190" onclick='GetYearMonth("2019","0")'>All Months</a></li><li><a href="#" id="20191" onclick='GetYearMonth("2019","1")'>January</a></li><li><a href="#" id="20192" onclick='GetYearMonth("2019","2")'>February</a></li><li><a href="#" id="20193" onclick='GetYearMonth("2019","3")'>March</a></li><li><a href="#" id="20194" onclick='GetYearMonth("2019","4")'>April</a></li><li><a href="#" id="20195" onclick='GetYearMonth("2019","5")'>May</a></li><li><a href="#" id="20196" onclick='GetYearMonth("2019","6")'>June</a></li><li><a href="#" id="20197" onclick='GetYearMonth("2019","7")'>July</a></li><li><a href="#" id="20198" onclick='GetYearMonth("2019","8")'>August</a></li><li><a href="#" id="20199" onclick='GetYearMonth("2019","9")'>September</a></li><li><a href="#" id="201910" onclick='GetYearMonth("2019","10")'>October</a></li><li><a href="#" id="201911" onclick='GetYearMonth("2019","11")'>November</a></li><li><a href="#" id="201912" onclick='GetYearMonth("2019","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2018">2018</a></h2><div class="accordionContent month" id="2018"><ul class="accordionlist"><li><a href="#" id="20180" onclick='GetYearMonth("2018","0")'>All Months</a></li><li><a href="#" id="20181" onclick='GetYearMonth("2018","1")'>January</a></li><li><a href="#" id="20182" onclick='GetYearMonth("2018","2")'>February</a></li><li><a href="#" id="20183" onclick='GetYearMonth("2018","3")'>March</a></li><li><a href="#" id="20184" onclick='GetYearMonth("2018","4")'>April</a></li><li><a href="#" id="20185" onclick='GetYearMonth("2018","5")'>May</a></li><li><a href="#" id="20186" onclick='GetYearMonth("2018","6")'>June</a></li><li><a href="#" id="20187" onclick='GetYearMonth("2018","7")'>July</a></li><li><a href="#" id="20188" onclick='GetYearMonth("2018","8")'>August</a></li><li><a href="#" id="20189" onclick='GetYearMonth("2018","9")'>September</a></li><li><a href="#" id="201810" onclick='GetYearMonth("2018","10")'>October</a></li><li><a href="#" id="201811" onclick='GetYearMonth("2018","11")'>November</a></li><li><a href="#" id="201812" onclick='GetYearMonth("2018","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2017">2017</a></h2><div class="accordionContent month" id="2017"><ul class="accordionlist"><li><a href="#" id="20170" onclick='GetYearMonth("2017","0")'>All Months</a></li><li><a href="#" id="20171" onclick='GetYearMonth("2017","1")'>January</a></li><li><a href="#" id="20172" onclick='GetYearMonth("2017","2")'>February</a></li><li><a href="#" id="20173" onclick='GetYearMonth("2017","3")'>March</a></li><li><a href="#" id="20174" onclick='GetYearMonth("2017","4")'>April</a></li><li><a href="#" id="20175" onclick='GetYearMonth("2017","5")'>May</a></li><li><a href="#" id="20176" onclick='GetYearMonth("2017","6")'>June</a></li><li><a href="#" id="20177" onclick='GetYearMonth("2017","7")'>July</a></li><li><a href="#" id="20178" onclick='GetYearMonth("2017","8")'>August</a></li><li><a href="#" id="20179" onclick='GetYearMonth("2017","9")'>September</a></li><li><a href="#" id="201710" onclick='GetYearMonth("2017","10")'>October</a></li><li><a href="#" id="201711" onclick='GetYearMonth("2017","11")'>November</a></li><li><a href="#" id="201712" onclick='GetYearMonth("2017","12")'>December</a></li></ul></div><h2 class="year"><a href="javascript:void(0);" style="text-decoration:none;" id="divArchiveMain"  onclick="hideshow('divArchiveSub');" style="cursor: pointer;">Archives</a></h2><div  id="divArchiveSub" style="display: none;"><div class="grid_subtree archives alpha" id="treeYearMonth_PR"><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2016">2016</a></h2><div class="accordionContent month" id="2016"><ul class="accordionlist"><li><a href="#" id="20160" onclick='GetYearMonth("2016","0")'>All Months</a></li><li><a href="#" id="20161" onclick='GetYearMonth("2016","1")'>January</a></li><li><a href="#" id="20162" onclick='GetYearMonth("2016","2")'>February</a></li><li><a href="#" id="20163" onclick='GetYearMonth("2016","3")'>March</a></li><li><a href="#" id="20164" onclick='GetYearMonth("2016","4")'>April</a></li><li><a href="#" id="20165" onclick='GetYearMonth("2016","5")'>May</a></li><li><a href="#" id="20166" onclick='GetYearMonth("2016","6")'>June</a></li><li><a href="#" id="20167" onclick='GetYearMonth("2016","7")'>July</a></li><li><a href="#" id="20168" onclick='GetYearMonth("2016","8")'>August</a></li><li><a href="#" id="20169" onclick='GetYearMonth("2016","9")'>September</a></li><li><a href="#" id="201610" onclick='GetYearMonth("2016","10")'>October</a></li><li><a href="#" id="201611" onclick='GetYearMonth("2016","11")'>November</a></li><li><a href="#" id="201612" onclick='GetYearMonth("2016","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2015">2015</a></h2><div class="accordionContent month" id="2015"><ul class="accordionlist"><li><a href="#" id="20150" onclick='GetYearMonth("2015","0")'>All Months</a></li><li><a href="#" id="20151" onclick='GetYearMonth("2015","1")'>January</a></li><li><a href="#" id="20152" onclick='GetYearMonth("2015","2")'>February</a></li><li><a href="#" id="20153" onclick='GetYearMonth("2015","3")'>March</a></li><li><a href="#" id="20154" onclick='GetYearMonth("2015","4")'>April</a></li><li><a href="#" id="20155" onclick='GetYearMonth("2015","5")'>May</a></li><li><a href="#" id="20156" onclick='GetYearMonth("2015","6")'>June</a></li><li><a href="#" id="20157" onclick='GetYearMonth("2015","7")'>July</a></li><li><a href="#" id="20158" onclick='GetYearMonth("2015","8")'>August</a></li><li><a href="#" id="20159" onclick='GetYearMonth("2015","9")'>September</a></li><li><a href="#" id="201510" onclick='GetYearMonth("2015","10")'>October</a></li><li><a href="#" id="201511" onclick='GetYearMonth("2015","11")'>November</a></li><li><a href="#" id="201512" onclick='GetYearMonth("2015","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2014">2014</a></h2><div class="accordionContent month" id="2014"><ul class="accordionlist"><li><a href="#" id="20140" onclick='GetYearMonth("2014","0")'>All Months</a></li><li><a href="#" id="20141" onclick='GetYearMonth("2014","1")'>January</a></li><li><a href="#" id="20142" onclick='GetYearMonth("2014","2")'>February</a></li><li><a href="#" id="20143" onclick='GetYearMonth("2014","3")'>March</a></li><li><a href="#" id="20144" onclick='GetYearMonth("2014","4")'>April</a></li><li><a href="#" id="20145" onclick='GetYearMonth("2014","5")'>May</a></li><li><a href="#" id="20146" onclick='GetYearMonth("2014","6")'>June</a></li><li><a href="#" id="20147" onclick='GetYearMonth("2014","7")'>July</a></li><li><a href="#" id="20148" onclick='GetYearMonth("2014","8")'>August</a></li><li><a href="#" id="20149" onclick='GetYearMonth("2014","9")'>September</a></li><li><a href="#" id="201410" onclick='GetYearMonth("2014","10")'>October</a></li><li><a href="#" id="201411" onclick='GetYearMonth("2014","11")'>November</a></li><li><a href="#" id="201412" onclick='GetYearMonth("2014","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2013">2013</a></h2><div class="accordionContent month" id="2013"><ul class="accordionlist"><li><a href="#" id="20130" onclick='GetYearMonth("2013","0")'>All Months</a></li><li><a href="#" id="20131" onclick='GetYearMonth("2013","1")'>January</a></li><li><a href="#" id="20132" onclick='GetYearMonth("2013","2")'>February</a></li><li><a href="#" id="20133" onclick='GetYearMonth("2013","3")'>March</a></li><li><a href="#" id="20134" onclick='GetYearMonth("2013","4")'>April</a></li><li><a href="#" id="20135" onclick='GetYearMonth("2013","5")'>May</a></li><li><a href="#" id="20136" onclick='GetYearMonth("2013","6")'>June</a></li><li><a href="#" id="20137" onclick='GetYearMonth("2013","7")'>July</a></li><li><a href="#" id="20138" onclick='GetYearMonth("2013","8")'>August</a></li><li><a href="#" id="20139" onclick='GetYearMonth("2013","9")'>September</a></li><li><a href="#" id="201310" onclick='GetYearMonth("2013","10")'>October</a></li><li><a href="#" id="201311" onclick='GetYearMonth("2013","11")'>November</a></li><li><a href="#" id="201312" onclick='GetYearMonth("2013","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2012">2012</a></h2><div class="accordionContent month" id="2012"><ul class="accordionlist"><li><a href="#" id="20120" onclick='GetYearMonth("2012","0")'>All Months</a></li><li><a href="#" id="20121" onclick='GetYearMonth("2012","1")'>January</a></li><li><a href="#" id="20122" onclick='GetYearMonth("2012","2")'>February</a></li><li><a href="#" id="20123" onclick='GetYearMonth("2012","3")'>March</a></li><li><a href="#" id="20124" onclick='GetYearMonth("2012","4")'>April</a></li><li><a href="#" id="20125" onclick='GetYearMonth("2012","5")'>May</a></li><li><a href="#" id="20126" onclick='GetYearMonth("2012","6")'>June</a></li><li><a href="#" id="20127" onclick='GetYearMonth("2012","7")'>July</a></li><li><a href="#" id="20128" onclick='GetYearMonth("2012","8")'>August</a></li><li><a href="#" id="20129" onclick='GetYearMonth("2012","9")'>September</a></li><li><a href="#" id="201210" onclick='GetYearMonth("2012","10")'>October</a></li><li><a href="#" id="201211" onclick='GetYearMonth("2012","11")'>November</a></li><li><a href="#" id="201212" onclick='GetYearMonth("2012","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2011">2011</a></h2><div class="accordionContent month" id="2011"><ul class="accordionlist"><li><a href="#" id="20110" onclick='GetYearMonth("2011","0")'>All Months</a></li><li><a href="#" id="20111" onclick='GetYearMonth("2011","1")'>January</a></li><li><a href="#" id="20112" onclick='GetYearMonth("2011","2")'>February</a></li><li><a href="#" id="20113" onclick='GetYearMonth("2011","3")'>March</a></li><li><a href="#" id="20114" onclick='GetYearMonth("2011","4")'>April</a></li><li><a href="#" id="20115" onclick='GetYearMonth("2011","5")'>May</a></li><li><a href="#" id="20116" onclick='GetYearMonth("2011","6")'>June</a></li><li><a href="#" id="20117" onclick='GetYearMonth("2011","7")'>July</a></li><li><a href="#" id="20118" onclick='GetYearMonth("2011","8")'>August</a></li><li><a href="#" id="20119" onclick='GetYearMonth("2011","9")'>September</a></li><li><a href="#" id="201110" onclick='GetYearMonth("2011","10")'>October</a></li><li><a href="#" id="201111" onclick='GetYearMonth("2011","11")'>November</a></li><li><a href="#" id="201112" onclick='GetYearMonth("2011","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2010">2010</a></h2><div class="accordionContent month" id="2010"><ul class="accordionlist"><li><a href="#" id="20100" onclick='GetYearMonth("2010","0")'>All Months</a></li><li><a href="#" id="20101" onclick='GetYearMonth("2010","1")'>January</a></li><li><a href="#" id="20102" onclick='GetYearMonth("2010","2")'>February</a></li><li><a href="#" id="20103" onclick='GetYearMonth("2010","3")'>March</a></li><li><a href="#" id="20104" onclick='GetYearMonth("2010","4")'>April</a></li><li><a href="#" id="20105" onclick='GetYearMonth("2010","5")'>May</a></li><li><a href="#" id="20106" onclick='GetYearMonth("2010","6")'>June</a></li><li><a href="#" id="20107" onclick='GetYearMonth("2010","7")'>July</a></li><li><a href="#" id="20108" onclick='GetYearMonth("2010","8")'>August</a></li><li><a href="#" id="20109" onclick='GetYearMonth("2010","9")'>September</a></li><li><a href="#" id="201010" onclick='GetYearMonth("2010","10")'>October</a></li><li><a href="#" id="201011" onclick='GetYearMonth("2010","11")'>November</a></li><li><a href="#" id="201012" onclick='GetYearMonth("2010","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2009">2009</a></h2><div class="accordionContent month" id="2009"><ul class="accordionlist"><li><a href="#" id="20090" onclick='GetYearMonth("2009","0")'>All Months</a></li><li><a href="#" id="20091" onclick='GetYearMonth("2009","1")'>January</a></li><li><a href="#" id="20092" onclick='GetYearMonth("2009","2")'>February</a></li><li><a href="#" id="20093" onclick='GetYearMonth("2009","3")'>March</a></li><li><a href="#" id="20094" onclick='GetYearMonth("2009","4")'>April</a></li><li><a href="#" id="20095" onclick='GetYearMonth("2009","5")'>May</a></li><li><a href="#" id="20096" onclick='GetYearMonth("2009","6")'>June</a></li><li><a href="#" id="20097" onclick='GetYearMonth("2009","7")'>July</a></li><li><a href="#" id="20098" onclick='GetYearMonth("2009","8")'>August</a></li><li><a href="#" id="20099" onclick='GetYearMonth("2009","9")'>September</a></li><li><a href="#" id="200910" onclick='GetYearMonth("2009","10")'>October</a></li><li><a href="#" id="200911" onclick='GetYearMonth("2009","11")'>November</a></li><li><a href="#" id="200912" onclick='GetYearMonth("2009","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2008">2008</a></h2><div class="accordionContent month" id="2008"><ul class="accordionlist"><li><a href="#" id="20080" onclick='GetYearMonth("2008","0")'>All Months</a></li><li><a href="#" id="20081" onclick='GetYearMonth("2008","1")'>January</a></li><li><a href="#" id="20082" onclick='GetYearMonth("2008","2")'>February</a></li><li><a href="#" id="20083" onclick='GetYearMonth("2008","3")'>March</a></li><li><a href="#" id="20084" onclick='GetYearMonth("2008","4")'>April</a></li><li><a href="#" id="20085" onclick='GetYearMonth("2008","5")'>May</a></li><li><a href="#" id="20086" onclick='GetYearMonth("2008","6")'>June</a></li><li><a href="#" id="20087" onclick='GetYearMonth("2008","7")'>July</a></li><li><a href="#" id="20088" onclick='GetYearMonth("2008","8")'>August</a></li><li><a href="#" id="20089" onclick='GetYearMonth("2008","9")'>September</a></li><li><a href="#" id="200810" onclick='GetYearMonth("2008","10")'>October</a></li><li><a href="#" id="200811" onclick='GetYearMonth("2008","11")'>November</a></li><li><a href="#" id="200812" onclick='GetYearMonth("2008","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2007">2007</a></h2><div class="accordionContent month" id="2007"><ul class="accordionlist"><li><a href="#" id="20070" onclick='GetYearMonth("2007","0")'>All Months</a></li><li><a href="#" id="20071" onclick='GetYearMonth("2007","1")'>January</a></li><li><a href="#" id="20072" onclick='GetYearMonth("2007","2")'>February</a></li><li><a href="#" id="20073" onclick='GetYearMonth("2007","3")'>March</a></li><li><a href="#" id="20074" onclick='GetYearMonth("2007","4")'>April</a></li><li><a href="#" id="20075" onclick='GetYearMonth("2007","5")'>May</a></li><li><a href="#" id="20076" onclick='GetYearMonth("2007","6")'>June</a></li><li><a href="#" id="20077" onclick='GetYearMonth("2007","7")'>July</a></li><li><a href="#" id="20078" onclick='GetYearMonth("2007","8")'>August</a></li><li><a href="#" id="20079" onclick='GetYearMonth("2007","9")'>September</a></li><li><a href="#" id="200710" onclick='GetYearMonth("2007","10")'>October</a></li><li><a href="#" id="200711" onclick='GetYearMonth("2007","11")'>November</a></li><li><a href="#" id="200712" onclick='GetYearMonth("2007","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2006">2006</a></h2><div class="accordionContent month" id="2006"><ul class="accordionlist"><li><a href="#" id="20060" onclick='GetYearMonth("2006","0")'>All Months</a></li><li><a href="#" id="20061" onclick='GetYearMonth("2006","1")'>January</a></li><li><a href="#" id="20062" onclick='GetYearMonth("2006","2")'>February</a></li><li><a href="#" id="20063" onclick='GetYearMonth("2006","3")'>March</a></li><li><a href="#" id="20064" onclick='GetYearMonth("2006","4")'>April</a></li><li><a href="#" id="20065" onclick='GetYearMonth("2006","5")'>May</a></li><li><a href="#" id="20066" onclick='GetYearMonth("2006","6")'>June</a></li><li><a href="#" id="20067" onclick='GetYearMonth("2006","7")'>July</a></li><li><a href="#" id="20068" onclick='GetYearMonth("2006","8")'>August</a></li><li><a href="#" id="20069" onclick='GetYearMonth("2006","9")'>September</a></li><li><a href="#" id="200610" onclick='GetYearMonth("2006","10")'>October</a></li><li><a href="#" id="200611" onclick='GetYearMonth("2006","11")'>November</a></li><li><a href="#" id="200612" onclick='GetYearMonth("2006","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2005">2005</a></h2><div class="accordionContent month" id="2005"><ul class="accordionlist"><li><a href="#" id="20050" onclick='GetYearMonth("2005","0")'>All Months</a></li><li><a href="#" id="20051" onclick='GetYearMonth("2005","1")'>January</a></li><li><a href="#" id="20052" onclick='GetYearMonth("2005","2")'>February</a></li><li><a href="#" id="20053" onclick='GetYearMonth("2005","3")'>March</a></li><li><a href="#" id="20054" onclick='GetYearMonth("2005","4")'>April</a></li><li><a href="#" id="20055" onclick='GetYearMonth("2005","5")'>May</a></li><li><a href="#" id="20056" onclick='GetYearMonth("2005","6")'>June</a></li><li><a href="#" id="20057" onclick='GetYearMonth("2005","7")'>July</a></li><li><a href="#" id="20058" onclick='GetYearMonth("2005","8")'>August</a></li><li><a href="#" id="20059" onclick='GetYearMonth("2005","9")'>September</a></li><li><a href="#" id="200510" onclick='GetYearMonth("2005","10")'>October</a></li><li><a href="#" id="200511" onclick='GetYearMonth("2005","11")'>November</a></li><li><a href="#" id="200512" onclick='GetYearMonth("2005","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2004">2004</a></h2><div class="accordionContent month" id="2004"><ul class="accordionlist"><li><a href="#" id="20040" onclick='GetYearMonth("2004","0")'>All Months</a></li><li><a href="#" id="20041" onclick='GetYearMonth("2004","1")'>January</a></li><li><a href="#" id="20042" onclick='GetYearMonth("2004","2")'>February</a></li><li><a href="#" id="20043" onclick='GetYearMonth("2004","3")'>March</a></li><li><a href="#" id="20044" onclick='GetYearMonth("2004","4")'>April</a></li><li><a href="#" id="20045" onclick='GetYearMonth("2004","5")'>May</a></li><li><a href="#" id="20046" onclick='GetYearMonth("2004","6")'>June</a></li><li><a href="#" id="20047" onclick='GetYearMonth("2004","7")'>July</a></li><li><a href="#" id="20048" onclick='GetYearMonth("2004","8")'>August</a></li><li><a href="#" id="20049" onclick='GetYearMonth("2004","9")'>September</a></li><li><a href="#" id="200410" onclick='GetYearMonth("2004","10")'>October</a></li><li><a href="#" id="200411" onclick='GetYearMonth("2004","11")'>November</a></li><li><a href="#" id="200412" onclick='GetYearMonth("2004","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2003">2003</a></h2><div class="accordionContent month" id="2003"><ul class="accordionlist"><li><a href="#" id="20030" onclick='GetYearMonth("2003","0")'>All Months</a></li><li><a href="#" id="20031" onclick='GetYearMonth("2003","1")'>January</a></li><li><a href="#" id="20032" onclick='GetYearMonth("2003","2")'>February</a></li><li><a href="#" id="20033" onclick='GetYearMonth("2003","3")'>March</a></li><li><a href="#" id="20034" onclick='GetYearMonth("2003","4")'>April</a></li><li><a href="#" id="20035" onclick='GetYearMonth("2003","5")'>May</a></li><li><a href="#" id="20036" onclick='GetYearMonth("2003","6")'>June</a></li><li><a href="#" id="20037" onclick='GetYearMonth("2003","7")'>July</a></li><li><a href="#" id="20038" onclick='GetYearMonth("2003","8")'>August</a></li><li><a href="#" id="20039" onclick='GetYearMonth("2003","9")'>September</a></li><li><a href="#" id="200310" onclick='GetYearMonth("2003","10")'>October</a></li><li><a href="#" id="200311" onclick='GetYearMonth("2003","11")'>November</a></li><li><a href="#" id="200312" onclick='GetYearMonth("2003","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2002">2002</a></h2><div class="accordionContent month" id="2002"><ul class="accordionlist"><li><a href="#" id="20020" onclick='GetYearMonth("2002","0")'>All Months</a></li><li><a href="#" id="20021" onclick='GetYearMonth("2002","1")'>January</a></li><li><a href="#" id="20022" onclick='GetYearMonth("2002","2")'>February</a></li><li><a href="#" id="20023" onclick='GetYearMonth("2002","3")'>March</a></li><li><a href="#" id="20024" onclick='GetYearMonth("2002","4")'>April</a></li><li><a href="#" id="20025" onclick='GetYearMonth("2002","5")'>May</a></li><li><a href="#" id="20026" onclick='GetYearMonth("2002","6")'>June</a></li><li><a href="#" id="20027" onclick='GetYearMonth("2002","7")'>July</a></li><li><a href="#" id="20028" onclick='GetYearMonth("2002","8")'>August</a></li><li><a href="#" id="20029" onclick='GetYearMonth("2002","9")'>September</a></li><li><a href="#" id="200210" onclick='GetYearMonth("2002","10")'>October</a></li><li><a href="#" id="200211" onclick='GetYearMonth("2002","11")'>November</a></li><li><a href="#" id="200212" onclick='GetYearMonth("2002","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2001">2001</a></h2><div class="accordionContent month" id="2001"><ul class="accordionlist"><li><a href="#" id="20010" onclick='GetYearMonth("2001","0")'>All Months</a></li><li><a href="#" id="20011" onclick='GetYearMonth("2001","1")'>January</a></li><li><a href="#" id="20012" onclick='GetYearMonth("2001","2")'>February</a></li><li><a href="#" id="20013" onclick='GetYearMonth("2001","3")'>March</a></li><li><a href="#" id="20014" onclick='GetYearMonth("2001","4")'>April</a></li><li><a href="#" id="20015" onclick='GetYearMonth("2001","5")'>May</a></li><li><a href="#" id="20016" onclick='GetYearMonth("2001","6")'>June</a></li><li><a href="#" id="20017" onclick='GetYearMonth("2001","7")'>July</a></li><li><a href="#" id="20018" onclick='GetYearMonth("2001","8")'>August</a></li><li><a href="#" id="20019" onclick='GetYearMonth("2001","9")'>September</a></li><li><a href="#" id="200110" onclick='GetYearMonth("2001","10")'>October</a></li><li><a href="#" id="200111" onclick='GetYearMonth("2001","11")'>November</a></li><li><a href="#" id="200112" onclick='GetYearMonth("2001","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2000">2000</a></h2><div class="accordionContent month" id="2000"><ul class="accordionlist"><li><a href="#" id="20000" onclick='GetYearMonth("2000","0")'>All Months</a></li><li><a href="#" id="20001" onclick='GetYearMonth("2000","1")'>January</a></li><li><a href="#" id="20002" onclick='GetYearMonth("2000","2")'>February</a></li><li><a href="#" id="20003" onclick='GetYearMonth("2000","3")'>March</a></li><li><a href="#" id="20004" onclick='GetYearMonth("2000","4")'>April</a></li><li><a href="#" id="20005" onclick='GetYearMonth("2000","5")'>May</a></li><li><a href="#" id="20006" onclick='GetYearMonth("2000","6")'>June</a></li><li><a href="#" id="20007" onclick='GetYearMonth("2000","7")'>July</a></li><li><a href="#" id="20008" onclick='GetYearMonth("2000","8")'>August</a></li><li><a href="#" id="20009" onclick='GetYearMonth("2000","9")'>September</a></li><li><a href="#" id="200010" onclick='GetYearMonth("2000","10")'>October</a></li><li><a href="#" id="200011" onclick='GetYearMonth("2000","11")'>November</a></li><li><a href="#" id="200012" onclick='GetYearMonth("2000","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn1999">1999</a></h2><div class="accordionContent month" id="1999"><ul class="accordionlist"><li><a href="#" id="19990" onclick='GetYearMonth("1999","0")'>All Months</a></li><li><a href="#" id="19991" onclick='GetYearMonth("1999","1")'>January</a></li><li><a href="#" id="19992" onclick='GetYearMonth("1999","2")'>February</a></li><li><a href="#" id="19993" onclick='GetYearMonth("1999","3")'>March</a></li><li><a href="#" id="19994" onclick='GetYearMonth("1999","4")'>April</a></li><li><a href="#" id="19995" onclick='GetYearMonth("1999","5")'>May</a></li><li><a href="#" id="19996" onclick='GetYearMonth("1999","6")'>June</a></li><li><a href="#" id="19997" onclick='GetYearMonth("1999","7")'>July</a></li><li><a href="#" id="19998" onclick='GetYearMonth("1999","8")'>August</a></li><li><a href="#" id="19999" onclick='GetYearMonth("1999","9")'>September</a></li><li><a href="#" id="199910" onclick='GetYearMonth("1999","10")'>October</a></li><li><a href="#" id="199911" onclick='GetYearMonth("1999","11")'>November</a></li><li><a href="#" id="199912" onclick='GetYearMonth("1999","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn1998">1998</a></h2><div class="accordionContent month" id="1998"><ul class="accordionlist"><li><a href="#" id="19980" onclick='GetYearMonth("1998","0")'>All Months</a></li><li><a href="#" id="19981" onclick='GetYearMonth("1998","1")'>January</a></li><li><a href="#" id="19982" onclick='GetYearMonth("1998","2")'>February</a></li><li><a href="#" id="19983" onclick='GetYearMonth("1998","3")'>March</a></li><li><a href="#" id="19984" onclick='GetYearMonth("1998","4")'>April</a></li><li><a href="#" id="19985" onclick='GetYearMonth("1998","5")'>May</a></li><li><a href="#" id="19986" onclick='GetYearMonth("1998","6")'>June</a></li><li><a href="#" id="19987" onclick='GetYearMonth("1998","7")'>July</a></li><li><a href="#" id="19988" onclick='GetYearMonth("1998","8")'>August</a></li><li><a href="#" id="19989" onclick='GetYearMonth("1998","9")'>September</a></li><li><a href="#" id="199810" onclick='GetYearMonth("1998","10")'>October</a></li><li><a href="#" id="199811" onclick='GetYearMonth("1998","11")'>November</a></li><li><a href="#" id="199812" onclick='GetYearMonth("1998","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn1997">1997</a></h2><div class="accordionContent month" id="1997"><ul class="accordionlist"><li><a href="#" id="19970" onclick='GetYearMonth("1997","0")'>All Months</a></li><li><a href="#" id="19971" onclick='GetYearMonth("1997","1")'>January</a></li><li><a href="#" id="19972" onclick='GetYearMonth("1997","2")'>February</a></li><li><a href="#" id="19973" onclick='GetYearMonth("1997","3")'>March</a></li><li><a href="#" id="19974" onclick='GetYearMonth("1997","4")'>April</a></li><li><a href="#" id="19975" onclick='GetYearMonth("1997","5")'>May</a></li><li><a href="#" id="19976" onclick='GetYearMonth("1997","6")'>June</a></li><li><a href="#" id="19977" onclick='GetYearMonth("1997","7")'>July</a></li><li><a href="#" id="19978" onclick='GetYearMonth("1997","8")'>August</a></li><li><a href="#" id="19979" onclick='GetYearMonth("1997","9")'>September</a></li><li><a href="#" id="199710" onclick='GetYearMonth("1997","10")'>October</a></li><li><a href="#" id="199711" onclick='GetYearMonth("1997","11")'>November</a></li><li><a href="#" id="199712" onclick='GetYearMonth("1997","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn1996">1996</a></h2><div class="accordionContent month" id="1996"><ul class="accordionlist"><li><a href="#" id="19960" onclick='GetYearMonth("1996","0")'>All Months</a></li><li><a href="#" id="19961" onclick='GetYearMonth("1996","1")'>January</a></li><li><a href="#" id="19962" onclick='GetYearMonth("1996","2")'>February</a></li><li><a href="#" id="19963" onclick='GetYearMonth("1996","3")'>March</a></li><li><a href="#" id="19964" onclick='GetYearMonth("1996","4")'>April</a></li><li><a href="#" id="19965" onclick='GetYearMonth("1996","5")'>May</a></li><li><a href="#" id="19966" onclick='GetYearMonth("1996","6")'>June</a></li><li><a href="#" id="19967" onclick='GetYearMonth("1996","7")'>July</a></li><li><a href="#" id="19968" onclick='GetYearMonth("1996","8")'>August</a></li><li><a href="#" id="19969" onclick='GetYearMonth("1996","9")'>September</a></li><li><a href="#" id="199610" onclick='GetYearMonth("1996","10")'>October</a></li><li><a href="#" id="199611" onclick='GetYearMonth("1996","11")'>November</a></li><li><a href="#" id="199612" onclick='GetYearMonth("1996","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn1995">1995</a></h2><div class="accordionContent month" id="1995"><ul class="accordionlist"><li><a href="#" id="19950" onclick='GetYearMonth("1995","0")'>All Months</a></li><li><a href="#" id="19951" onclick='GetYearMonth("1995","1")'>January</a></li><li><a href="#" id="19952" onclick='GetYearMonth("1995","2")'>February</a></li><li><a href="#" id="19953" onclick='GetYearMonth("1995","3")'>March</a></li><li><a href="#" id="19954" onclick='GetYearMonth("1995","4")'>April</a></li><li><a href="#" id="19955" onclick='GetYearMonth("1995","5")'>May</a></li><li><a href="#" id="19956" onclick='GetYearMonth("1995","6")'>June</a></li><li><a href="#" id="19957" onclick='GetYearMonth("1995","7")'>July</a></li><li><a href="#" id="19958" onclick='GetYearMonth("1995","8")'>August</a></li><li><a href="#" id="19959" onclick='GetYearMonth("1995","9")'>September</a></li><li><a href="#" id="199510" onclick='GetYearMonth("1995","10")'>October</a></li><li><a href="#" id="199511" onclick='GetYearMonth("1995","11")'>November</a></li><li><a href="#" id="199512" onclick='GetYearMonth("1995","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn1994">1994</a></h2><div class="accordionContent month" id="1994"><ul class="accordionlist"><li><a href="#" id="19940" onclick='GetYearMonth("1994","0")'>All Months</a></li><li><a href="#" id="19941" onclick='GetYearMonth("1994","1")'>January</a></li><li><a href="#" id="19942" onclick='GetYearMonth("1994","2")'>February</a></li><li><a href="#" id="19943" onclick='GetYearMonth("1994","3")'>March</a></li><li><a href="#" id="19944" onclick='GetYearMonth("1994","4")'>April</a></li><li><a href="#" id="19945" onclick='GetYearMonth("1994","5")'>May</a></li><li><a href="#" id="19946" onclick='GetYearMonth("1994","6")'>June</a></li><li><a href="#" id="19947" onclick='GetYearMonth("1994","7")'>July</a></li><li><a href="#" id="19948" onclick='GetYearMonth("1994","8")'>August</a></li><li><a href="#" id="19949" onclick='GetYearMonth("1994","9")'>September</a></li><li><a href="#" id="199410" onclick='GetYearMonth("1994","10")'>October</a></li><li><a href="#" id="199411" onclick='GetYearMonth("1994","11")'>November</a></li><li><a href="#" id="199412" onclick='GetYearMonth("1994","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn1993">1993</a></h2><div class="accordionContent month" id="1993"><ul class="accordionlist"><li><a href="#" id="19930" onclick='GetYearMonth("1993","0")'>All Months</a></li><li><a href="#" id="19931" onclick='GetYearMonth("1993","1")'>January</a></li><li><a href="#" id="19932" onclick='GetYearMonth("1993","2")'>February</a></li><li><a href="#" id="19933" onclick='GetYearMonth("1993","3")'>March</a></li><li><a href="#" id="19934" onclick='GetYearMonth("1993","4")'>April</a></li><li><a href="#" id="19935" onclick='GetYearMonth("1993","5")'>May</a></li><li><a href="#" id="19936" onclick='GetYearMonth("1993","6")'>June</a></li><li><a href="#" id="19937" onclick='GetYearMonth("1993","7")'>July</a></li><li><a href="#" id="19938" onclick='GetYearMonth("1993","8")'>August</a></li><li><a href="#" id="19939" onclick='GetYearMonth("1993","9")'>September</a></li><li><a href="#" id="199310" onclick='GetYearMonth("1993","10")'>October</a></li><li><a href="#" id="199311" onclick='GetYearMonth("1993","11")'>November</a></li><li><a href="#" id="199312" onclick='GetYearMonth("1993","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn1992">1992</a></h2><div class="accordionContent month" id="1992"><ul class="accordionlist"><li><a href="#" id="19920" onclick='GetYearMonth("1992","0")'>All Months</a></li><li><a href="#" id="19921" onclick='GetYearMonth("1992","1")'>January</a></li><li><a href="#" id="19922" onclick='GetYearMonth("1992","2")'>February</a></li><li><a href="#" id="19923" onclick='GetYearMonth("1992","3")'>March</a></li><li><a href="#" id="19924" onclick='GetYearMonth("1992","4")'>April</a></li><li><a href="#" id="19925" onclick='GetYearMonth("1992","5")'>May</a></li><li><a href="#" id="19926" onclick='GetYearMonth("1992","6")'>June</a></li><li><a href="#" id="19927" onclick='GetYearMonth("1992","7")'>July</a></li><li><a href="#" id="19928" onclick='GetYearMonth("1992","8")'>August</a></li><li><a href="#" id="19929" onclick='GetYearMonth("1992","9")'>September</a></li><li><a href="#" id="199210" onclick='GetYearMonth("1992","10")'>October</a></li><li><a href="#" id="199211" onclick='GetYearMonth("1992","11")'>November</a></li><li><a href="#" id="199212" onclick='GetYearMonth("1992","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn1991">1991</a></h2><div class="accordionContent month" id="1991"><ul class="accordionlist"><li><a href="#" id="19910" onclick='GetYearMonth("1991","0")'>All Months</a></li><li><a href="#" id="19911" onclick='GetYearMonth("1991","1")'>January</a></li><li><a href="#" id="19912" onclick='GetYearMonth("1991","2")'>February</a></li><li><a href="#" id="19913" onclick='GetYearMonth("1991","3")'>March</a></li><li><a href="#" id="19914" onclick='GetYearMonth("1991","4")'>April</a></li><li><a href="#" id="19915" onclick='GetYearMonth("1991","5")'>May</a></li><li><a href="#" id="19916" onclick='GetYearMonth("1991","6")'>June</a></li><li><a href="#" id="19917" onclick='GetYearMonth("1991","7")'>July</a></li><li><a href="#" id="19918" onclick='GetYearMonth("1991","8")'>August</a></li><li><a href="#" id="19919" onclick='GetYearMonth("1991","9")'>September</a></li><li><a href="#" id="199110" onclick='GetYearMonth("1991","10")'>October</a></li><li><a href="#" id="199111" onclick='GetYearMonth("1991","11")'>November</a></li><li><a href="#" id="199112" onclick='GetYearMonth("1991","12")'>December</a></li></ul></div></div></div></span>
+<style type="text/css"> /*added by ni*/
+.year a
+{
+    text-transform:none;
+    margin:0px;
+    /*color:Black;*/
+    font-size:12px;
+    text-decoration:none;
+    padding: 3px 4px 5px 2px;
+    }
+#DateSettree_lbltree h2
+{
+    margin-top:0px;
+}
+.month ul li a {
+    padding: 3px 4px 7px 2px;
+}
+
+.accordionContent ul.accordionlist li {
+    
+    min-height: 24px;
+}
+</style>
+
+
+
+                </div>
+            </div>
+        </div>
+        <div class="clearfix">
+        </div>
+        <div>
+            <a href="#top" class="scrollToTop" id="backToTop">Top</a>
+<div id="backDiv" style=" text-align:center;" >
+<a href="javascript:history.back()" class="paraheader">Back to previous page</a><br/>
+<span id="lblGetLastUpdateDate" class="paraheader"></span>
+</div>
+<footer class="footer">
+
+<div class="footer">
+  <div class="container_12">    
+      <div class="grid_9" style="width: 833px !important; ">
+          
+          <h2><span class="blue">More</span> Links :</h2>
+          
+		<ul class="footerlist" style="column-count:4">
+                  <li ><a href="/Scripts/HolidayMatrixDisplay.aspx">Bank Holidays</a></li>
+                  <li ><a href="https://shabdavali.rbi.org.in/">Banking Glossary</a></li>
+                  <li ><a href="/Scripts/CitiChart.aspx">Citizen's Charter</a></li>
+                  <li ><a href="/Scripts/Complaints.aspx">Complaints</a></li>
+                  <li ><a href="/Scripts/contactus.aspx">Contact Us</a></li>
+  		<li ><a href="https://www.rbi.org.in/scripts/bs_viewcontent.aspx?Id=3894">COVID-19 Measures</a></li>
+                  <li ><a target="_blank" href="https://ncfe.org.in/e-lms">E-LMS</a></li>
+                  <li ><a href="/Scripts/EventsDisplay.aspx">Events</a></li>
+                  <li ><a href="/Scripts/FAQDisplay.aspx">FAQs</a></li>
+                  <li ><a target="_blank" href="https://www.rbi.org.in/FinancialEducation/">Financial Education</a></li>
+		<li ><a href="/Scripts/BS_ViewForms.aspx">Forms</a></li>
+                  <li ><a href="/Scripts/IFSCMICRDetails.aspx">IFSC/MICR Codes</a></li>
+                  <li><a href="/Scripts/OtherLinks.aspx">Important Websites</a></li>
+                  <li><a target="_blank" href="https://opportunities.rbi.org.in/scripts/index.aspx">Opportunities<span>@</span>RBI</a></li>
+                  <li><a href="/Scripts/rbi_clarification.aspx">RBI Clarifications</a></li>
+ 		<li><a target="_blank" href="https://rbikehtahai.rbi.org.in/">RBI Kehta Hai</a></li>
+                  <li><a href="https://rbidocs.rbi.org.in/rdocs/content/pdfs/Utkarsh202910042026.pdf" target="_blank">RBI’s Vision and Values <img src="../Images/pdf.gif" alt="PDF document" style="padding-bottom: 4px; width:12px; border:0; vertical-align:middle;"> (652 KB)</a></li>
+                  <li><a href="/Scripts/Righttoinfoact.aspx">Right to Information Act</a></li>
+                  <li><a href="/Scripts/BS_ViewTenders.aspx">Tenders</a></li>
+                  
+              </ul>
+      </div>
+
+    <div class="grid_3" style="width:197px !important">
+      
+        <h2><span class="blue">Follow</span> RBI</h2>
+      <ul class="footerlist">
+        
+
+          <li style="float: left;background: url(/images/footer_list_arrow.gif) left 8px no-repeat;"><a href="/Scripts/rss.aspx"><img src="/images/rss-icon.png" alt="RSS Icon" class="rss">RSS</a></li>
+
+        
+          <li>
+              <a href="https://twitter.com/RBI" target="_blank" class="twitter">
+                  <img src="/images/Twitter_New.png" alt="Twitter Icon" class="videos" style="padding-left: 18%; width:14px;">Twitter
+              </a>
+          </li>
+
+        
+
+          <li style="float: left;"><a href="https://www.youtube.com/channel/UCIfCOl43tunZVNYafeC4RQA" class="videos" target="_blank"><img src="/images/youtube.png" alt="YouTube Icon" class="videos">YouTube</a></li>
+
+          <li>
+              <a href="https://instagram.com/reservebankofindia" class="videos" target="_blank">
+                  <img src="/images/Instagram.jpg" alt="Instagram Icon" class="videos" style="padding-left: 5%; width:14px;">Instagram
+              </a>
+          </li>
+          <li style="float: left;"><a href="https://www.facebook.com/RBIsays" class="videos" target="_blank"><img src="/images/Facebook.jpg" style="width:14px;" alt="Facebook Icon" class="videos">Facebook</a></li>
+          <li>
+              <a href="https://www.linkedin.com/company/reservebankofindia" class="videos" target="_blank">
+                  <img src="/images/LinkedinIcon1.png" alt="LinkedIn Icon" class="" style="padding-left: 4%;width: 17px;background: bottom no-repeat;display: block;float: left;margin: 2px 3px 0 1px;">LinkedIn
+              </a>
+          </li>
+      </ul>
+	<a href="https://www.india.gov.in" class="videos" target="_blank">
+                  <img src="/images/indiaGov.png" alt="National Portal of India logo" class="">
+              </a>
+    </div>
+    <div class="clearfix"></div>
+  </div>
+  <div class="copyright">
+    <div class="container_12">
+     <div class="grid_6 pull_left">&copy; Reserve Bank of India. All Rights Reserved. </div>
+        <div class="grid_5 pull_right"><a href="/Scripts/sitemap.aspx">Sitemap</a> <span aria-hidden="true">|</span> <a href="/Scripts/Disclaimer.aspx">Disclaimer and Website Policies</a></div>
+        <div class="clearfix"></div>
+
+        <div class="grid_6 pull_left">Website owned and managed by Reserve Bank of India. Contact us on helpdoc[at]rbi[dot]org[dot]in</div>
+        <div class="grid_5 pull_right">Website last updated date: Dec 19, 2026</div>
+        <div class="clearfix"></div>
+	<div class="grid_6 pull_left"><a href="https://www.rbi.org.in/scripts/wim.aspx">Web Information Manager</a></div>
+	<div class="grid_5 pull_right"><a href="https://rbidocs.rbi.org.in/rdocs/content/pdfs/Accessibility20012026.pdf" target="_blank">Accessibility Statement
+	<img alt="PDF - Accessibility Statement" style="padding: 1px; width:16px; border:0; vertical-align:middle;" src="../Images/pdf.gif" > (133 KB)
+	</a><span aria-hidden="true"> |</span><a href="/scripts/ScreenReader.aspx" title="Information related to screen reader">Screen Reader and Accessibility Help</a></div>
+	<div class="clearfix"></div>
+        <div class="grid_12 pull_left">Supports: Google Chrome 147+ | Firefox 150+ | Microsoft Edge Version 147+ | Safari 17+</div>
+        
+        <div class="clearfix"></div>
+    </div>
+  </div>
+  
+
+
+
+</div>
+
+</footer>
+
+<script src="/js/ReplaceURL.js" ></script>
+<script >
+
+
+    //this is for floating TOP link
+    
+    $(document).ready(function () {
+
+        var offset = 230;
+        var duration = 500;
+
+
+        jQuery(window).scroll(function () {
+            if (jQuery(this).scrollTop() > offset) {
+                jQuery('.scrollToTop').fadeIn(duration);
+                
+            } else {
+                jQuery('.scrollToTop').fadeOut(duration);
+                
+            }
+        });
+
+        
+	$('.page_title').attr('tabindex','-1');
+        $('.scrollToTop').click(function () {
+            $('html, body').animate({ scrollTop: 0 }, 800);
+		$('.page_title').focus(); 
+            return false;
+        });
+	
+
+
+	if(!window.location.href.includes("Home.aspx") && !window.location.href.includes("home.aspx"))
+{ 
+if( window.location.href.includes(".aspx")){
+var div= document.getElementById('backDiv');
+	div.removeAttribute("hidden");}
+else{
+var div1= document.getElementById('backDiv');
+	div1.setAttribute("hidden","true");}
+}
+else{
+
+
+	var div1= document.getElementById('backDiv');
+	div1.setAttribute("hidden","true");}
+    });
+
+
+  
+    $(window).scroll(function () {
+
+        if ($('div.banner2').length) {
+
+            if ($(window).scrollTop() >= 265) {
+                $('#menubar').css("position", "fixed");
+                $('#menubar').css("width", "240px");
+                $('#menubar').css("margin-top", "-281px");
+                $('.content_area').css("margin-left", "252px");
+
+                $('.sidebar_nav').css("position", "fixed");
+                $('.sidebar_nav').css("margin-top", "-200px");
+                $('.sidebar_nav').css("width", "236px");
+
+
+             
+
+            }
+
+            else {
+                $('#menubar').css("position", "");
+                $('#menubar').css("width", "");
+                $('#menubar').css("margin-top", "");
+                $('.content_area').css("margin-left", "");
+
+                $('.sidebar_nav').css("position", "");
+                $('.sidebar_nav').css("margin-top", "");
+                $('.sidebar_nav').css("width", "");
+
+
+
+         
+            }
+
+        }
+
+        else if ($(window).scrollTop() >= 185) {
+            $('#menubar').css("position", "fixed");
+            $('#menubar').css("width", "240px");
+            $('#menubar').css("margin-top", "-200px");
+            $('.content_area').css("margin-left", "252px");
+
+            $('.sidebar_nav').css("position", "fixed");
+            $('.sidebar_nav').css("margin-top", "-200px");
+            $('.sidebar_nav').css("width", "236px");
+
+
+          
+		var treeheight=0;
+		if($('#treeYear').height()>0){treeheight=$('#treeYear').height();}
+	    	if($(window).scrollTop() >= $('#example-min').height()-treeheight)
+		{			 
+			$('#menubar').css("position", "absolute");
+            		
+			$('#menubar').css("margin-top", "");
+			$('#menubar').css("top", $('#example-min').height()+100-treeheight +"px");
+		}
+		else{$('#menubar').css("position", "fixed"); $('#menubar').css("top", "");}
+		
+        }
+
+        else {
+            $('#menubar').css("position", "");
+            $('#menubar').css("width", "");
+            $('#menubar').css("margin-top", "");
+            $('.content_area').css("margin-left", "");
+
+            $('.sidebar_nav').css("position", "");
+            $('.sidebar_nav').css("margin-top", "");
+            $('.sidebar_nav').css("width", "");
+
+
+       
+        }
+     
+
+       
+    });
+	
+      
+    $(document).ready(function () {
+	
+	
+		  $('.window .close').click(function (e) {
+            //Cancel the link behavior
+            e.preventDefault();
+            $.cookie('feedback_Cookie', 'Yes', { expires: 365, path: '/' });
+            $('#maskWN').hide();
+            $('.window').hide();
+            var scroll = $(window).scrollTop();
+            $("html").scrollTop(scroll);
+        });
+		
+		 $('#maskWN').click(function () {
+            $(this).hide();
+            $.cookie('feedback_Cookie', 'Yes', { expires: 365, path: '/' });
+            $('.window').hide();
+
+        });
+
+        
+
+        //if close button is clicked
+        $('.window .close').click(function (e) {
+            //Cancel the link behavior
+            e.preventDefault();
+            $.cookie('feedback_Cookie', 'Yes', { expires: 365, path: '/' });
+            $('#mask').hide();
+            $('.window').hide();
+            var scroll = $(window).scrollTop();
+            $("html").scrollTop(scroll);
+        });
+
+        //if mask is clicked
+        $('#mask').click(function () {
+            $(this).hide();
+            $('.window').hide();
+        });
+        $('#feedbackbtn').click(function () {
+            var id = '#dialog';
+
+            //Get the screen height and width
+            var maskHeight = $(document).height();
+            var maskWidth = $(window).width();
+
+            //Set heigth and width to mask to fill up the whole screen
+            
+            $('#mask').css({ 'width': '100%', 'height': '100%', 'position': 'fixed' });
+
+            //transition effect
+            $('#mask').fadeIn(500);
+            $('#mask').fadeTo("slow", 0.9);
+
+            //Get the window height and width
+            var winH = $(window).height();
+            var winW = $(window).width();
+
+            //Set the popup window to center
+            $(id).css('top', winH / 2 - $(id).height() / 2);
+            $(id).css('left', winW / 2 - $(id).width() / 2);
+
+            //transition effect
+            $(id).fadeIn(2000);
+        });
+
+        $('.submit').click(function () {
+            var Name = $("[id*=txtFeedbackName]").val();
+            var Email = $("[id*=txtFeedbackEmail]").val();
+            var Comments = $("[id*=txtFeedbackComments]").val();
+            if (Name == "") {
+
+                alert("Please enter your name");
+                $("[id*=txtFeedbackName]").focus();
+                return false;
+            }
+            else if (Email == "") {
+                alert("Please enter your email");
+                $("[id*=txtFeedbackEmail]").focus();
+                return false;
+            }
+            else if (Email != "" && !ValidateEmail(Email)) {
+                alert("Please enter a valid email address");
+                $("[id*=txtFeedbackEmail]").focus();
+                return false;
+            }
+
+            else if (Comments == "") {
+
+                alert("Please enter some comments");
+                $("[id*=txtFeedbackComments]").focus();
+                return false;
+            }
+
+            else {
+                $('[id*=Button1]').attr('disabled', 'disabled');
+
+                var param = { Name: Name, EmailID: Email, Comments: Comments };
+                $.ajax({
+                    type: "POST",
+                    url: "../Home.aspx/SaveFeedback",
+                    data: JSON.stringify(param),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+
+                    success: function (response) {
+
+                        if (response.d == "0") {
+                            alert("Thank you for your feedback");
+                            $.cookie('feedback_Cookie', 'Yes', { expires: 365, path: '/' });
+                            $('#mask').hide();
+                            $('.window').hide();
+                            $('[id*=Button1]').removeAttr('disabled');
+                            $("[id*=txtFeedbackName]").val("");
+                            $("[id*=txtFeedbackEmail]").val("");
+                            $("[id*=txtFeedbackComments]").val("");
+                        }
+                        else {
+                            alert("Please try again");
+                            $('[id*=Button1]').removeAttr('disabled');
+
+
+                        }
+
+                    }
+                });
+            }
+
+        });
+
+        function ValidateEmail(email) {
+            var expr = /^([\w-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;
+            return expr.test(email);
+        };
+
+       
+
+        $('a.style1').each(function () {
+
+            var $this = $(this);
+            var aHref = $this.attr('class');
+            $this.attr('class', aHref.replace('style1', 'links'));
+        });
+
+		
+   });
+
+  function isExternal(url) {
+	if(url){url=url.toLowerCase();
+       if(url=='#' || url=='javascript:void(0);' || url.includes('javascript')||url=='' )
+	{ return false;} 
+	else{//return (url.indexOf("rbi.org.in")==-1)
+	
+	if(url.indexOf("www.rbi.org.in")==-1 || url.indexOf("https://rbi.org.in")==-1)
+		{	
+			if(url.indexOf("rbi.org.in")==-1)		
+    				return "external";
+			else if(url.indexOf("www.rbi.org.in")==-1 && url.indexOf(".rbi.org.in")>0 && url.indexOf("rbidocs.rbi.org.in")==-1)
+				{return "subdomain";}
+			else if(url.indexOf("financialeducation")>0 || url.indexOf("commonperson")>0 || url.indexOf("/rekyc/")>0 || url.indexOf("rbi90years")>0 ){
+				return "subsite";}
+			
+		}
+	
+	}}
+    }
+    document.addEventListener("click", function () {
+	linkMessage();
+        
+    });
+function linkMessage(){
+	if (event.target.tagName.toLowerCase() === "a") {
+            if (isExternal(event.target.href)=="external") {
+
+                if (confirm("You are being redirected to an external website that opens in a new tab. Please note that Reserve Bank of India will not be held responsible for external websites content in any manner.")) {
+
+                    return;
+                }
+                else {
+                   
+                    event.preventDefault();
+                    return;
+                }
+            }
+	    if (isExternal(event.target.href)=="subdomain") {
+	    	 if (confirm("You are being redirected to a subdomain that will open in a new browser tab. The subdomain may have a different header, footer, and navigation structure from the main website. Continue?")) {
+                    return;
+                }
+                else {
+                   
+                    event.preventDefault();
+                    return;
+                }
+	    }
+		if (isExternal(event.target.href)=="subsite") {
+	    	 if (confirm("You are being redirected to a subsite that will open in a new browser tab. The subsite may have a different header, footer, and navigation structure from the main website. Some design elements and links may vary from the primary site experience. Continue?")) {
+                    return;
+                }
+                else {
+                   
+                    event.preventDefault();
+                    return;
+                }
+	    }
+        }
+	else if (event.target.tagName.toLowerCase() === "img") {
+		$(event.target).preventDefault;		
+		if($(event.target).parent('a').length){
+			 if (isExternal($(event.target).parent('a').prop('href'))==="external") {
+                		if (confirm("You are being redirected to an external website that opens in a new tab. Please note that Reserve Bank of India will not be held responsible for external websites content in any manner.")) {
+                    		return;
+               		 }
+
+                	else {                   
+                    		event.preventDefault();
+                    		return;
+                	}}
+			if (isExternal($(event.target).parent('a').prop('href'))==="subdomain") {
+                		if (confirm("You are being redirected to a subdomain that will open in a new browser tab. The subdomain may have a different header, footer, and navigation structure from the main website. Continue?")) {
+                    		return;
+               		 	}
+
+                		else {                   
+                    		event.preventDefault();
+                    		return;
+                		}
+			}
+			if (isExternal(event.target.href)=="subsite") {
+	    	 	if (confirm("You are being redirected to a subsite that will open in a new browser tab. The subsite may have a different header, footer, and navigation structure from the main website. Some design elements and links may vary from the primary site experience. Continue?")) {
+                    	return;
+                	}
+                	else {
+                   
+                    		event.preventDefault();
+                    	return;
+                	}
+	    		}
+	}}
+	const link = event.target.closest('a[target="_blank"]');
+	if(link){ 
+		event.preventDefault();
+		const docRegx = /\.(pdf|docx?|xlsx?|zip?|xls|doc)$/i;
+		if(docRegx.test(link)){
+			if(/\.pdf$/i.test(link))
+			{	
+				if(confirm("This PDF will open in a new browser tab. Do you want to continue?")){
+				window.open(link.href,"_blank");}
+			}
+			else if(/\.docx$/i.test(link))
+			{	
+				if(confirm("Are you sure you want to download this document?")){
+				window.open(link.href,"_blank");}
+			}
+			else if(/\.doc$/i.test(link))
+			{	
+				if(confirm("Are you sure you want to download this document?")){
+				window.open(link.href,"_blank");}
+			}
+			else if(/\.xlsx$/i.test(link))
+			{	
+				if(confirm("Are you sure you want to download this document?")){
+				window.open(link.href,"_blank");}
+			}
+			else if(/\.xls$/i.test(link))
+			{	
+				if(confirm("Are you sure you want to download this document?")){
+				window.open(link.href,"_blank");}
+			}
+			else if(/\.zip$/i.test(link))
+			{	
+				if(confirm("Are you sure you want to download this file?")){
+				window.open(link.href,"_blank");}
+			}
+		}
+
+		else 
+		if(confirm("This link will open in a new browser tab. Do you want to continue?")){
+			window.open(link.href,"_blank");
+		}
+	}
+		if (event.target.tagName.toLowerCase() === "button") {
+		if($(event.target).parent('a').length>0){
+			const link1 = event.target.closest('a[target="_blank"]');
+		if(link1){
+			event.preventDefault();
+			if(confirm("This link will open in a new browser tab. Do you want to continue?")){
+				window.open(link.href,"_blank");
+			}
+		}
+		}
+	}
+}
+
+</script>
+<script >
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-61369961-1', 'auto');
+  ga('send', 'pageview');
+
+document.querySelectorAll('table.tablebg').forEach(table => {
+    const anchors = table.querySelectorAll('a[href^="#"]:not([href="#"])');
+
+    const hasInPageAnchorsInThisTableOnly = Array.from(anchors).some(a => {
+        // Find the closest table ancestor of this anchor
+        const closestTable = a.closest('table');
+    
+        // Only count it if it belongs to the current table (not a nested one)
+        return closestTable === table;
+    });
+
+    if (!hasInPageAnchorsInThisTableOnly) {
+       // table.setAttribute('role', 'presentation');
+       //} else {
+       //    table.removeAttribute('role'); 
+	if(table.closest('td')){
+	if(table.querySelector('th'))
+	{	
+		table.removeAttribute('role');
+	}
+	else{
+        table.setAttribute('role', 'presentation');
+		}
+	}
+	else{
+        table.setAttribute('role', 'presentation');
+		}
+    }
+});
+$('.brd-ptable1').attr('role','presentation');
+$('html').attr('lang', 'en');
+document.querySelectorAll('br').forEach(br => {br.setAttribute('aria-hidden','true');});
+$('#doublescroll').children('table').filter(':first').attr("role", "presentation");
+$('.page_title').nextAll('table').first().attr("role", "presentation");
+
+
+
+document.addEventListener('DOMContentLoaded', function(){
+$('.tableheader b').each(function () {
+		var curEle= $(this);
+           $(curEle).replaceWith("<h2 class='dop_header'>"+$(curEle).html()+"</h2>")
+        });
+ });
+
+//  tooltip 
+var TooltipManager = {
+    _tip: null, // Create the tooltip element once 
+init: function() {
+    if (!this._tip) {
+    
+        this._tip = $('<div id="js-custom-tooltip"></div>').css({
+            "position": "absolute", "background": '#ffffca', "color":"#000", "padding": "2px 5px", "border-radius": "0px", "font-size": "11px","font-family":"Sans-serif", "z-index": "10000", "pointer-events": "none","border":"1px solid #767676", "box-shadow":"2px 2px 3px rgba(0,0,0,0.2)","white-space":"nowrap"
+        }).appendTo('body');
+        
+    }
+}, 
+show: function(element, text) {
+    this.init(); 
+var $el = $(element); // Update text and position 
+    
+this._tip.text(text).show();
+var pos = $el.offset(); 
+this._tip.css({
+    top: pos.top + this._tip.outerHeight()  + "px", // Show above 
+    left: pos.left + ($el.outerWidth() / 2) - (this._tip.outerWidth() / 2) + "px"
+});
+    }, hide: function() { if (this._tip) this._tip.hide(); }
+}; // Apply to all elements that have a ToolTip (ToolTip renders as 'title') 
+$(document).ready(function() {
+   
+    $('body').on('focusin', 'input, button, a, select, textarea, img', function() {
+        var title = $(this).attr('title'); if (title) {
+    
+            
+      
+            TooltipManager.show(this, title);
+        }
+    }).on('focusout', 'input, button, a, select, textarea, img', function() { 
+       
+            TooltipManager.hide();
+       
+    }); // Dismiss on Escape key
+    $(document).keyup(function(e) { if (e.key === "Escape") TooltipManager.hide(); });
+});
+
+//breadcrumb current page announce
+$(document).ready(function(){
+
+const breadcrumbList = document.querySelector('.breadcrumbs');
+
+    if (breadcrumbList) {
+        const listItems = breadcrumbList.querySelectorAll('li');
+    
+        if (listItems.length > 0) {
+            
+            const lastItem = $('.breadcrumbs li').filter(function(){ return $.trim($(this).text())!=="";}).last().attr('aria-current', 'page').css('background','none'); //remove extra icons from empty breadcrumbs
+            $('.breadcrumbs li').filter(function(){ return $.trim($(this).text())==="" && $(this).children().length===0;}).attr('role','presentation');
+	    
+       		$('.breadcrumbs li').filter(function(){
+			if($(this).children().length!==0)
+			{
+				if($(this).children().text() ===""){}
+			}
+		});
+            const lastLink =lastItem.find('a');
+            if (lastLink) {
+                lastLink.attr('aria-current', 'page');               
+                
+            }
+		if($('.breadcrumbs li').last().find('a').length>0)
+		{			
+			const $a = $('.breadcrumbs li').last().find('a');
+			$('<span>',{class: $a.attr('class'), text: $a.text()}).replaceAll($a).attr('aria-current', 'page').css('background','none');
+		}
+		
+		if($('.breadcrumbs li').last().find('span').length>0)
+		{
+			
+			if($('.breadcrumbs li').last().find('span')[0].innerText==='')
+			{
+				$('.breadcrumbs li').last().find('span').removeAttr('aria-current');				
+			}
+			else{
+				$('.breadcrumbs li').last().find('span').filter(function(){ return $(this).attr('role')!=='presentation';}).last().attr('aria-current', 'page').css('background','none');					
+			}		
+		}
+		$('.breadcrumbs li').filter(function(){ return $.trim($(this).text())!=="";}).removeAttr('role','presentation'); 
+		$('.breadcrumbs li').filter(function(){ return $.trim($(this).text())==="" }).css('background','none');//remove extra icons from empty breadcrumbs
+        }
+    }
+});
+
+//document.addEventListener("DOMContentLoaded", () => {
+//    document.querySelectorAll('img').forEach(img => {
+//      try {
+//        const url = new URL(img.src);
+//        img.crossOrigin = "anonymous";
+//        img.src = window.location.origin + url.pathname + url.search + url.hash;
+//      } catch (e) {}
+//    });
+//  });
+</script>
+        </div>
+        <style type="text/css">
+            .tablebg table, .tablebg table table {
+                background-color: transparent !important;
+                border-color: rgb(239, 209, 170) !important;
+                border-collapse: collapse;
+            }
+
+            table table table td {
+                background-color: transparent !important;
+            }
+
+            .table {
+                background-color: transparent !important;
+            }
+        </style>
+    
+
+<script type="text/javascript">
+//<![CDATA[
+setLetterSpace(false);//]]>
+</script>
+</form>
+</body>
+</html>
+<script type="text/javascript" src="/js/plugins.js"></script>
+<script type="text/javascript" src="/js/script.js"></script>
+<script type="text/javascript" src="/js/Scroll.js"></script>
+<script type="text/javascript" language="javascript">
+    DoubleScrollWithTree(document.getElementById('doublescroll'));
+
+function GetYearMonth(year, month) {
+    document.getElementById("hdnYear").value = year;
+    document.getElementById("hdnMonth").value = month;
+    document.getElementById("btn").click();
+}
+//Implemented onlick for 'archives' link in tree structure
+function hideshow(divArchive) {
+    if (!document.getElementById(divArchive))
+        return
+    if (document.getElementById(divArchive).style.display == "block")
+        document.getElementById(divArchive).style.display = "none"
+    else
+        document.getElementById(divArchive).style.display = "block"
+}
+function SetTreeStyles() {
+    var strYear = document.getElementById("hdnYear").value;
+    var strMonth = document.getElementById("hdnMonth").value
+    if (strYear != "") {
+        var toDay = new Date();
+        document.getElementById("btn" + strYear).setAttribute("class", "accordionButton year active_year");
+        document.getElementById(strYear).style.display = "block"
+        if (strMonth) document.getElementById(strYear + strMonth).setAttribute("class", "active");
+        if (toDay.getFullYear() - 9 > parseInt(strYear)) { document.getElementById("divArchiveSub").style.display = "block" }
+    }
+}
+
+$(document).ready(function() {
+    document.getElementById("2769").style.visibility = "hidden";
+});
+       
+</script>
+<script id="f5_cspm">(function(){var f5_cspm={f5_p:'JNAPECEPBMJJCLLBNCHCPMNLMHFGIDNLNBNGCOAOANLBBFHALKBKOFCLEICPCMAJFMOBMKBIAAJNHHIDMGPACFKHAANLLBPMHCGDAHAPBFBAMANMCJNBDNLEIHDANCEP',setCharAt:function(str,index,chr){if(index>str.length-1)return str;return str.substr(0,index)+chr+str.substr(index+1);},get_byte:function(str,i){var s=(i/16)|0;i=(i&15);s=s*32;return((str.charCodeAt(i+16+s)-65)<<4)|(str.charCodeAt(i+s)-65);},set_byte:function(str,i,b){var s=(i/16)|0;i=(i&15);s=s*32;str=f5_cspm.setCharAt(str,(i+16+s),String.fromCharCode((b>>4)+65));str=f5_cspm.setCharAt(str,(i+s),String.fromCharCode((b&15)+65));return str;},set_latency:function(str,latency){latency=latency&0xffff;str=f5_cspm.set_byte(str,40,(latency>>8));str=f5_cspm.set_byte(str,41,(latency&0xff));str=f5_cspm.set_byte(str,35,2);return str;},wait_perf_data:function(){try{var wp=window.performance.timing;if(wp.loadEventEnd>0){var res=wp.loadEventEnd-wp.navigationStart;if(res<60001){var cookie_val=f5_cspm.set_latency(f5_cspm.f5_p,res);window.document.cookie='f5avr0724431719aaaaaaaaaaaaaaaa_cspm_='+encodeURIComponent(cookie_val)+';path=/;'+'';}
+return;}}
+catch(err){return;}
+setTimeout(f5_cspm.wait_perf_data,100);return;},go:function(){var chunk=window.document.cookie.split(/\s*;\s*/);for(var i=0;i<chunk.length;++i){var pair=chunk[i].split(/\s*=\s*/);if(pair[0]=='f5_cspm'&&pair[1]=='1234')
+{var d=new Date();d.setTime(d.getTime()-1000);window.document.cookie='f5_cspm=;expires='+d.toUTCString()+';path=/;'+';';setTimeout(f5_cspm.wait_perf_data,100);}}}}
+f5_cspm.go();}());</script>

@@ -1,0 +1,10 @@
+{
+ "etfs": 40,
+ "finished_at": "2027-01-02T09:00:11+00:00",
+ "latest_date": "2027-01-01",
+ "note": "",
+ "ok": true,
+ "rows": 49573,
+ "rows_added": 2,
+ "source": "AMFI NAVAll.txt (daily) and mfapi.in (history) for gold and silver ETFs"
+}

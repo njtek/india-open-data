@@ -1,0 +1,62 @@
+[
+ {
+  "fetched_at": "2026-12-21T09:39:19.853138+00:00",
+  "sha256": "646eaed4c03ec2512021449d7408d472dbf0487041368e0c1801a11f5f802668",
+  "file": "20261221T093919853138Z-646eaed4c03e.html",
+  "url": "https://www.rbi.org.in/Scripts/WSSView.aspx?Id=28958"
+ },
+ {
+  "fetched_at": "2026-12-22T10:59:11.278443+00:00",
+  "sha256": "08e5049abc32a3276543ef638ed2c55f915681d5fe5a2bd3291e57ead27e3dbf",
+  "file": "20261222T105911278443Z-08e5049abc32.html",
+  "url": "https://www.rbi.org.in/Scripts/WSSView.aspx?Id=28958"
+ },
+ {
+  "fetched_at": "2026-12-23T12:11:02.790468+00:00",
+  "sha256": "13a7730c5fbed68f1e7aff26b2183fc0df2ea63adda0ee98f37b6292ade0b7a7",
+  "file": "20261223T121102790468Z-13a7730c5fbe.html",
+  "url": "https://www.rbi.org.in/Scripts/WSSView.aspx?Id=28958"
+ },
+ {
+  "fetched_at": "2026-12-24T12:19:53.066751+00:00",
+  "sha256": "574aae854765c5b4303710bdeec48f5359752bb839f8c10b60dd332ea9914463",
+  "file": "20261224T121953066751Z-574aae854765.html",
+  "url": "https://www.rbi.org.in/Scripts/WSSView.aspx?Id=28958"
+ },
+ {
+  "fetched_at": "2026-12-26T05:07:39.361748+00:00",
+  "sha256": "0029d1a93e1dc6cafdaa3e89951ca710f1b2deefd98a893e6107b5076f03f54f",
+  "file": "20261226T050739361748Z-0029d1a93e1d.html",
+  "url": "https://www.rbi.org.in/Scripts/WSSView.aspx?Id=28958"
+ },
+ {
+  "fetched_at": "2026-12-28T05:07:12.398044+00:00",
+  "sha256": "6bc2be1ff3867120ec24e979a2feab8e60d721eae3bb11e574f785bec349688d",
+  "file": "20261228T050712398044Z-6bc2be1ff386.html",
+  "url": "https://www.rbi.org.in/Scripts/WSSView.aspx?Id=28958"
+ },
+ {
+  "fetched_at": "2026-12-29T05:07:39.756432+00:00",
+  "sha256": "43e94c9a5e65bb4af2c687f3b2b7eb32eba90f1a4344068fc6467259853f572e",
+  "file": "20261229T050739756432Z-43e94c9a5e65.html",
+  "url": "https://www.rbi.org.in/Scripts/WSSView.aspx?Id=28958"
+ },
+ {
+  "fetched_at": "2026-12-30T12:43:58.919095+00:00",
+  "sha256": "3fae24ad47b05100ecac978d0d1461d24dd72daf06f061082fdbe2199ab3f207",
+  "file": "20261230T124358919095Z-3fae24ad47b0.html",
+  "url": "https://www.rbi.org.in/Scripts/WSSView.aspx?Id=28958"
+ },
+ {
+  "fetched_at": "2026-12-31T12:59:17.736916+00:00",
+  "sha256": "4c28d238d445f09289f36b487cf6ca16348739b6afa820f740cefe0394776785",
+  "file": "20261231T125917736916Z-4c28d238d445.html",
+  "url": "https://www.rbi.org.in/Scripts/WSSView.aspx?Id=28958"
+ },
+ {
+  "fetched_at": "2027-01-01T13:00:35.969019+00:00",
+  "sha256": "4fdfeb162220c52f24c2b28351ea834ec4953b87568ca9cc32d89886a14b65b8",
+  "file": "20270101T130035969019Z-4fdfeb162220.html",
+  "url": "https://www.rbi.org.in/Scripts/WSSView.aspx?Id=28958"
+ }
+]

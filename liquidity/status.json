@@ -1,0 +1,33 @@
+{
+ "finished_at": "2027-01-02T12:06:00+00:00",
+ "ok": true,
+ "problems": [],
+ "records": {
+  "bulletin_seen": 83,
+  "cga_accounts": 61,
+  "forward_book": 9,
+  "fx_swap": 16,
+  "gsec_buyback": 36,
+  "gsec_calendar": 21,
+  "gsec_outstanding": 4,
+  "gsec_switch": 119,
+  "imf_forward_book": 220,
+  "market_borrowings": 768,
+  "mmo": 2775,
+  "money_balance_sheet": 222,
+  "money_money_stock": 110,
+  "money_reserve_money": 193,
+  "omo": 217,
+  "sdds_forward_book": 8,
+  "sdl_calendar": 2,
+  "sdl_notice": 1,
+  "sdl_outstanding": 1,
+  "sdl_result": 13,
+  "sdl_seen": 17,
+  "seen": 3230,
+  "tbill_calendar": 40,
+  "wss_rbi_balance": 222,
+  "wss_reserve_money": 193,
+  "wss_seen": 3252
+ }
+}

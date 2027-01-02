@@ -1,0 +1,16 @@
+{
+ "commodities": [
+  "Onion",
+  "Potato",
+  "Tomato"
+ ],
+ "finished_at": "2027-01-02T16:36:56+00:00",
+ "first_month": "2018-01",
+ "latest_month": "2026-11",
+ "note": "",
+ "ok": true,
+ "reports_left": 0,
+ "rows": 4815,
+ "rows_added": 0,
+ "source": "Agmarknet 2.0 market-wise monthly arrivals report (api.agmarknet.gov.in)"
+}

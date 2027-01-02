@@ -1,0 +1,57 @@
+{
+ "data": {
+  "institutional_sector": [
+   {
+    "institutional_code": 1,
+    "institutional_name": "Public Non-Financial Corporations"
+   },
+   {
+    "institutional_code": 2,
+    "institutional_name": "Private Non-Financial Corporations"
+   },
+   {
+    "institutional_code": 3,
+    "institutional_name": "Public Financial Corporations"
+   },
+   {
+    "institutional_code": 4,
+    "institutional_name": "Private Financial Corporations"
+   },
+   {
+    "institutional_code": 5,
+    "institutional_name": "General Government"
+   },
+   {
+    "institutional_code": 6,
+    "institutional_name": "Households Including NPISH"
+   },
+   {
+    "institutional_code": 11,
+    "institutional_name": "Total Consumption of Fixed Capital"
+   }
+  ],
+  "revision": [
+   {
+    "revision_code": 4,
+    "revision_name": "First Revised Estimates"
+   },
+   {
+    "revision_code": 8,
+    "revision_name": "Final Estimates"
+   }
+  ],
+  "year": [
+   {
+    "year": "2024-25"
+   },
+   {
+    "year": "2023-24"
+   },
+   {
+    "year": "2022-23"
+   }
+  ]
+ },
+ "msg": "Data fetched successfully",
+ "statusCode": true
+}

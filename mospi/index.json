@@ -1,0 +1,768 @@
+{
+ "api-cpi-getcpidata_128becad4f7e6f63.json": {
+  "endpoint": "/api/cpi/getCPIData",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2024",
+   "division_code": 0,
+   "limit": 100,
+   "series": "Current",
+   "year": "2025,2026"
+  },
+  "read_at": "2026-12-31T11:43:51+00:00",
+  "records": 2530
+ },
+ "api-cpi-getcpidata_a118bd015d357aba.json": {
+  "endpoint": "/api/cpi/getCPIData",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2024",
+   "limit": 100,
+   "series": "Current",
+   "state_code": 1,
+   "year": "2025,2026"
+  },
+  "read_at": "2026-12-31T11:42:35+00:00",
+  "records": 46092
+ },
+ "api-cpi-getcpiindex_0cec0a4d20dab3bf.json": {
+  "endpoint": "/api/cpi/getCPIIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "state_code": 99,
+   "year": 2023
+  },
+  "read_at": "2026-12-29T16:09:16+00:00",
+  "records": 1008
+ },
+ "api-cpi-getcpiindex_167627b166c3bd68.json": {
+  "endpoint": "/api/cpi/getCPIIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "group_code": 0,
+   "limit": 200,
+   "year": 2025
+  },
+  "read_at": "2026-12-31T11:18:35+00:00",
+  "records": 1332
+ },
+ "api-cpi-getcpiindex_36ef93e029bbf4c7.json": {
+  "endpoint": "/api/cpi/getCPIIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "state_code": 99,
+   "year": 2019
+  },
+  "read_at": "2026-12-29T16:08:10+00:00",
+  "records": 1008
+ },
+ "api-cpi-getcpiindex_503e11797e18452c.json": {
+  "endpoint": "/api/cpi/getCPIIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "state_code": 99,
+   "year": 2018
+  },
+  "read_at": "2026-12-29T16:07:53+00:00",
+  "records": 1008
+ },
+ "api-cpi-getcpiindex_530f5b8f4244bc1b.json": {
+  "endpoint": "/api/cpi/getCPIIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "state_code": 99,
+   "year": 2024
+  },
+  "read_at": "2026-12-29T16:09:33+00:00",
+  "records": 1008
+ },
+ "api-cpi-getcpiindex_5954b811b24df547.json": {
+  "endpoint": "/api/cpi/getCPIIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "state_code": 99,
+   "year": 2021
+  },
+  "read_at": "2026-12-29T16:08:44+00:00",
+  "records": 1008
+ },
+ "api-cpi-getcpiindex_5de18df3cd3285c7.json": {
+  "endpoint": "/api/cpi/getCPIIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "state_code": 99,
+   "year": 2022
+  },
+  "read_at": "2026-12-29T16:09:00+00:00",
+  "records": 1008
+ },
+ "api-cpi-getcpiindex_75d111cc9330ccda.json": {
+  "endpoint": "/api/cpi/getCPIIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "group_code": 0,
+   "limit": 200,
+   "year": 2024
+  },
+  "read_at": "2026-12-29T16:10:29+00:00",
+  "records": 1332
+ },
+ "api-cpi-getcpiindex_76566728b290ce11.json": {
+  "endpoint": "/api/cpi/getCPIIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "state_code": 99,
+   "year": 2017
+  },
+  "read_at": "2026-12-29T16:07:36+00:00",
+  "records": 1008
+ },
+ "api-cpi-getcpiindex_7bfffeb42731fb72.json": {
+  "endpoint": "/api/cpi/getCPIIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "state_code": 99,
+   "year": 2020
+  },
+  "read_at": "2026-12-29T16:08:27+00:00",
+  "records": 1008
+ },
+ "api-cpi-getcpiindex_a65d3e2efacb61ef.json": {
+  "endpoint": "/api/cpi/getCPIIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "state_code": 99,
+   "year": 2015
+  },
+  "read_at": "2026-12-29T16:06:59+00:00",
+  "records": 1008
+ },
+ "api-cpi-getcpiindex_d250d57fe3945123.json": {
+  "endpoint": "/api/cpi/getCPIIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "group_code": 0,
+   "limit": 200,
+   "year": 2023
+  },
+  "read_at": "2026-12-29T16:10:10+00:00",
+  "records": 1332
+ },
+ "api-cpi-getcpiindex_d746fa18bb41c1db.json": {
+  "endpoint": "/api/cpi/getCPIIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "state_code": 99,
+   "year": 2016
+  },
+  "read_at": "2026-12-29T16:07:16+00:00",
+  "records": 1008
+ },
+ "api-cpi-getcpiindex_f671b05765d19b4e.json": {
+  "endpoint": "/api/cpi/getCPIIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "state_code": 99,
+   "year": 2025
+  },
+  "read_at": "2026-12-31T11:18:14+00:00",
+  "records": 1008
+ },
+ "api-cpi-getitemindex_0b8bbb7e5b831542.json": {
+  "endpoint": "/api/cpi/getItemIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "year": 2023
+  },
+  "read_at": "2026-12-29T16:11:42+00:00",
+  "records": 3588
+ },
+ "api-cpi-getitemindex_444b7a807301c72c.json": {
+  "endpoint": "/api/cpi/getItemIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "year": 2019
+  },
+  "read_at": "2026-12-30T14:00:08+00:00",
+  "records": 3588
+ },
+ "api-cpi-getitemindex_4e4d4ab140e1e373.json": {
+  "endpoint": "/api/cpi/getItemIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "year": 2025
+  },
+  "read_at": "2026-12-31T11:19:26+00:00",
+  "records": 3588
+ },
+ "api-cpi-getitemindex_57697999ff58489d.json": {
+  "endpoint": "/api/cpi/getItemIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "year": 2018
+  },
+  "read_at": "2026-12-30T13:59:17+00:00",
+  "records": 3588
+ },
+ "api-cpi-getitemindex_67affdb05c734574.json": {
+  "endpoint": "/api/cpi/getItemIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "year": 2021
+  },
+  "read_at": "2026-12-30T14:01:37+00:00",
+  "records": 3588
+ },
+ "api-cpi-getitemindex_711ddb7cc834d37b.json": {
+  "endpoint": "/api/cpi/getItemIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "year": 2015
+  },
+  "read_at": "2026-12-30T13:56:46+00:00",
+  "records": 3588
+ },
+ "api-cpi-getitemindex_9545c159a9f788c3.json": {
+  "endpoint": "/api/cpi/getItemIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "year": 2020
+  },
+  "read_at": "2026-12-30T14:00:46+00:00",
+  "records": 2691
+ },
+ "api-cpi-getitemindex_960711175f2e63e8.json": {
+  "endpoint": "/api/cpi/getItemIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "year": 2022
+  },
+  "read_at": "2026-12-30T14:02:29+00:00",
+  "records": 3588
+ },
+ "api-cpi-getitemindex_d9fb4a3d81217051.json": {
+  "endpoint": "/api/cpi/getItemIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "year": 2024
+  },
+  "read_at": "2026-12-29T16:12:31+00:00",
+  "records": 3588
+ },
+ "api-cpi-getitemindex_fa0932428a6d8200.json": {
+  "endpoint": "/api/cpi/getItemIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "year": 2017
+  },
+  "read_at": "2026-12-30T13:58:27+00:00",
+  "records": 3588
+ },
+ "api-cpi-getitemindex_fd06419911401282.json": {
+  "endpoint": "/api/cpi/getItemIndex",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2012",
+   "limit": 200,
+   "year": 2016
+  },
+  "read_at": "2026-12-30T13:57:37+00:00",
+  "records": 3588
+ },
+ "api-wpi-getwpirecords_0193d3db1ff8058d.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2004-05",
+   "limit": 200,
+   "year": 2013
+  },
+  "read_at": "2026-12-31T12:37:21+00:00",
+  "records": 9564
+ },
+ "api-wpi-getwpirecords_07bf12d4e5f2198c.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2004-05",
+   "limit": 200,
+   "year": 2009
+  },
+  "read_at": "2026-12-31T12:27:16+00:00",
+  "records": 9564
+ },
+ "api-wpi-getwpirecords_08a49a9857680124.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2011-12",
+   "limit": 200,
+   "year": 2012
+  },
+  "read_at": "2026-12-31T12:44:32+00:00",
+  "records": 7821
+ },
+ "api-wpi-getwpirecords_1567db6ee2944f2b.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2011-12",
+   "limit": 200,
+   "year": 2020
+  },
+  "read_at": "2026-12-30T03:41:08+00:00",
+  "records": 10428
+ },
+ "api-wpi-getwpirecords_1c59a9ca3a7bc92a.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2011-12",
+   "limit": 200,
+   "year": 2023
+  },
+  "read_at": "2026-12-30T03:48:57+00:00",
+  "records": 10428
+ },
+ "api-wpi-getwpirecords_28c0c3ca7375e7bc.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "1993-94",
+   "limit": 200,
+   "year": 2000
+  },
+  "read_at": "2026-12-31T12:05:42+00:00",
+  "records": 6492
+ },
+ "api-wpi-getwpirecords_309801ac55833e91.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "1993-94",
+   "limit": 200,
+   "year": 1996
+  },
+  "read_at": "2026-12-31T11:58:43+00:00",
+  "records": 6492
+ },
+ "api-wpi-getwpirecords_3f20539bf1936d8f.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2004-05",
+   "limit": 200,
+   "year": 2005
+  },
+  "read_at": "2026-12-31T12:17:03+00:00",
+  "records": 9564
+ },
+ "api-wpi-getwpirecords_40a74400b3fdc9af.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2011-12",
+   "limit": 200,
+   "year": 2022
+  },
+  "read_at": "2026-12-30T03:46:20+00:00",
+  "records": 10428
+ },
+ "api-wpi-getwpirecords_4242f3bb9843397c.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "limit": 200,
+   "year": 2026
+  },
+  "read_at": "2026-12-31T11:50:58+00:00",
+  "records": 12507
+ },
+ "api-wpi-getwpirecords_536327642c58cef5.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2004-05",
+   "limit": 200,
+   "year": 2014
+  },
+  "read_at": "2026-12-31T12:39:53+00:00",
+  "records": 9564
+ },
+ "api-wpi-getwpirecords_66c2c529149d256d.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2011-12",
+   "limit": 200,
+   "year": 2019
+  },
+  "read_at": "2026-12-30T03:38:33+00:00",
+  "records": 10428
+ },
+ "api-wpi-getwpirecords_71b36d1d5ef18d07.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2004-05",
+   "limit": 200,
+   "year": 2006
+  },
+  "read_at": "2026-12-31T12:19:38+00:00",
+  "records": 9564
+ },
+ "api-wpi-getwpirecords_73b4b2d9435622ae.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "limit": 200,
+   "year": 2024
+  },
+  "read_at": "2026-12-29T16:44:45+00:00",
+  "records": 13644
+ },
+ "api-wpi-getwpirecords_74504e3ee8c5d249.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "1993-94",
+   "limit": 200,
+   "year": 2002
+  },
+  "read_at": "2026-12-31T12:09:13+00:00",
+  "records": 6492
+ },
+ "api-wpi-getwpirecords_777626637b77c529.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2011-12",
+   "limit": 200,
+   "year": 2015
+  },
+  "read_at": "2026-12-30T03:28:04+00:00",
+  "records": 10428
+ },
+ "api-wpi-getwpirecords_779cdf9bc7ae3035.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2004-05",
+   "limit": 200,
+   "year": 2015
+  },
+  "read_at": "2026-12-31T12:42:26+00:00",
+  "records": 9564
+ },
+ "api-wpi-getwpirecords_8214f77ab6f41885.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2011-12",
+   "limit": 200,
+   "year": 2018
+  },
+  "read_at": "2026-12-30T03:35:58+00:00",
+  "records": 10428
+ },
+ "api-wpi-getwpirecords_83a261281b4a3837.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "1993-94",
+   "limit": 200,
+   "year": 2005
+  },
+  "read_at": "2026-12-31T12:14:28+00:00",
+  "records": 6492
+ },
+ "api-wpi-getwpirecords_83df37bd28b35211.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "1993-94",
+   "limit": 200,
+   "year": 2003
+  },
+  "read_at": "2026-12-31T12:10:58+00:00",
+  "records": 6492
+ },
+ "api-wpi-getwpirecords_86a6bb297c3e8b12.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "limit": 200,
+   "year": 2025
+  },
+  "read_at": "2026-12-31T11:47:32+00:00",
+  "records": 13644
+ },
+ "api-wpi-getwpirecords_901a04b50cf1b64c.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "1993-94",
+   "limit": 200,
+   "year": 1997
+  },
+  "read_at": "2026-12-31T12:00:27+00:00",
+  "records": 6492
+ },
+ "api-wpi-getwpirecords_958e356d4ffea1ea.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "1993-94",
+   "limit": 200,
+   "year": 1998
+  },
+  "read_at": "2026-12-31T12:02:13+00:00",
+  "records": 6492
+ },
+ "api-wpi-getwpirecords_9669d6549aad1ab2.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2011-12",
+   "limit": 200,
+   "year": 2017
+  },
+  "read_at": "2026-12-30T03:33:21+00:00",
+  "records": 10428
+ },
+ "api-wpi-getwpirecords_971d1fa36e214377.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "1993-94",
+   "limit": 200,
+   "year": 2001
+  },
+  "read_at": "2026-12-31T12:07:28+00:00",
+  "records": 6492
+ },
+ "api-wpi-getwpirecords_9aa2921c817459cb.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2011-12",
+   "limit": 200,
+   "year": 2016
+  },
+  "read_at": "2026-12-30T03:30:42+00:00",
+  "records": 10428
+ },
+ "api-wpi-getwpirecords_9bff7784e2280bb2.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "1993-94",
+   "limit": 200,
+   "year": 2004
+  },
+  "read_at": "2026-12-31T12:12:43+00:00",
+  "records": 6492
+ },
+ "api-wpi-getwpirecords_9d113b1e14204313.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2004-05",
+   "limit": 200,
+   "year": 2010
+  },
+  "read_at": "2026-12-31T12:29:46+00:00",
+  "records": 9564
+ },
+ "api-wpi-getwpirecords_9efe4ab096ef8e4a.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2004-05",
+   "limit": 200,
+   "year": 2008
+  },
+  "read_at": "2026-12-31T12:24:43+00:00",
+  "records": 9564
+ },
+ "api-wpi-getwpirecords_ac4cfe5dcbdd4e11.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2011-12",
+   "limit": 200,
+   "year": 2021
+  },
+  "read_at": "2026-12-30T03:43:44+00:00",
+  "records": 10428
+ },
+ "api-wpi-getwpirecords_ac830b57e2bca765.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2004-05",
+   "limit": 200,
+   "year": 2007
+  },
+  "read_at": "2026-12-31T12:22:11+00:00",
+  "records": 9564
+ },
+ "api-wpi-getwpirecords_ba06a4a2497bbcd0.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2011-12",
+   "limit": 200,
+   "year": 2014
+  },
+  "read_at": "2026-12-31T12:50:11+00:00",
+  "records": 10428
+ },
+ "api-wpi-getwpirecords_c1622f3a794b7ea5.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2022-23",
+   "limit": 200,
+   "year": 2023
+  },
+  "read_at": "2026-12-30T03:56:38+00:00",
+  "records": 10233
+ },
+ "api-wpi-getwpirecords_c92ef505db877c7e.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "1993-94",
+   "limit": 200,
+   "year": 1999
+  },
+  "read_at": "2026-12-31T12:03:58+00:00",
+  "records": 6492
+ },
+ "api-wpi-getwpirecords_ca904a0ac72e5eff.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2004-05",
+   "limit": 200,
+   "year": 2012
+  },
+  "read_at": "2026-12-31T12:34:50+00:00",
+  "records": 9564
+ },
+ "api-wpi-getwpirecords_cf7535353dea9128.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2011-12",
+   "limit": 200,
+   "year": 2025
+  },
+  "read_at": "2026-12-31T11:53:45+00:00",
+  "records": 10428
+ },
+ "api-wpi-getwpirecords_d02d2a35a9a010b9.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "1993-94",
+   "limit": 200,
+   "year": 1995
+  },
+  "read_at": "2026-12-31T11:56:58+00:00",
+  "records": 6492
+ },
+ "api-wpi-getwpirecords_d3e2c759fa653220.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2011-12",
+   "limit": 200,
+   "year": 2013
+  },
+  "read_at": "2026-12-31T12:47:23+00:00",
+  "records": 10428
+ },
+ "api-wpi-getwpirecords_d712c9578f29211d.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "1993-94",
+   "limit": 200,
+   "year": 1994
+  },
+  "read_at": "2026-12-31T11:55:12+00:00",
+  "records": 4869
+ },
+ "api-wpi-getwpirecords_d8fc71cebde5732f.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2004-05",
+   "limit": 200,
+   "year": 2011
+  },
+  "read_at": "2026-12-31T12:32:19+00:00",
+  "records": 9564
+ },
+ "api-wpi-getwpirecords_e7640051fdd8972a.json": {
+  "endpoint": "/api/wpi/getWpiRecords",
+  "query": {
+   "Format": "JSON",
+   "base_year": "2011-12",
+   "limit": 200,
+   "year": 2024
+  },
+  "read_at": "2026-12-30T03:51:29+00:00",
+  "records": 10428
+ }
+}

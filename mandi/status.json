@@ -1,0 +1,12 @@
+{
+ "commodity_days": 3303,
+ "finished_at": "2027-01-02T20:14:54+00:00",
+ "note": "",
+ "ok": true,
+ "records_read": 16066,
+ "records_total": 16066,
+ "rows_added_by_date": {
+  "2027-01-02": 1786
+ },
+ "source": "data.gov.in resource 9ef84268-d588-465a-a308-a864a43d0070 (Agmarknet)"
+}

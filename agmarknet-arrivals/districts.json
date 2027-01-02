@@ -1,0 +1,296 @@
+{
+ "Onion": {
+  "chosen_from": [
+   "2026-11"
+  ],
+  "districts": [
+   {
+    "district": 361,
+    "name": "Nashik",
+    "state": 20,
+    "tonnes": 284074.9
+   },
+   {
+    "district": 308,
+    "name": "Indore",
+    "state": 19,
+    "tonnes": 238794.3
+   },
+   {
+    "district": 338,
+    "name": "Ahilyanagar",
+    "state": 20,
+    "tonnes": 199644.1
+   },
+   {
+    "district": 243,
+    "name": "Bengaluru",
+    "state": 16,
+    "tonnes": 195431.6
+   },
+   {
+    "district": 369,
+    "name": "Solapur",
+    "state": 20,
+    "tonnes": 110673.5
+   },
+   {
+    "district": 364,
+    "name": "Pune",
+    "state": 20,
+    "tonnes": 101905.3
+   },
+   {
+    "district": 328,
+    "name": "Shajapur",
+    "state": 19,
+    "tonnes": 79499.6
+   },
+   {
+    "district": 137,
+    "name": "Bhavnagar",
+    "state": 11,
+    "tonnes": 74150.7
+   },
+   {
+    "district": 322,
+    "name": "Ratlam",
+    "state": 19,
+    "tonnes": 67616.9
+   },
+   {
+    "district": 476,
+    "name": "Alwar",
+    "state": 29,
+    "tonnes": 60893.0
+   },
+   {
+    "district": 566,
+    "name": "Hyderabad",
+    "state": 32,
+    "tonnes": 60422.0
+   },
+   {
+    "district": 470,
+    "name": "Patiala",
+    "state": 28,
+    "tonnes": 53895.2
+   },
+   {
+    "district": 346,
+    "name": "Chattrapati Sambhajinagar",
+    "state": 20,
+    "tonnes": 45872.6
+   },
+   {
+    "district": 356,
+    "name": "Mumbai",
+    "state": 20,
+    "tonnes": 44092.4
+   },
+   {
+    "district": 302,
+    "name": "Dhar",
+    "state": 19,
+    "tonnes": 43647.1
+   }
+  ],
+  "id": 23
+ },
+ "Potato": {
+  "chosen_from": [
+   "2026-11"
+  ],
+  "districts": [
+   {
+    "district": 600,
+    "name": "Barabanki",
+    "state": 34,
+    "tonnes": 274721.8
+   },
+   {
+    "district": 625,
+    "name": "Kannuj",
+    "state": 34,
+    "tonnes": 214323.9
+   },
+   {
+    "district": 586,
+    "name": "Agra",
+    "state": 34,
+    "tonnes": 143481.6
+   },
+   {
+    "district": 611,
+    "name": "Farukhabad",
+    "state": 34,
+    "tonnes": 128736.2
+   },
+   {
+    "district": 626,
+    "name": "Kanpur",
+    "state": 34,
+    "tonnes": 121106.9
+   },
+   {
+    "district": 613,
+    "name": "Firozabad",
+    "state": 34,
+    "tonnes": 117662.3
+   },
+   {
+    "district": 621,
+    "name": "Hathras",
+    "state": 34,
+    "tonnes": 116853.8
+   },
+   {
+    "district": 637,
+    "name": "Mainpuri",
+    "state": 34,
+    "tonnes": 105249.7
+   },
+   {
+    "district": 610,
+    "name": "Etawah",
+    "state": 34,
+    "tonnes": 85160.7
+   },
+   {
+    "district": 594,
+    "name": "Badaun",
+    "state": 34,
+    "tonnes": 81124.6
+   },
+   {
+    "district": 243,
+    "name": "Bengaluru",
+    "state": 16,
+    "tonnes": 59786.9
+   },
+   {
+    "district": 414,
+    "name": "Delhi",
+    "state": 25,
+    "tonnes": 59031.1
+   },
+   {
+    "district": 175,
+    "name": "Kurukshetra",
+    "state": 12,
+    "tonnes": 50422.6
+   },
+   {
+    "district": 356,
+    "name": "Mumbai",
+    "state": 20,
+    "tonnes": 47783.4
+   },
+   {
+    "district": 650,
+    "name": "Sambhal",
+    "state": 34,
+    "tonnes": 47004.3
+   }
+  ],
+  "id": 24
+ },
+ "Tomato": {
+  "chosen_from": [
+   "2026-11"
+  ],
+  "districts": [
+   {
+    "district": 361,
+    "name": "Nashik",
+    "state": 20,
+    "tonnes": 126463.1
+   },
+   {
+    "district": 258,
+    "name": "Kolar",
+    "state": 16,
+    "tonnes": 84780.2
+   },
+   {
+    "district": 566,
+    "name": "Hyderabad",
+    "state": 32,
+    "tonnes": 38236.5
+   },
+   {
+    "district": 470,
+    "name": "Patiala",
+    "state": 28,
+    "tonnes": 32905.2
+   },
+   {
+    "district": 414,
+    "name": "Delhi",
+    "state": 25,
+    "tonnes": 27168.3
+   },
+   {
+    "district": 364,
+    "name": "Pune",
+    "state": 20,
+    "tonnes": 26517.9
+   },
+   {
+    "district": 709,
+    "name": "Annamayya",
+    "state": 2,
+    "tonnes": 20324.8
+   },
+   {
+    "district": 284,
+    "name": "Thiruvananthapuram",
+    "state": 17,
+    "tonnes": 18968.3
+   },
+   {
+    "district": 159,
+    "name": "Surat",
+    "state": 11,
+    "tonnes": 16787.0
+   },
+   {
+    "district": 590,
+    "name": "Amroha",
+    "state": 34,
+    "tonnes": 15995.0
+   },
+   {
+    "district": 131,
+    "name": "Ahmedabad",
+    "state": 11,
+    "tonnes": 15250.3
+   },
+   {
+    "district": 157,
+    "name": "Rajkot",
+    "state": 11,
+    "tonnes": 13128.3
+   },
+   {
+    "district": 726,
+    "name": "Chikkaballapur",
+    "state": 16,
+    "tonnes": 11636.3
+   },
+   {
+    "district": 498,
+    "name": "Jaipur",
+    "state": 29,
+    "tonnes": 10673.8
+   },
+   {
+    "district": 417,
+    "name": "Bargarh",
+    "state": 26,
+    "tonnes": 10640.2
+   }
+  ],
+  "id": 65
+ }
+}

@@ -1,0 +1,1596 @@
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+
+    <title>Notifications | Official Website of Reserve Bank of India </title>
+    <meta name="description" content="Notifications - Reserve Bank of India" />
+    <meta name="keyword" content="RBI Notifications" />
+
+    <meta name="author " content="Reserve Bank of India" />
+    <meta name="viewport" content="width=device-width" />
+    <script type="text/javascript" src="/js/libs/modernizr-2.5.3.min.js"></script>
+
+</head>
+<body onload="SetTreeStyles()">
+    <form method="post" action="./NotificationUser.aspx?Id=13782&amp;Mode=0" id="form1">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="/wEPDwUKLTkyNjU3NzAzN2RkQgmRo0318k5Gfq5w5ECYQ/xrQnCXX1ezt/NyS1ZhOjA=" />
+
+<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="B1534F13" />
+<input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="/wEdAAz0n+dkB8EzeBIbNmzUJUV2lK+XrsQEVyjeDxQ0A4GYXFBwzdjZXczwplb2HKGyLlrNyH2BRDHW7ZJm+s8yUnNgi6wX7g7V+51d5y/uZ409MaU74zTCJ05u4w6h9ODXzwxkOnLtYme9ze2BdjTwJgskP6t93AkC4GhUEhJREhdaXBugERoe+4YdP6+Dm7i9UwLINzYr5zRLekLCkqLwgivbfcX9ZaEV78oETjPwNTvjRyaLpyghhgB3dOM81YQT2c/gumm1K6hTqwRBA59047MMjBc6ytv97yCmsAnJv+j67A==" />
+        <input type="hidden" name="hdnYear" id="hdnYear" />
+        <input type="hidden" name="hdnMonth" id="hdnMonth" value="0" />
+        
+<link href="/JQuery/css/jquery-ui-1.8.18.custom2.css" rel="stylesheet" type="text/css" />
+<link href="/includes/print.css" rel="stylesheet" media="print" type="text/css" />
+
+<link href="/Styles/960.css?v=1.0" rel="stylesheet" type="text/css" />
+<link href="/Includes1/rbi.css?v=5.0" rel="Stylesheet" type="text/css" />
+<script type="text/javascript" src="/js/libs/jquery.min.js"></script>
+<script type="text/javascript" src="/JQuery/ui/jquery.ui.revampRBI.js"></script>
+<script type="text/javascript" src="/js/ImgSaveDisable.js"></script>
+
+<script type="text/javascript">
+  
+//Redirect to mobile site start
+    function detectmob() {
+        if (screen.width <= 599 || screen.Height <= 975) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    if (detectmob()) {
+       window.location.href = "https://m.rbi.org.in" + window.location.pathname;
+		
+       
+    }
+
+	//Redirect to mobile site End
+    $(document).ready(function () {
+        Search();
+	SearchLastUpdateDate(); //Fetch Last Date Page
+    });
+
+
+
+  // Fetch Last Date Page
+
+    function SearchLastUpdateDate() {
+        var strFilterComments = new RegExp("^[a-zA-Z0-9 =_:.&?'%,()-–]+$");
+	var url=window.location.href;
+	if(url.indexOf("WSSViewDetail.aspx")>0 || url.indexOf("PublicationReportDetails.aspx")>0)
+	{
+		url=url.substring(url,url.indexOf("?"));
+	}
+        var param = { keyWord1: url.slice(url.lastIndexOf('/') + 1) };
+	param.keyWord1=param.keyWord1.replaceAll("%20"," ");
+	if(param.keyWord1.indexOf("#")>0)
+	{
+		param.keyWord1=param.keyWord1.substring(param.keyWord1,param.keyWord1.indexOf("#"));
+	}
+        if (!strFilterComments.test(param.keyWord1)) {            
+            return false;
+        }
+        else {
+            $.ajax({
+                url: "/Home.aspx/GetLastUpdateDate_new",
+                data: JSON.stringify(param),
+                dataType: "json",
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                dataFilter: function (data) { return data; },
+                success: function (data) {
+                    if (data.d.length > 0) {
+                        $('#lblGetLastUpdateDate').text(data.d);
+                    }
+                    else {
+                        response([{ label: "No results found", value: ""}]);
+                    }
+                },
+                error: function (XMLHttpRequest, textStatus, errorThrown) {
+                }
+            });
+
+        }
+    }
+    // Fetch Last Date Page
+
+
+
+    function Search() {
+        highlightTextAutocomplete();
+        $(".autoSuggest").autocomplete({
+
+
+            source: function (request, response) {
+                var param = { keyWord: document.getElementById('txtSearch').value };
+
+                $.ajax({
+                    url: "/Home.aspx/GetKeywords",
+                    data: JSON.stringify(param),
+                    dataType: "json",
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    dataFilter: function (data) { return data; },
+                    success: function (data) {
+
+                        if (data.d.length > 0) {
+                            response($.map(data.d, function (item) {
+                                return {
+                                    value: RemoveSpecialChars(item)
+
+                                }
+                            }))
+                        }
+                        else {
+                            response([{ label: "No results found", value: ""}]);
+                        }
+                    },
+                    error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        alert(textStatus);
+                    }
+                });
+            },
+
+            
+            minLength: 3
+
+        });
+    }
+
+    function highlightTextAutocomplete() {
+
+        var oldFn = $.ui.autocomplete.prototype._renderItem;
+
+        $.ui.autocomplete.prototype._renderItem = function (ul, item) {
+
+            var t = String(item.value).replace(
+                new RegExp(this.term, "gi"),
+                "<span class='ui-state-highlight'>$&</span>");
+            if (item.value != "") {
+                return $("<li class='borderAutocomplete'></li>")
+                  .data("item.autocomplete", item)
+                  .append("<a role='link'>" + t + "</a>")
+                  .appendTo(ul);
+            }
+
+            else {
+                return $("<li></li>")
+                  .data("item.autocomplete", item)
+                  .append("")
+                  .appendTo(ul);
+            }
+        };
+    }
+
+
+    function RemoveSpecialChars(inputText) {
+        var filteredString = inputText.replace(/[\*\^\'\!\@\$\.\#\(\)\-\?\<\>\;\"\&\+\{\}\:]/g, '');
+        
+        return filteredString;
+    }
+    
+
+    function LoadSearchData(id, key) {
+        if (id == "txtSearch") {
+            if (key == 13) {
+                validateSearchText();
+                return false;
+            }
+        }
+        else validateSearchText();
+        return true;
+    }
+    function validateSearchText() {
+        if (validation()) {
+            var strloc = new String(document.location.href.toString());
+            if (strloc.indexOf("SearchResults.aspx") == -1) {//             
+                window.open("/scripts/SearchResults.aspx?search=" + document.getElementById("txtSearch").value,"_self");
+            }
+            else window.open("/scripts/SearchResults.aspx?search=" + document.getElementById("txtSearch").value,"_self");
+        }
+    }
+    function validation() {
+        strSearch = trim(document.getElementById('txtSearch').value);
+        if (strSearch == "") { alert('Please enter the search text'); return false; }
+        else {
+           
+            var strFilterChars = new RegExp("^[0-9a-zA-Z ]*$");
+            if (!strFilterChars.test(strSearch)) { alert("Please remove special characters from search text"); return false; }
+        }
+        return true;
+    }
+    function trim(value) {
+        value = value.replace(/^\s+/, '');
+        value = value.replace(/\s+$/, '');
+        return value;
+    }
+
+</script>
+
+    <style type="text/css">
+    .blink_msm1 
+{
+    -webkit-animation-name: blinker;
+    -webkit-animation-duration: 3s;
+    -webkit-animation-timing-function: linear;
+    -webkit-animation-iteration-count: infinite;
+
+    -moz-animation-name: blinker;
+    -moz-animation-duration: 3s;
+    -moz-animation-timing-function: linear;
+    -moz-animation-iteration-count: infinite;
+
+    animation-name: blinker;
+    animation-duration: 3s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+@-moz-keyframes blinker {  
+    0% { opacity: 1.0; }
+    50% { opacity: 0.0; }
+    100% { opacity: 1.0; }
+}
+
+@-webkit-keyframes blinker {  
+    0% { opacity: 1.0; }
+    50% { opacity: 0.0; }
+    100% { opacity: 1.0; }
+}
+
+@keyframes blinker {  
+    0% { opacity: 1.0; }
+    50% { opacity: 0.0; }
+    100% { opacity: 1.0; }
+}
+
+.blink_NewWebsite {
+        animation:blinker 1.5s linear 3;
+        color:blue;
+        font-size:1.5em;
+        margin-bottom:0px;
+        }
+    @keyframes blinker
+    {
+        50%{
+            opacity:0;
+        }
+    }
+
+.sr-only {
+position: absolute;
+left: -9999px;
+}
+</style>
+<div class="top_setting">
+    <div class="container_12">
+        <div class="grid_5 top_settings">
+            <a href="#mainsection">Skip to main content </a>
+        </div>
+        <div id="UsrFontCntr_tblThemes" style="float: right" class="grid_4 prefix_3 top_settings">
+            <ul style="margin:0px; padding:0px;">
+               <li class="fonts"> 
+                <a id="UsrFontCntr_LinkBtnSpace" role="button" title="Increase Letter Spacing" href="javascript:__doPostBack(&#39;UsrFontCntr$LinkBtnSpace&#39;,&#39;&#39;)"><img src="/images/letspace.png" alt="Increase Letter Spacing" />
+                                <span id="UsrFontCntr_spanBtnSpace" class="sr-only">Not Pressed</span></a>                                
+            </li>
+
+            <li class="fonts">
+                <a id="UsrFontCntr_LinkBtnFontIncrease" role="button" title="Increase Font Size" href="javascript:__doPostBack(&#39;UsrFontCntr$LinkBtnFontIncrease&#39;,&#39;&#39;)"><img src="/images/font-increase.gif" alt="Increase Font Size" />
+                    
+                </a>
+            </li>
+            <li class="fonts">
+                <a id="UsrFontCntr_LinkBtnFontRegular" role="button" title="Regular Font Size" href="javascript:__doPostBack(&#39;UsrFontCntr$LinkBtnFontRegular&#39;,&#39;&#39;)"><img src="/images/font-reset.gif" alt="Regular Font Size" />
+                    
+                </a>
+            </li>
+            <li class="fonts">
+                <a id="UsrFontCntr_LinkBtnFontDecrease" role="button" title="Decrease Font Size" href="javascript:__doPostBack(&#39;UsrFontCntr$LinkBtnFontDecrease&#39;,&#39;&#39;)"><img src="/images/font-decrease.gif" alt="Decrease Font Size" />
+                    
+                </a>
+            </li></ul>
+		<ul style="margin:0px;padding:0px;">
+            <li class="black">
+                <a id="UsrFontCntr_LinkBtnAccessibilty" role="button" title="Apply Dark Theme" href="javascript:__doPostBack(&#39;UsrFontCntr$LinkBtnAccessibilty&#39;,&#39;&#39;)"><img src="/images/dark-theme.gif" alt="Apply Dark Theme" />
+                    
+                </a>
+            </li>
+            <li class="white">
+                <a id="UsrFontCntr_LinkBtnUndoAccessibilty" role="button" title="Apply Normal Theme" href="javascript:__doPostBack(&#39;UsrFontCntr$LinkBtnUndoAccessibilty&#39;,&#39;&#39;)"><img src="/images/bright-theme.gif" alt="Apply Normal Theme" />
+                     
+                </a>
+            </li>
+            <li class="white">
+            <a id="UsrFontCntr_LinkBtnGreyScale" role="button" title="Apply Grey Theme" href="javascript:__doPostBack(&#39;UsrFontCntr$LinkBtnGreyScale&#39;,&#39;&#39;)"><img src="/images/graytheme.gif" alt="Apply Grey Theme" />
+                                
+                                </a></li>
+
+            </ul>
+		<div>
+		     <a href="#" onclick="javascript:window.print();" id="A1" title="Print This Page" style="text-decoration:none;" >
+                <img src="/images/print-icon.png" alt="Print this page" class="print" />
+		</a></div>
+            <div style="float: right">
+                <label style="margin-right: 6px;">
+                    Change Language</label>
+			
+			<a href="#" onclick="SetLink();" class="link1" title="Change language to Hindi">हिंदी</a>
+			</div>
+                   
+        </div>
+        <div class="clearfix">
+        </div>
+    </div>
+   
+</div>
+<div class="container_12">
+    <div class="grid_4" role="banner">
+        <div class="logo">
+            <a href="/home.aspx" >
+                <img src="/images/rbi-company-logo.jpg" alt="Logo of Official website of Reserve Bank of India" /></a></div>
+    </div>
+    <div class="grid_5" align="right" role="search" style="float: right">
+        <label for="searchbox" class="search_label">
+            Search the Website</label>
+        <input name="UsrFontCntr$txtSearch" type="text" maxlength="103" id="txtSearch" class="search_box autoSuggest" title="Search the Website" aria-label="Search the Website" onkeydown="return LoadSearchData(&#39;txtSearch&#39;,event.keyCode);" placeHolder="Search" />
+        <button id="btnSearch" onclick="return LoadSearchData('btnSearch',event.keyCode);"
+            type="button" class="search_button">
+            Search</button>
+    </div>
+	<div class="grid_2" align="CENTER" role="" style="float: right">
+        <div class="logo" >
+           
+            <img src="../images/BBBP_Logo_4.png" alt="Beti Bachao Beti Padhao Logo" style="width:47%;">
+        </div>
+    	</div>
+    <div class="clearfix">
+    </div>
+</div>
+<!--  NAVIGATION START-->
+<nav role="navigation" aria-label="Main">
+       <div class="menu"><div class="centermenu">
+<ul class="menu">
+  <li><a href="https://rbi.org.in/home.aspx">Home</a></li>
+<li><a href="#" aria-expanded="false" role="button" aria-controls="Ab-Sub1">About Us ▼</a>
+ <ul class="submenu1" id="Ab-Sub1" >
+	 <li><a href="/scripts/AboutUsDisplay.aspx">About Us</a></li>
+     <li><a href="#" aria-expanded="false" role="button" aria-controls="Ab-org">Organisation & Functions <span aria-hidden="true">▶</span></a>
+		 <ul class="submenu1" id="Ab-org">             
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=OrganizationStructure.htm">Organisation Structure</a></li>
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=Depts.htm">Departments</a></li>
+            <li><a href="Regionaloffices.aspx">Offices</a></li>
+			<li><a href="#" aria-expanded="false" role="button" aria-controls="Ab-tra">Training Establishment <span aria-hidden="true">▶</span></a>                
+				<ul class="submenu1" id="Ab-tra">
+                    <li ><a href="https://cab.rbi.org.in" target="_blank" id="CBOverview">College of Agricultural Banking</a></li>
+                    <li ><a href="/scripts/rbsc.aspx" id="CBNotifications">Reserve Bank Staff College</a></li>
+					<li ><a href="https://cos.rbi.org.in/" id="CBSupervisors">College of Supervisors</a></li>
+                </ul>
+            </li>
+            <li><a href="/scripts/OccasionalPublications.aspx?head=RBI%27s%20Functions%20and%20Working">RBI's Functions and Working</a></li>
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=PastGovernors.htm">Governors</a></li>
+			<li><a href="/scripts/AboutUsDisplay.aspx?pg=deputygovernors.htm">Deputy Governors</a></li>
+			<li><a href="/scripts/AboutUsDisplay.aspx?pg=ExecutiveDirectors.htm">Executive Directors</a></li>
+        </ul>		
+	 </li>
+<li><a href="AboutUsDisplay.aspx?pg=MediaKit.htm">Media Kit</a></li>
+	 <li><a href="CommunicationPolicy.aspx">Communication Policy of RBI</a></li>
+	
+     <li>
+        <a href="#" aria-expanded="false" role="button" aria-controls="Ab-soi">Sources of Information <span aria-hidden="true">▶</span></a>
+        <ul class="submenu1" id="Ab-soi">
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=AllPublications.htm#AP">Annual Publications</a></li>
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=AllPublications.htm#HP">Half-yearly Publications</a></li>
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=AllPublications.htm#QP">Quarterly Publications</a></li>
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=AllPublications.htm#MP">Monthly Publications</a></li>
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=AllPublications.htm#WP">Weekly Publications</a></li>
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=AllPublications.htm#OP">Occasional Publications</a></li>
+            <li><a href="/scripts/SDDSview.aspx">SDDS</a></li>
+            <li><a href="/scripts/BS_NSDPDisplay.aspx">NSDP</a></li>
+            <li><a href="/scripts/Statistics.aspx">Data Releases</a></li>
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=AllPublications.htm#PS">Publications available on Subscription</a></li>
+            <li><a href="/scripts/AboutUsDisplay.aspx?pg=AllPublications.htm#GI">General Information</a></li>	  
+        </ul>
+     </li>  
+	 <li><a href="/scripts/Project1.aspx">RBI History</a></li>
+	 <li><a href="#" aria-expanded="false" role="button" aria-controls="Ab-mus">Museum <span aria-hidden="true">▶</span></a>
+		<ul class="submenu1" id="Ab-mus">
+			<li><a href="https://therbimuseum.rbi.org.in/">The RBI Museum</a></li>
+			<li><a href="/scripts/ic_museum.aspx">RBI Monetary Museum</a></li>
+         </ul>
+	 </li>
+</ul>
+</li>
+  <li>
+    <a href="#" aria-expanded="false" role="button" aria-controls="No-Sub1">Notifications ▼</a>
+    <ul class="submenu1" id="No-Sub1">
+      <li><a href="/scripts/NotificationUser.aspx">Notifications </a></li>
+             <li><a href="/scripts/BS_ViewMasterDirections.aspx">Master Directions </a></li>
+             <li><a href="/scripts/BS_ViewMasterCirculardetails.aspx">Master Circulars </a></li> 
+	     <li><a href="/scripts/Fs_AmendmentDirections.aspx">Amendment Directions </a></li> 
+	     <li><a href="#" aria-expanded="false" role="button" aria-controls="No-draft">Draft Notifications/Guidelines <span aria-hidden="true">▶</span></a>
+		<ul class="submenu1" id="No-draft">
+			<li><a href="/scripts/DraftNotificationsGuildelines.aspx">Draft Notifications/Guidelines</a></li>
+			<li><a href="/scripts/BS_ViewREwiseDraftDirections.aspx">Draft Directions (RE-wise)</a></li> 
+         	</ul>
+	     </li>
+
+            
+             <li><a href="/scripts/BS_CircularIndexDisplay.aspx">Index To RBI Circulars </a></li> 
+             <li><a href="/scripts/BS_ViewListofstandalonecirculars.aspx">Standalone Circulars </a></li>
+             <li><a href="/scripts/NotificationUserWithdrawnCircular.aspx">Circulars Withdrawn </a></li>
+
+      
+    </ul>
+  </li>
+
+  <li><a href="/scripts/BS_PressReleaseDisplay.aspx">Press Releases</a></li>
+  <li><a href="#" aria-expanded="false" role="button" aria-controls="Sp-Sub1">Speeches & Media Interactions ▼</a>
+	<ul class="submenu1" id="Sp-Sub1">
+	  <li><a href="/scripts/BS_ViewSpeeches.aspx">Speeches</a></li>
+      <li><a href="/scripts/BS_ViewInterviews.aspx">Media Interactions</a></li>
+      <li><a href="/scripts/Lectures.aspx">Memorial Lectures</a></li>
+      <li><a href="/scripts/BS_ViewPodcast.aspx">Podcasts</a></li>
+	</ul>
+  </li>
+  <li><a href="#"  aria-expanded="false" role="button" aria-controls="Pu-Sub1">Publications ▼</a>
+		<ul class="submenu1" id="Pu-Sub1">
+			<li><a href="/scripts/Publications.aspx?publication=Biennial">Biennial</a></li>
+            <li><a href="/scripts/Publications.aspx?publication=Annual">Annual</a></li>
+            <li><a href="/scripts/Publications.aspx?publication=HalfYearly">Half-Yearly</a></li>
+            <li><a href="/scripts/Publications.aspx?publication=Quarterly">Quarterly</a></li>
+		    <li><a href="/scripts/Publications.aspx?publication=Bimonthly">Bi-monthly</a></li>
+            <li><a href="/scripts/Publications.aspx?publication=Monthly">Monthly</a></li>
+            <li><a href="/scripts/Publications.aspx?publication=Weekly">Weekly</a></li>
+            <li><a href="/scripts/Publications.aspx?publication=Occasional">Occasional</a></li>
+            <li><a href="/scripts/Publications.aspx?publication=Reports">Reports</a></li>
+		    <li><a href="/scripts/OccasionalPublications.aspx?head=Working Papers">Working Papers</a></li>
+		</ul>
+	</li>				  
+  <li><a href="#" aria-expanded="false" role="button" aria-controls="Le-Sub1">Legal Framework ▼</a>
+	<ul class="submenu1" id="Le-Sub1">
+	   <li><a href="/scripts/Act.aspx">Act </a></li>
+       <li><a href="/scripts/Rules.aspx">Rules </a></li>
+       <li><a href="/scripts/Regulations.aspx">Regulations </a></li> 
+       <li class="last"><a href="/scripts/Schemes.aspx">Schemes </a></li>
+	   </ul>
+  </li>
+  <li><a href="#" aria-expanded="false" role="button" aria-controls="Re-Sub1">Research ▼</a>
+		<ul class="submenu1" id="Re-Sub1">
+			<li><a href="/Scripts/ExternalResearchSchemes.aspx">External Research Schemes</a></li>
+			<li><a href="/Scripts/OccasionalPapers.aspx">RBI Occasional Papers</a></li>
+			<li><a href="/Scripts/OccasionalPublications.aspx?head=Working%20Papers">Working Papers</a></li>
+			<li><a href="/Scripts/BS_ViewBulletin.aspx">RBI Bulletin</a></li>
+			<li><a href="/Scripts/Project1.aspx">History</a></li>
+			<li><a href="/Scripts/Occas_DRG_Studies.aspx">DRG Studies</a></li>
+			<li><a href="/Scripts/KLEMS.aspx">KLEMS</a></li>
+			<li class="last"><a href="/Scripts/StateStatisticsFinances.aspx">State Statistics and Finances</a></li>
+        </ul>
+  </li>
+  <li><a href="#" aria-expanded="false" role="button" aria-controls="St-Sub1">Statistics ▼</a>
+		<ul class="submenu1" id="St-Sub1">
+		  <li><a href="/scripts/Statistics.aspx">Data Releases</a></li>
+          <li><a href="https://data.rbi.org.in" target="_blank">Database on Indian Economy</a></li>
+          <li><a href="/scripts/FS_PDS.aspx">Public Debt Statistics</a></li>
+		</ul> 
+  </li>
+  <li><a href="#" aria-expanded="false" role="button" aria-controls="St-Sub1">Regulatory Reporting ▼</a>
+		<ul class="submenu1">
+			<li><a href="/scripts/BS_Listofallreturns.aspx">List of Returns</a></li>
+			<li><a href="/scripts/DataDefinition.aspx">Data Definition</a></li>
+			<li><a href="/scripts/ValidationRules.aspx">Validation rules/ Taxonomy</a></li>
+			<li><a href="/scripts/ReportingPlaform.aspx">List of RBI Reporting Portals</a></li>
+			<li class="last"><a href="/scripts/ReportingFAQ.aspx">FAQs of RBI Reporting Portals</a></li>
+		</ul>
+   </li>
+</ul>
+</div></div>
+</nav>
+<div class="container_12" >
+    <section>
+        <div class="grid_12" >
+            <div id="dialogAlert" title="" tabindex="-1"  style="text-align: center; display: none;">
+                <p id="AM_Message" tabindex="-1" style="color: #444; font-size: 15px; margin: 20px 0; min-height: 40px;"></p>
+            </div>
+        </div>
+    </section>
+</div>
+<!--  NAVIGATION END-->
+<!--HEADER END-->
+<input type="submit" name="UsrFontCntr$btn" value="" id="btn" style="visibility: hidden; height: 0px; width: 0px;" />
+
+<script type="text/javascript">
+    function SetLink() {
+        //a.href = "https://www.rbi.org.in/hindi/Home.aspx";
+        var txt="This will lead you to Hindi (हिन्दी) language website. Are you sure you want to switch to this language?"
+        if(window.confirm(txt)==true){
+            //document.cookie = 'preferLang' + '=;secure; expires=Thu, 01-Jan-70 00:00:01 GMT;path=/;';
+            window.location.replace("https://www.rbi.org.in/hindi/");
+        }
+        else return false;
+        
+    }
+
+
+
+
+	const allMenuItems = document.querySelectorAll("nav ul li");
+	
+	allMenuItems.forEach(item => {
+		item.addEventListener("focusin", (event) => {	
+			const MenuText =event.target.textContent;
+			const allMenuItems1 = document.querySelectorAll(".hasSubmenu");
+			allMenuItems1.forEach(item1 => {
+				if (MenuText === 'Press Releases')
+				{	
+					
+					item1.classList.remove('focused');
+					rollback(item1)
+					item1.classList.remove('open');
+				}
+			});
+			
+		});
+	});
+
+
+const menuItems = document.querySelectorAll(".hasSubmenu");
+menuItems.forEach(item => {
+	item.addEventListener("mouseenter", (event) => {
+		item.className="hasSubmenu open focused"
+		expandThis(item);
+	});
+	item.addEventListener("mouseleave", (event) => {		
+		rollback(item)
+		item.className="hasSubmenu"
+	});
+	item.addEventListener("focusin", (event) => {		
+		const allMenuItems = document.querySelectorAll("nav ul li");
+		allMenuItems.forEach(item1 => {
+			item1.classList.remove('focused');
+			if(item!==item1)
+			rollback(item1)
+			item1.classList.remove('open');	
+		});							
+		item.classList.add('focused');
+	});
+	item.addEventListener("focusout", (event) => {
+		
+		if(!item.className.includes('focused')){
+		
+		rollback(item)
+		item.className="hasSubmenu"
+		}
+		item.classList.remove('focused');
+		item.classList.remove('open');
+	});
+
+    item.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+		if(item.className.includes("hasSubmenu open")){
+			rollback(item)
+			item.className="hasSubmenu"
+		}
+		else{
+          	item.className="hasSubmenu open focused"
+		var ele=item.querySelectorAll("a")[0];
+		
+		expandThis(item);	
+		}
+				
+        }
+	
+    });
+	
+});
+function expandThis(menu){
+ var $targetul = $(menu).children("ul:eq(0)")
+				    if ($targetul.queue().length <= 1) 
+				        if (this.istopheader)
+					$targetul.css({ left: $(this).children('a').eq(0).position().left, top: $mainmenu.position().top + this._dimensions.h - 2 })
+				            
+				    if (document.all && !window.XMLHttpRequest) 
+				        $mainmenu.find('ul').css({ overflow: (this.istopheader) ? 'hidden' : 'visible' })
+					
+					
+				    $targetul.dequeue().stop(true, true).slideDown(droplinemenu.animateduration.over)
+}
+const menuItemsf = document.querySelectorAll("nav .midmenu ul li");
+
+menuItemsf.forEach(item => {
+    item.addEventListener("keydown", (event) => {
+	
+	if(item.className.includes("last") ){
+		 if (pressedKeys['shift'] && event.key === "Tab"){}else{
+		var lastItem = document.getElementsByClassName('hasSubmenu open');
+		rollback(lastItem[0])
+		lastItem[0].className="hasSubmenu";
+		}
+	}
+	
+	});
+	
+	});
+	
+
+function rollback(menu){
+ var $targetul = $(menu).children("ul:eq(0)")
+$targetul.dequeue().stop(true, true).slideUp(droplinemenu.animateduration.out);
+}
+ 
+
+function setLetterSpace(val) {
+    
+	
+    if (false) {
+                    document.body.setAttribute("style", "letter-spacing:1px; line-height:20px; word-spacing:2px;");
+       
+    }
+    else {
+                    document.body.removeAttribute("style");
+    }
+    return false;
+
+    
+    }
+   
+
+// Toggle submenu
+    document.querySelectorAll('.menu li > a').forEach(link => {
+        link.addEventListener('click', function (e) {
+            const submenu = this.nextElementSibling;
+
+            if (submenu && submenu.classList.contains('submenu1')) {linkMessage();
+                e.preventDefault();
+                e.stopPropagation();
+
+                const parentLi = this.parentElement;
+
+                // Close sibling menus ONLY (not entire menu)
+                closeSiblings(parentLi);   
+ 
+
+               
+ 
+                const isExpanded=link.getAttribute('aria-expanded') ==='true';
+                link.setAttribute('aria-expanded',!isExpanded);
+                submenu.hidden=isExpanded;
+                
+                submenu.setAttribute('aria-hidden', isExpanded);
+                setTimeout(()=>{
+                    // Toggle current submenu
+                    submenu.classList.toggle('show', !isExpanded);
+            },50);
+
+        }
+        });
+    });
+
+    //  Close only sibling menus (important fix)
+    function closeSiblings(currentLi) {
+        const siblings = currentLi.parentElement.children;
+
+        Array.from(siblings).forEach(li => {
+            if (li !== currentLi) {
+            const submenus = li.querySelectorAll('.submenu1');
+        submenus.forEach(menu => menu.classList.remove('show'));
+    }
+    });
+    }
+
+    //  Click outside → close all
+    document.addEventListener('click', function () {
+		
+        document.querySelectorAll('.menu li > a').forEach(menu => {
+		if(menu.hasAttribute('aria-expanded')){
+            menu.setAttribute('aria-expanded','false');
+	}
+	
+    });
+
+    document.querySelectorAll('.submenu1').forEach(menu => {
+        menu.setAttribute('aria-hidden','true');
+    menu.classList.remove('show');
+	
+
+    });
+    });
+
+    //  Prevent closing when clicking inside menu
+    document.querySelector('.menu').addEventListener('click', function (e) {linkMessage();
+        e.stopPropagation();
+    });
+
+
+    //  Keyboard support
+    document.querySelectorAll('.menu li > a').forEach(link => {
+        link.addEventListener('keydown', function (e) {
+            const submenu = this.nextElementSibling;
+
+            if ((e.key === 'Enter' || e.key === ' ') && submenu) {
+                e.preventDefault();
+
+                const parentLi = this.parentElement;
+                closeSiblings(parentLi);
+
+
+                const isExpanded=link.getAttribute('aria-expanded') ==='true';
+                link.setAttribute('aria-expanded',!isExpanded);
+                submenu.hidden=isExpanded;
+                submenu.setAttribute('aria-hidden', isExpanded);
+                setTimeout(()=>{
+                    // Toggle current submenu
+                    submenu.classList.toggle('show', !isExpanded);
+            },50);
+
+
+           
+        }
+
+          if (e.key === 'Escape') {
+        document.querySelectorAll('.submenu').forEach(menu => {
+            menu.classList.remove('show');
+    });
+    this.blur();
+    }
+    });
+    });
+    // When focusing main menu items → close other submenus
+    document.querySelectorAll('.menu > li > a').forEach(item => {
+        item.addEventListener('focus', function() {
+
+            document.querySelectorAll('.submenu1').forEach(menu => {
+                
+                if (menu !== this.nextElementSibling) {
+              
+
+            document.querySelectorAll('.menu li > a').forEach(menu => {
+                if(menu.hasAttribute('aria-expanded'))
+                menu.setAttribute('aria-expanded','false');
+		
+            document.querySelectorAll('.submenu1').forEach(menu => {
+                menu.setAttribute('aria-hidden','true');
+            
+            menu.classList.remove('show');
+            
+
+
+        });
+
+	
+    });
+
+    }
+    });
+
+    });
+    });
+
+    //  Close submenu when focus leaves it (TAB navigation)
+    document.querySelectorAll('.menu li').forEach(li => {
+        li.addEventListener('focusout', function (e) {
+            // Check if focus is still inside this <li>
+            if (!li.contains(e.relatedTarget)) {
+                const submenu = li.querySelector('.submenu1');
+                if (submenu) {
+                    submenu.classList.remove('show');
+                    if(li.querySelector('a').hasAttribute('aria-expanded'))
+                        li.querySelector('a').setAttribute('aria-expanded','false');
+	
+
+                    submenu.setAttribute('aria-hidden','true');
+                }
+            }
+        });
+    });
+</script>
+        <div>
+            <div role="main" class="container_12">
+                <a id="mainsection" name="mainsection"></a>
+
+                <nav aria-label="Breadcrumb" class="grid_12 breadcrumbs">
+                    <ul>
+                        <li><a href="../Home.aspx">Home</a></li>
+                        <span id="lblNav"><li><a href="NotificationUser.aspx">Notifications</a></li></span>
+                    </ul>
+
+                </nav>
+                <div class="clear">
+                </div>
+                
+                <div id="pnlDetails" class="grid_11 omega right_blue_border">
+	
+                    <div>
+                        <div id="NotificationUser" class="text1">
+
+
+                            <h1 class="page_title">Notifications</h1>
+                            <div id="example-min">
+                                <div id="doublescroll">
+                                    <table width="100%" border="0" align="center" cellpadding="0" cellspacing="0">
+                                        
+                                        <table class="tablebg" width="100%"><tr><td class="tableheader"><a id='APDF_NT3279A4EF3511E8347C38CEDAB3E2650DB1A' target="_blank" href="https://rbidocs.rbi.org.in/rdocs/notification/PDFs/NT3279A4EF3511E8347C38CEDAB3E2650DB1A.PDF" aria-labelledby='APDF_NT3279A4EF3511E8347C38CEDAB3E2650DB1A SPDF_NT3279A4EF3511E8347C38CEDAB3E2650DB1A'>
+   <img alt='PDF - Guidance on Responsible Adoption of Artificial Intelligence (RAAI Guidance) in the Financial Sector, 2026' style='padding: 8px;' src="../Images/pdf.gif" border="0" align="absmiddle"></a> (<span id='SPDF_NT3279A4EF3511E8347C38CEDAB3E2650DB1A' aria-hidden="true">649 kb</span>)</td></tr><tr><td align="center" class="tableheader"><b>Guidance on Responsible Adoption of Artificial Intelligence (RAAI Guidance) in the Financial Sector, 2026</b></td></tr><tr class="tablecontent2"><td><table width="100%" border="0" align="center" class="td">  <tr>    <td><p>RBI/2026-27/327<br>      CO.FD.PSD.No.S208/08-13-193/2026-2027</p>      <p align="right">December 10, 2026</p>      <p align="center" class="head">Guidance on Responsible Adoption of Artificial Intelligence (RAAI Guidance) in the Financial Sector, 2026</p>      <table width="90%" border="0" align="center" cellpadding="0" cellspacing="1" class="tablebg">        <tr>          <td align="center" class="head">Contents</td>        </tr>        <tr>          <td><a href="#1" class="links">Glossary of Key Terms</a></td>        </tr>        <tr>          <td><a href="#2" class="links">PART A: OVERVIEW</a></td>        </tr>        <tr>          <td><a href="#3" class="links">Preliminary</a></td>        </tr>        <tr>          <td><a href="#4" class="links">A. Introduction</a></td>        </tr>        <tr>          <td><a href="#5" class="links">B. Applicability and Scope</a></td>        </tr>        <tr>          <td><a href="#6" class="links">C. Objectives</a></td>        </tr>        <tr>          <td><a href="#7" class="links">D. Stakeholder Feedback and Periodic Review</a></td>        </tr>        <tr>          <td><a href="#8" class="links">Guidance I – Foundational Principles: The Seven Sutras</a></td>        </tr>        <tr>          <td><a href="#9" class="links">PART B: STRATEGY AND POLICY</a></td>        </tr>        <tr>          <td><a href="#10" class="links">Guidance II – Institutional AI Strategy and Policy</a></td>        </tr>        <tr>          <td><a href="#11" class="links">A. Strategic Objectives and Alignment while Adopting AI</a></td>        </tr>        <tr>          <td><a href="#12" class="links">B. Risk Appetite</a></td>        </tr>        <tr>          <td><a href="#13" class="links">C. Governance</a></td>        </tr>        <tr>          <td><a href="#14" class="links">D. Roles and Responsibilities</a></td>        </tr>        <tr>          <td><a href="#15" class="links">E. Materiality, Risk Tiering and Proportionate Oversight</a></td>        </tr>        <tr>          <td><a href="#16" class="links">F. Determining Human Involvement</a></td>        </tr>        <tr>          <td><a href="#17" class="links">G. Institutional Readiness and Capability</a></td>        </tr>        <tr>          <td><a href="#18" class="links">PART C: INNOVATION</a></td>        </tr>        <tr>          <td><a href="#19" class="links">Guidance III – Innovation and Experimentation</a></td>        </tr>        <tr>          <td><a href="#20" class="links">A. Identification and Evaluation of AI Opportunities</a></td>        </tr>        <tr>          <td><a href="#21" class="links">B. Experimentation and Proofs of Concept</a></td>        </tr>        <tr>          <td><a href="#22" class="links">C. Transition to Production and Scaling</a></td>        </tr>        <tr>          <td><a href="#23" class="links">Guidance IV – Innovation Enablers</a></td>        </tr>        <tr>          <td><a href="#24" class="links">A. Data and Information</a></td>        </tr>        <tr>          <td><a href="#25" class="links">B. Infrastructure Readiness</a></td>        </tr>        <tr>          <td><a href="#26" class="links">C. Skills and Capacity Building</a></td>        </tr>        <tr>          <td><a href="#27" class="links">D. Industry Collaboration and Knowledge Sharing</a></td>        </tr>        <tr>          <td><a href="#28" class="links">PART D: LIFECYCLE AND THIRD-PARTY ECOSYSTEM</a></td>        </tr>        <tr>          <td><a href="#29" class="links">Guidance V – Lifecycle Management</a></td>        </tr>        <tr>          <td><a href="#30" class="links">A. Use Case Assessment and Design</a></td>        </tr>        <tr>          <td><a href="#31" class="links">B. Data Governance and Controls</a></td>        </tr>        <tr>          <td><a href="#32" class="links">C. Development, Procurement and Configuration</a></td>        </tr>        <tr>          <td><a href="#33" class="links">D. Testing and Pre-Deployment Assessment</a></td>        </tr>        <tr>          <td><a href="#34" class="links">E. Product Approval and Deployment</a></td>        </tr>        <tr>          <td><a href="#35" class="links">F. Monitoring and Continuous Improvement</a></td>        </tr>        <tr>          <td><a href="#36" class="links">G. Changes and Reassessment</a></td>        </tr>        <tr>          <td><a href="#37" class="links">H. Suspension and Decommissioning</a></td>        </tr>        <tr>          <td><a href="#38" class="links">I. Documentation and AI Inventory</a></td>        </tr>        <tr>          <td><a href="#39" class="links">Guidance VI – Third-Party AI and Dependencies</a></td>        </tr>        <tr>          <td><a href="#40" class="links">A. Assessment and Use of Third-Party AI</a></td>        </tr>        <tr>          <td><a href="#41" class="links">B. Contractual Arrangements and Accountability</a></td>        </tr>        <tr>          <td><a href="#42" class="links">C. Data and Information Handling</a></td>        </tr>        <tr>          <td><a href="#43" class="links">D. Supply-Chain Dependencies and Concentration</a></td>        </tr>        <tr>          <td><a href="#44" class="links">E. Continuity and Exit</a></td>        </tr>        <tr>          <td><a href="#45" class="links">F. Expectations from AI Providers and TSPs</a></td>        </tr>        <tr>          <td><a href="#46" class="links">PART E: EVOLVING CAPABILITIES</a></td>        </tr>        <tr>          <td><a href="#47" class="links">Guidance VII – Generative and Agentic AI</a></td>        </tr>        <tr>          <td><a href="#48" class="links">A. Generative AI</a></td>        </tr>        <tr>          <td><a href="#49" class="links">B. Agentic and Autonomous AI</a></td>        </tr>        <tr>          <td><a href="#50" class="links">PART F: SAFETY AND SECURITY</a></td>        </tr>        <tr>          <td><a href="#51" class="links">Guidance VIII – Customer Protection</a></td>        </tr>        <tr>          <td><a href="#52" class="links">A. Fair Treatment and Transparency</a></td>        </tr>        <tr>          <td><a href="#53" class="links">B. Human Review and Grievance Redressal</a></td>        </tr>        <tr>          <td><a href="#54" class="links">C. Customer Data and Privacy</a></td>        </tr>        <tr>          <td><a href="#55" class="links">Guidance IX – Security and Resilience</a></td>        </tr>        <tr>          <td><a href="#56" class="links">A. AI-Specific Security Considerations</a></td>        </tr>        <tr>          <td><a href="#57" class="links">B. Adversarial Testing and Red Teaming</a></td>        </tr>        <tr>          <td><a href="#58" class="links">C. Resilience, Fallback and Safe Failure</a></td>        </tr>        <tr>          <td><a href="#59" class="links">PART G: ASSURANCE AND OVERSIGHT</a></td>        </tr>        <tr>          <td><a href="#60" class="links">Guidance X – Monitoring and Independent Review</a></td>        </tr>        <tr>          <td><a href="#61" class="links">A. Monitoring and Validation</a></td>        </tr>        <tr>          <td><a href="#62" class="links">B. Incident Detection and Response</a></td>        </tr>        <tr>          <td><a href="#63" class="links">C. Independent Review and Audit</a></td>        </tr>        <tr>          <td><a href="#64" class="links">D. Public Disclosures</a></td>        </tr>        <tr>          <td><a href="#65" class="links">ANNEX – Illustration of the RAAI Guidance</a></td>        </tr>      </table>      <p class="head"><a id="1"></a>Glossary of Key Terms</p>      <p>Unless the context otherwise requires, the following terms carry the meaning set out below. Where applicable, the definitions are aligned with established definitions and terminology used by international SSBs / IOs, including the Organisation for Economic Co-operation and Development (OECD). Given the rapid evolution of AI technologies, the interpretation and application of these terms may be supplemented / refined from time to time.</p>      <p><span class="head">(1) AI Agent / Agentic AI</span> means an AI system capable of pursuing a defined objective with a degree of autonomy, including by planning or sequencing actions, invoking tools or external systems, adapting actions based on intermediate outcomes, or executing tasks with limited / no human intervention at each individual step.</p>      <p><span class="head">(2) AI Lifecycle</span> means the complete lifecycle of an AI system, beginning with identification and definition of the intended use case and extending through data sourcing, design, development or procurement, testing, validation, approval, deployment, monitoring, modification, suspension and retirement / decommissioning.</p>      <p><span class="head">(3) AI Provider</span> means an Entity that develops, trains, fine-tunes, hosts, distributes, licenses or otherwise makes available an AI model, foundation / frontier model, AI platform, AI-enabled service or AI agent for use by another Entity or in connection with financial products or services.</p>      <p><span class="head">(4) AI System</span> is a machine-based system that, for explicit or implicit objectives, infers, from the input it receives, how to generate outputs such as predictions, content, recommendations, or decisions that can influence physical or virtual environments. Different AI systems vary in their levels of autonomy and adaptiveness after deployment.</p>      <p><span class="head">(5) Entity / Entities</span> form part of the AI value chain and includes those that design, develop, provide, integrate, deploy, operate or otherwise support AI Systems used in, or in connection with RBI regulated financial activities in India. This includes RBI-regulated and supervised entities (REs, SEs), FinTechs, Technology Service Providers (TSPs), AI model developers, model providers and other third-party service provider involved in the provision of AI-enabled financial services.</p>      <p class="head" align="center"><a id="2"></a>PART A: OVERVIEW</p>      <p class="head"><a id="3"></a>Preliminary</p>      <p class="head"><a id="4"></a>A. Introduction</p>      <p>1. Artificial Intelligence (AI) is increasingly becoming an integral part of the financial sector, with applications spanning credit assessment, fraud detection, customer service, risk management, compliance, treasury and investment operations, cybersecurity, and other areas of financial activity. The evolution of generative AI, foundation models and agentic AI will further expand the range, scale and capabilities of such applications.</p>      <p>2. The adoption of AI presents significant opportunities for the financial sector, to improve efficiency, innovation and the delivery of financial services. At the same time, the use of AI will give rise to new or amplified risks relating to data quality, reliability, fairness, transparency, privacy, cybersecurity, third-party dependencies, concentration, and customer protection. Responsible adoption of AI, supported by appropriate governance, can help harness its potential while addressing the associated risks.</p>      <p>3. The financial sector is subject to a range of technology-neutral regulations and directions that remain relevant to activities involving the use of AI. However, given the transformative nature and distinctive characteristics of AI, the Reserve Bank is issuing this “Guidance on Responsible Adoption of Artificial Intelligence” (RAAI Guidance, AI Guidance, Guidance) as an umbrella, principle-based framework to support the responsible adoption and use of AI in the financial sector.</p>      <p>4. The Guidance will serve as a voluntary and non-prescriptive reference and practical resource for Entities involved in the development, provision, deployment, integration and use of AI in financial services. It sets out a range of principles, recommended practices and considerations that Entities may draw upon to harness opportunities offered by AI, and develop, strengthen or refine their existing AI governance and risk management frameworks, as appropriate.</p>      <p>5. The Guidance adopts an enabling and proportionate approach, recognising that responsible innovation and effective risk management are mutually reinforcing. Entities should adopt the practices set out herein, having regard to their respective roles in the AI ecosystem, activities, organisational context and risk profiles.</p>      <p>6. The Guidance takes into account the principles and recommendations set out in the report of the Committee for the Framework on Responsible and Ethical Enablement of Artificial Intelligence (FREE-AI Committee)<sup data-toggle="tooltip" title="https://rbidocs.rbi.org.in/rdocs/PublicationReport/Pdfs/FREEAIR130820250A24FF2D4578453F824C72ED9F5D5851.PDF"><a href="#FN1" class="links">1</a></sup>, as well as the national India AI Governance Guidelines<sup data-toggle="tooltip" title="https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc2025115685601.pdf"><a href="#FN2" class="links">2</a></sup>, which have drawn upon and adapted the Seven Sutras recommended by the FREE-AI Committee. The Guidance also draws upon relevant international work on responsible AI adoption in the financial sector, including the Financial Stability Board's (FSB) Sound Practices for Responsible Adoption of AI<sup data-toggle="tooltip" title="https://www.fsb.org/uploads/P151026-1.pdf"><a href="#FN3" class="links">3</a></sup>.</p>      <p>7. The Guidance is intended to complement, and not substitute or modify, the existing legal and regulatory framework applicable to Entities in the financial sector. Entities would continue to be guided by, and remain responsible for complying with applicable laws, regulations, directions, guidelines and other regulatory requirements.</p>      <p class="head"><a id="5"></a>B. Applicability and Scope</p>      <p>8. The Guidance recognises that responsible adoption of AI is an ecosystem-wide responsibility. Accordingly, it provides a common framework for all Entities involved in AI-enabled financial services. An Entity performing multiple roles may consider the Guidance relevant to each of such roles.</p>      <p>9. This Guidance applies irrespective of the underlying AI technique or architecture and includes, inter alia, statistical and traditional machine learning models; deep learning and neural-network based systems; natural language processing and computer vision systems; generative AI; foundation and frontier models; retrieval-augmented AI systems; and autonomous or agentic AI systems.</p>      <p>10. The extent and manner in which the Guidance is to be applied will be proportionate to the nature of the Entity, the role it performs in the AI value chain, and the nature and materiality of the AI use case, taking into account the degree of autonomy and complexity of the AI system and its potential impact on such functions. Greater will be the consideration where AI may materially affect customers, financial outcomes, compliance, critical operations, financial stability or other consequential decisions.</p>      <p class="head"><a id="6"></a>C. Objectives</p>      <p>11. The Guidance:</p>      <p>a) provides a common, principles-based reference for the responsible adoption and use of AI across the financial sector;</p>      <p>b) encourages the development and strengthening of appropriate AI governance and risk management, having regard to the nature and scale of AI adoption and associated risks;</p>      <p>c) recommends practices and considerations across the AI lifecycle to support the identification, assessment and management of risks associated with AI;</p>      <p>d) promotes responsible innovation in AI-enabled financial services;</p>      <p>e) supports coordination, and information-sharing among relevant participants in the AI ecosystem; and</p>      <p>f) nurtures the continued evolution of responsible AI practices in the financial sector in line with technological developments, industry experience and emerging capabilities.</p>      <p>12. A comprehensive overview of the RAAI Guidance framework and its key Parts and Guidance, covering its principal areas of focus, is set out in the <a href="#F1" class="links">Figure No.1</a> below:</p>      <a id="F1"></a><div align="center" src="RAAI10122026_C1.jpg"><img src="https://www.rbi.org.in/scripts/images/RAAI10122026_C1.jpg" alt="Guidance on Responsible Adoption of Artificial Intelligence (RAAI)" title="Guidance on Responsible Adoption of Artificial Intelligence (RAAI)"></div>      <p class="head"><a id="7"></a>D. Stakeholder Feedback and Periodic Review</p>      <p>13. Given the evolving nature of AI technologies, capabilities and applications, the Guidance is intended to be a dynamic and evolving framework and will be reviewed periodically. The Reserve Bank would continue to engage with relevant stakeholders and take into account Entity feedback, industry experience, technological developments and emerging risk considerations in assessing the relevance and adequacy of the practices set out herein. Stakeholders are welcome to share their feedback, comments and suggestions on the Guidance on an ongoing basis through email at <a href="mailto:cgmfintech@rbi.org.in" class="links">cgmfintech@rbi.org.in</a> with a subject line “AI-related suggestions”, on their initiatives, experience, implementation challenges, emerging use cases, evolving risks, etc. The Guidance will be reviewed and updated, as appropriate, in light of such developments. Further, as the adoption of AI in the financial sector becomes more widespread, the Reserve Bank will also examine the need for more formal guidelines or directions, having regard to the evolving circumstances.</p>      <p class="head"><a id="8"></a>Guidance I – Foundational Principles: The Seven Sutras</p>      <table width="90%" border="0" align="center" cellpadding="0" cellspacing="1" class="tablebg">        <tr>          <td>Entities are to be guided by the Seven Sutras (Trust is the Foundation, People First, Innovation with Safeguards, Fairness and Equity, Accountability, Understandable by Design, and Safety, Resilience and Sustainability) in assessing AI opportunities, fostering responsible innovation, establishing appropriate safeguards and guiding the development, deployment and use of AI in the financial sector.</td>        </tr>      </table>      <p>14. The responsible adoption and use of AI in the financial sector requires a clear set of principles to guide the development, deployment and use of AI. In this regard, the Reserve Bank has adapted the Seven Sutras recommended by the <a href="https://rbi.org.in/scripts/PublicationReportDetails.aspx?UrlPage=&ID=1306" target="_blank" class="links">FREE-AI Committee</a> as the foundational principles for responsible AI. The Seven Sutras are mutually reinforcing and considered together. They provide a common set of principles against which Entities can assess AI opportunities, design and deploy AI systems, establish appropriate safeguards, monitor and improve their performance.</p>      <p>15. The Seven Sutras for responsible AI adoption are:</p>      <p>(<span class="head">1) Trust is the Foundation:</span> AI should strengthen, and not erode, the trust on which financial services depend. Trust should be built into the design and use of AI through reliable outcomes, responsible use, appropriate transparency and protection.</p>      <p><span class="head">(2) People First:</span> AI should augment human capability while keeping human interest, dignity and safety at the centre. Appropriate human judgement and intervention should be maintained, particularly where AI may materially affect individuals.</p>      <p><span class="head">(3) Innovation with Safeguards:</span> Responsible innovation and experimentation should be encouraged, with appropriate safeguards proportionate to the nature, scale and potential risks of AI applications. Innovation should be pursued in a manner that ensures responsible adoption and management of risks, and the mere presence of risk, by itself, should not preclude beneficial applications of AI.</p>      <p><span class="head">(4) Fairness and Equity:</span> AI should promote fair and equitable outcomes and should not reinforce discrimination or exclusion. AI should also be harnessed to advance financial inclusion.</p>      <p><span class="head">(5) Accountability:</span> Accountability for AI-enabled decisions and outcomes should be clearly assigned. Accountability should not be transferred to an AI system or its underlying algorithm, and reliance on a third party should not dilute the responsibility of the Entity deploying the AI.</p>      <p><span class="head">(6) Understandable by Design:</span> Transparency, explainability and traceability should be considered as integral features of AI systems. AI-enabled outcomes should be sufficiently understandable to those responsible for their oversight and use.</p>      <p><span class="head">(7) Safety, Resilience and Sustainability:</span> AI systems should be secure, reliable and resilient to relevant operational, physical, infrastructural, cyber and other disruptions. Appropriate capabilities for detecting anomalies, providing early warnings and enabling safe intervention should be considered, alongside the efficient and sustainable use of computational and other resources.</p>      <p>16. The Seven Sutras provide the foundation for the approach set out in the subsequent Parts of this Guidance.</p>      <p align="center" class="head"><a id="9"></a>PART B: STRATEGY AND POLICY</p>      <p>17. AI adoption should be guided by clear institutional priorities and policies that enable responsible innovation while ensuring appropriate oversight. This Part establishes the institutional foundation for translating this approach into a clear strategy and policy framework.</p>      <p class="head"><a id="10"></a>Guidance II – Institutional AI Strategy and Policy</p>      <table width="90%" border="0" align="center" cellpadding="0" cellspacing="1" class="tablebg">        <tr>          <td>Entities are to treat AI as a long-term strategic capability, guided by a clear institutional strategy, Board-level oversight and governance arrangements that align AI adoption with business objectives, organisational capabilities and risk appetite.</td>        </tr>      </table>      <p>18. Entities should maintain an AI Strategy and Policy approved by the Board, which establishes the Entity’s overall approach to responsible AI adoption and provides the institutional framework for identifying opportunities, building capabilities, managing risks and scaling AI responsibly. The AI Strategy and Policy should be proportionate to the Entity’s size, scale, complexity and stage of AI adoption.</p>      <p>19. In developing their AI Policy, Entities should take into account the probabilistic and evolving nature of AI systems, including that outputs may not be fully deterministic and ensure that known limitations are clearly understood and communicated to those who rely on AI outputs.</p>      <p>20. The Policy should address, as relevant, the Entity’s objectives and intended outcomes from AI adoption, governance and accountability arrangements, the approach to determining the level of oversight and human involvement, management of data and security aspects, customer protection and recourse, third-party arrangements, lifecycle management, risk management and assurance.</p>      <p>21. The AI Strategy and Policy should be reviewed periodically and updated, as appropriate, having regard to changes in technology, business priorities, AI use cases, experience from deployment, material incidents and emerging risks.</p>      <p class="head"><a id="11"></a>A. Strategic Objectives and Alignment while Adopting AI</p>      <p>22. AI should be seen as a long-term strategic capability. An Entity’s AI Strategy should articulate its overall strategic direction for the adoption of AI, having regard to its business objectives, capabilities and risk appetite<sup data-toggle="tooltip" title="“Risk appetite” as the aggregate level and types of risk a bank is willing to assume, decided in advance and within its risk capacity, to achieve its strategic objectives and business plan (FSB Principles for An Effective Risk Appetite Framework, December 2013)."><a href="#FN4" class="links">4</a></sup>.</p>      <p>23. Entities should consider how AI can contribute to their objectives and the delivery of better financial services and, having regard to their size and stage of adoption, articulate a clear approach for AI adoption.</p>      <p>24. An Entity's AI strategy should set out its areas of focus and intended outcomes, opportunities for innovation and experimentation, approach to developing or procuring AI capabilities, investments in data and technology infrastructure, talent and skills development, and its approach to emerging technologies such as generative AI and agentic AI.</p>      <p>25. While exploring AI applications for a particular objective, Entities should consider the appropriateness, including whether the objective can be achieved through a simpler AI or non-AI approach, taking into account factors such as effectiveness, complexity, cost and associated risks.</p>      <p class="head"><a id="12"></a>B. Risk Appetite</p>      <p>26. Entities should establish an AI risk appetite, which reflects the types and extent of risks they are willing to accept in pursuing their business objectives through AI adoption and use.</p>      <p>27. The risk appetite should define the acceptable areas and extent of AI use, including appropriate risk tolerance levels and boundaries. Entities should ensure that AI use remains within the Entity’s overall risk appetite and established boundaries.</p>      <p class="head"><a id="13"></a>C. Governance</p>      <p>28. The Board should provide strategic direction and oversight in relation to the Entity’s adoption of AI, including approval of the AI strategy and policy, and ensuring the commensurate allocation of resources. This should be exercised directly by the Board or through a Board Committee.</p>      <p>29. To effectively discharge its oversight responsibilities, the Board should have an adequate understanding of the opportunities, limitations and pose informed questions regarding significant AI initiatives. Entities should facilitate appropriate AI skilling at the Board level.</p>      <p>30. Senior management plays a key role in translating the Entity's AI strategy into appropriate actions and implementation arrangements, and facilitate collaboration across business, technology, data, risk, compliance, information security and other relevant functions.</p>      <p>31. Entities should establish appropriate policy and controls for employee use of AI tools, whether internal or external, including the purposes for which such tools can be used and where additional safeguards are appropriate. Such arrangements should have regard to information sensitivity, the nature of the AI tool, including whether it is publicly available, and the consequences of reliance on AI outputs.</p>      <p class="head"><a id="14"></a>D. Roles and Responsibilities</p>      <p>32. To facilitate coordination of AI-related activities and maintain consistency across the organisation, Entities should assign responsibility to a senior functionary or management committee, with commensurate ownership and authority.</p>      <p>33. <span class="head">Three Lines of AI Responsibility:</span> Entities should consider adopting a three-lines approach to delineate responsibilities for responsible AI adoption and use. The approach comprises the following:</p>      <p>i. <span class="head">First line – AI Ownership:</span> Business, technology and operational functions are responsible for ownership of AI use cases and managing the associated outcomes throughout the AI lifecycle. This includes, inter-alia, defining the intended purpose and business requirements; ensuring appropriate data quality and governance; undertaking or overseeing the development, procurement and configuration of AI systems; conducting testing and pre-deployment assessments; ensuring necessary approvals prior to deployment; implementing appropriate human oversight; and monitoring AI system performance and outcomes on an ongoing basis.</p>      <p>ii. <span class="head">Second line – AI Oversight:</span> Risk management, compliance and other designated oversight functions are responsible for establishing the risk management frameworks and policies governing AI adoption and use. This includes, inter-alia, providing independent challenge to the first line's assessment of AI use cases and associated risks; overseeing the adequacy of arrangements relating to data governance, model validation, human oversight, and compliance; reviewing risks arising from third-party AI systems and dependencies; and overseeing the effectiveness of ongoing monitoring, incident management and escalation arrangements.</p>      <p>iii. <span class="head">Third line – AI Assurance:</span> Internal audit or other independent assurance functions should provide independent and objective assurance on the adequacy and effectiveness of AI governance, risk management and internal control arrangements across the AI lifecycle. This includes, inter-alia, assessing the effectiveness of controls, oversight mechanisms and institutional processes for ensuring responsible AI adoption and use.</p>      <p>34. The above approach is indicative and should be adapted to the Entity’s size, scale, complexity and extent of AI adoption. Existing organisational structures should be aligned to discharge these functions, including through shared resources or external expertise, provided that appropriate independence and oversight are maintained.</p>      <p class="head"><a id="15"></a>E. Materiality, Risk Tiering and Proportionate Oversight</p>      <p>35. Entities should establish an approach for assessing the materiality of AI use. Materiality refers to the significance of an AI use case, change, event, risk or outcome, having regard to the likelihood and potential impact of adverse outcomes, including customer, financial, operational, regulatory or other relevant implications.</p>      <p>36. The assessment should consider the number and nature of customers or transactions affected, financial or other consequences of an incorrect output, influence on access to financial services or other customer outcomes, sensitivity of information involved, degree of autonomy, reversibility of outcomes, and potential implications for the Entity’s operations or the wider financial system.</p>      <p>37. Entities should, as part of their overall risk management frameworks, establish risk tiers for AI use cases, such as low, medium and high. The risk tier should reflect the materiality, potential impact and risks associated with the AI use case.</p>      <p>38. The factors relevant to risk tiering should be considered collectively. Technical complexity, the use of a particular AI technique, or the availability of human oversight may not, by itself, determine the risk tier where the potential impact of the use case is significant.</p>      <p>39. The level of oversight should be proportionate to the assigned risk tier, with greater assessment, testing, approval, monitoring and assurance applied to higher-risk AI use cases. The risk tier should be reviewed where the use, scale, autonomy, integration or observed impact of an AI System changes materially.</p>      <p class="head"><a id="16"></a>F. Determining Human Involvement</p>      <p>40. Entities should determine the appropriate degree of human involvement corresponding to the nature and consequences of the activities undertaken by the AI System. Depending on the use case, this can range from human review and authorisation of individual outputs to human monitoring with the ability to intervene or override, to autonomous operation within defined boundaries and subject to appropriate human oversight<sup data-toggle="tooltip" title="These levels of human involvement are commonly referred to as “human-in-the-loop”, “human-on-the-loop” and “human-in-command”, respectively."><a href="#FN5" class="links">5</a></sup>.</p>      <p>41. Not all AI-based decisions or activities require human intervention or review; the degree of human involvement should be proportionate to the nature and consequences of the use case, and the underlying rationale for the same should be documented and periodically reviewed.</p>      <p>42. The determination for the need for human intervention or otherwise should consider the potential consequences of erroneous or unexpected AI outputs, reversibility of outcomes, circumstances of affected customers, and degree of reliance placed on the AI System.</p>      <p>43. Where human review or intervention is required, the Entity should ensure that the relevant personnel have sufficient information, authority and ability to intervene effectively.</p>      <p class="head"><a id="17"></a>G. Institutional Readiness and Capability</p>      <p>44. Entities should develop the capabilities necessary to support their AI strategy, including appropriate expertise, data, technology infrastructure, information security and risk-management capabilities.</p>      <p>45. AI adoption should be supported by appropriate skills across business, technology, data, risk, compliance, security and other relevant functions.</p>      <p align="center" class="head"><a id="18"></a>PART C: INNOVATION</p>      <p>46. Entities should develop and put in place an approach under which AI initiatives can be tested, evaluated, refined and scaled based on evidence and experience. This Part sets out considerations to help Entities identify, explore and develop AI applications in a manner that supports innovation and creates meaningful value for customers, the Entity, and the wider financial system.</p>      <p class="head"><a id="19"></a>Guidance III – Innovation and Experimentation</p>      <table width="90%" border="0" align="center" cellpadding="0" cellspacing="1" class="tablebg">        <tr>          <td>Entities are to pursue AI innovation in response to clearly defined needs, using experimentation to assess potential benefits, limitations and risks. AI applications may be introduced and scaled progressively, guided by evidence of their suitability and supported by safeguards proportionate to their potential impact.</td>        </tr>      </table>      <p class="head"><a id="20"></a>A. Identification and Evaluation of AI Opportunities</p>      <p>47. Entities should identify AI opportunities based on clearly defined customer, business or operational needs and expected outcomes, rather than solely on the availability of a particular technology. The assessment should take into consideration the expected benefits, feasibility and capabilities required.</p>      <p>48. Before progressing a use case beyond exploration, Entities should assess its intended purpose, expected benefits, limitations and potential implications, including relevant customer, fairness, privacy, security, reliability, human oversight and operational considerations. Entities can maintain a pipeline of AI use cases to support prioritisation and resource allocation.</p>      <p>49. While identifying AI opportunities, Entities should also consider areas that can broaden access to financial services and address linguistic, digital, geographic and accessibility needs, including through Indian-language, voice, translation, transcription, document-assistance and assistive applications.</p>      <p class="head"><a id="21"></a>B. Experimentation and Proofs of Concept</p>      <p>50. Entities should provide appropriate avenues for AI experimentation, including proofs of concept, pilots and controlled trials, within defined boundaries.</p>      <p>51. Experimentation should be seen as a means of learning, testing assumptions and evaluating the potential value and limitations of AI. Entities should facilitate such experimentation in a manner that allows teams to learn, iterate and refine their approaches before decisions are taken on further development, production deployment or scaling.</p>      <p class="head"><a id="22"></a>C. Transition to Production and Scaling</p>      <p>52. Before deployment, Entities should satisfy themselves that an AI system is sufficiently ready for its intended purpose. The transition should consider relevant testing and experimentation findings, identified limitations, and arrangements for managing unexpected outcomes.</p>      <p>53. Where appropriate, deployment should be progressive, including through limited roll-outs, shadow / controlled pilots or phased scaling. Entities should scale AI applications based on evidence of their effectiveness, reliability and suitability for the intended purpose. Scaling should be accompanied by appropriate monitoring and controls where the scale, scope, and customer impact increases.</p>      <p>54. Entities should consider modifying, restricting or discontinuing AI applications where experience indicates that their benefits do not justify the associated risks, limitations or dependencies.</p>      <p class="head"><a id="23"></a>Guidance IV – Innovation Enablers</p>      <table width="90%" border="0" align="center" cellpadding="0" cellspacing="1" class="tablebg">        <tr>          <td>Responsible AI innovation is supported by strong foundational capabilities and an enabling ecosystem. Good-quality and appropriately governed data, fit-for-purpose technology infrastructure, relevant AI skills and capabilities, and industry collaboration provide important foundations for the development, experimentation, testing and adoption of AI applications across the financial sector.</td>        </tr>      </table>      <p class="head"><a id="24"></a>A. Data and Information</p>      <p>55. Data is a key enabler of the potential and innovation offered by AI. Entities should develop data capabilities that support responsible AI innovation and enable the effective development, testing and deployment of AI.</p>      <p>56. Such capabilities include building reliable data pipelines or warehouses for sourcing, labelling and maintaining data of sufficient quality. They also support appropriately governed data being discoverable and accessible to teams building AI applications.</p>      <p>57. Entities should explore alternative, non-traditional, synthetic or simulated data sources in an ethical manner and in compliance with applicable legal provisions.</p>      <p class="head"><a id="25"></a>B. Infrastructure Readiness</p>      <p>58. Where feasible, Entities should maintain technology infrastructure capable of supporting the intended development, deployment, monitoring and operation of AI systems.</p>      <p>59. Entities should establish or participate in suitable controlled environments, including internal AI testing environments, innovation laboratories or academic collaborations, to evaluate AI applications before wider deployment.</p>      <p>60. Internal AI testing environments should provide controlled access to approved models, tools, datasets and computing environments, with appropriate safeguards for data use, external connectivity and customer impact.</p>      <p class="head"><a id="26"></a>C. Skills and Capacity Building</p>      <p>61. Entities should develop AI literacy and specialised capabilities appropriate to their AI activities, size and stage of adoption. Employees using AI tools should receive appropriate training on their permitted use, information handling, verification of AI outputs and escalation of concerns.</p>      <p>62. Relevant personnel across business, technology, data, risk, compliance, security, legal and audit functions should have sufficient understanding of AI capabilities, limitations and associated risks to perform their responsibilities effectively.</p>      <p class="head"><a id="27"></a>D. Industry Collaboration and Knowledge Sharing</p>      <p>63. In order to foster collaborative innovation, Entities should participate in appropriate industry, academic or other collaborative initiatives to share non-sensitive information on AI practices, emerging risks, testing approaches and lessons from experimentation.</p>      <p>64. Industry associations, SROs and other recognised forums should facilitate leveraging common resources, including evaluation methodologies, benchmarks, reference datasets, maturity frameworks and good-practice repositories.</p>      <p>65. Industry associations, SROs and other recognised forums should also consider collaborative benchmarking and testing of AI Systems. Such initiatives should complement, but not replace, the Entity’s own assessment of an AI system in its intended operating context.</p>      <p>66. Industry associations, SROs and other recognised forums should establish mechanisms to recognise impactful and responsible AI applications, including those contributing to financial inclusion, customer service, efficiency or other public-interest outcomes.</p>      <p class="head" align="center"><a id="28"></a>PART D: LIFECYCLE AND THIRD-PARTY ECOSYSTEM</p>      <p>67. AI should be managed as a continuing lifecycle, from the identification and design of a use case through development or procurement, testing, deployment, operation, change and eventual retirement. Where AI capabilities are developed, operated or supported through external providers, the lifecycle also includes the material dependencies and relationships through which the capability is delivered. This Part sets out practices for managing AI throughout its lifecycle and for managing third-party relationships and supply-chain dependencies.</p>      <p class="head"><a id="29"></a>Guidance V – Lifecycle Management</p>      <table width="90%" border="0" align="center" cellpadding="0" cellspacing="1" class="tablebg">        <tr>          <td>Responsible AI adoption calls for a lifecycle-based approach: assess the use case, govern data, test before deployment, monitor, reassess changes, be ready to suspend. Proportionate risk assessment, appropriate safeguards, and adequate documentation help ensure that AI systems remain fit for purpose, reliable and aligned with their intended use.</td>        </tr>      </table>      <p>68. Once an AI opportunity identified by the Entity is taken forward for consideration, the specific AI use case should be assessed and managed through its lifecycle, so that their purpose, performance, limitations, risks and operating conditions remain understood and appropriately controlled. The extent of assessment and control should be proportionate to the significance of the use case.</p>      <p>69. The lifecycle of an AI system should extend beyond the underlying model and include data, prompts, retrieval mechanisms, interfaces, connected systems, third-party services and human processes. Entities should consider these components where they may affect the system's behaviour, performance or outcomes.</p>      <p>70. Where an AI system incorporates or relies on a model, the <a href="https://www.rbi.org.in/scripts/bs_viewcontent.aspx?Id=5240" target="_blank" class="links">Guidance on Regulatory Principles for Model Risk Management, 2026</a> apply.</p>      <p class="head"><a id="30"></a>A. Use Case Assessment and Design</p>      <p>71. Before AI is developed or deployed, the Entity should assess the specific use case, including the activity or process in which AI will be used, the role of the AI system and the manner in which its outputs will be used.</p>      <p>72. The assessment should consider the scope and operating environment of the use case, including the customers, employees, counterparties or other stakeholders who will be affected and the systems or processes with which the AI system interacts.</p>      <p>73. The Entity should determine the degree of autonomy involved. This can range from AI providing information or recommendations to supporting decisions, making decisions, initiating actions or executing actions without human intervention.</p>      <p>74. The Entity should identify reasonably foreseeable failure modes, misuse scenarios, deviations and potential adverse outcomes associated with the use case.</p>      <p>75. The Entity should assess the materiality and potential impact of the use case and determine the level of assessment, oversight and control appropriate to the identified risks. Higher-impact uses should be subject to proportionately stronger safeguards and oversight.</p>      <p>76. The Entity should define appropriate operating boundaries for the AI system, material limitations, escalation conditions and circumstances requiring human intervention.</p>      <p class="head"><a id="31"></a>B. Data Governance and Controls</p>      <p>77. The Entity should satisfy itself that the data and information required for the AI system are available, suitable and appropriately governed for the intended use. Applicable requirements under the Digital Personal Data Protection Act, 2023, rules thereunder, and other applicable laws and regulations should be adhered to.</p>      <p>78. Depending on the use case, the Entity should consider the relevance, quality, accuracy, labelling, completeness, representativeness, provenance, consent and limitations of information used for training, fine-tuning, retrieval, testing or inference.</p>      <p>79. Where historical data is used, the Entity should consider whether historical patterns remain relevant to the environment in which the AI system operates. Material changes in customer behaviour, products, markets, economic conditions or other relevant factors should be taken into account.</p>      <p>80. Where data or information is obtained from external sources, the Entity should consider whether it is ethically sourced, its reliability, provenance, permitted use and material dependencies.</p>      <p class="head"><a id="32"></a>C. Development, Procurement and Configuration</p>      <p>81. Depending on the use case, an Entity should develop an AI system internally, fine-tune or adapt an existing model, use retrieval or other augmentation techniques, configure a third-party solution, or combine these approaches.</p>      <p>82. The choice of approach should consider, as appropriate, the Entity's technical capability, degree of required control, level of transparency, expected performance, maintainability, security, cost and availability of appropriate support.</p>      <p>83. Where an AI capability is procured from an external party, the Entity should obtain sufficient information to assess its suitability for the intended use and understand the dependency. Detailed requirements relating to external parties are set out in Guidance VI.</p>      <p class="head"><a id="33"></a>D. Testing and Pre-Deployment Assessment</p>      <p>84. Before an AI system is introduced into production, the Entity should undertake testing appropriate to its intended use, materiality and potential impact.</p>      <p>85. Testing should cover functionality, performance, reliability, robustness, security, fairness, explainability, data suitability, customer experience and other characteristics relevant to the use case.</p>      <p>86. Testing should also consider reasonably foreseeable failure conditions, including unexpected inputs, data limitations, unusual operating conditions, material changes in the environment and interactions with connected systems.</p>      <p>87. Depending on the nature of the use case, testing should include back-testing, scenario-testing, stress-testing, subject-matter-expert review, simulation or other appropriate assessments.</p>      <p>88. Testing should provide sufficient evidence to support a determination that the AI system is suitable for its approved use and adherence to its operating boundaries. The extent of testing and the degree of independent challenge should be proportionate to the potential impact of the use case.</p>      <p class="head"><a id="34"></a>E. Product Approval and Deployment</p>      <p>89. An AI system should not be deployed until the Entity is satisfied that the applicable assessment, testing, approval and control requirements are completed.</p>      <p>90. As part of product approval, the Entity should confirm the materiality and risk tier of the AI use case and ensure that the level of assessment is commensurate with the applicable risk tier. For instance, a credit decisioning use case should warrant a higher risk tier than an internal document summarisation use case, given the difference in potential customer and financial impact.</p>      <p>91. Where AI is embedded in a product, service or customer process, the Entity should incorporate an AI-specific assessment into its existing product approval process, which can typically include assessment of credit, market, operational and other relevant risks. The assessment should consider, as appropriate, the AI system's performance, limitations, potential customer impact, fairness, explainability, human involvement, data suitability and arrangements for monitoring and redress.</p>      <p>92. Where appropriate, the Entity should consider calibrated deployment, or enhanced monitoring during initial introduction.</p>      <p>93. The Entity should assess whether performance observed in the production environment is materially consistent with pre-deployment assessments.</p>      <p class="head"><a id="35"></a>F. Monitoring and Continuous Improvement</p>      <p>94. AI systems should be monitored after deployment to determine whether they continue to operate as intended. Monitoring should cover, as appropriate, performance, accuracy and reliability, changes in data or operating conditions, unexpected or anomalous outputs, emerging bias or adverse outcomes, customer or employee feedback, operational or security events, and changes in external dependencies.</p>      <p>95. Monitoring should support both control and improvement. Entities should be attentive to model or data drift, gradual performance degradation and deterioration in outcomes, which may not trigger the same alerts as sudden failures, but may materially affect outcomes over time. Where appropriate, monitoring outcomes should inform changes to data, models, prompts, retrieval sources, configurations, business processes or human workflows.</p>      <p>96. Entities should establish appropriate thresholds for identifying material deterioration, deviations or other conditions requiring investigation, intervention or escalation.</p>      <p>97. Outcomes and learnings from monitoring should be used to improve the AI system and inform subsequent lifecycle decisions.</p>      <p class="head"><a id="36"></a>G. Changes and Reassessment</p>      <p>98. AI systems can change through retraining, fine-tuning, changes to prompts or configuration, updates to underlying models, changes to retrieval sources, software or infrastructure updates, or changes in connected systems.</p>      <p>99. Changes that materially affect the system's purpose, behaviour, performance, autonomy or customer impact should be subjected to appropriate reassessment before implementation.</p>      <p>100. Entities should maintain appropriate version control information and records of material changes so that the evolution of an AI system is understood and, where necessary, an earlier version is identified or restored.</p>      <p class="head"><a id="37"></a>H. Suspension and Decommissioning</p>      <p>101. Entities should have arrangements for assessing and responding where an AI system becomes unavailable, behaves unexpectedly, no longer meets its approved requirements or presents circumstances in which continued operation is inappropriate.</p>      <p>102. Depending on the circumstances, the response should include restricting functionality, increasing human oversight, deprecating the AI System, switching to a fallback process, reverting to an earlier version, suspending the system or withdrawing it from use.</p>      <p>103. Entities should establish appropriate triggers for suspension or withdrawal, taking into account material deterioration in performance, significant unexpected behaviour, security incidents, unacceptable customer outcomes, material control failures or other circumstances that make continued operation undesirable.</p>      <p>104. Where an AI System is decommissioned, Entities should provide adequate notice to affected stakeholders and retain relevant records and data relating to its operation for a period as per their internal policy, which is sufficient to address disputes or queries arising from its prior use.</p>      <p>105. Lessons and insights arising from the development, operation, modification, suspension or retirement of an AI system should be used to inform future use cases and lifecycle practices.</p>      <p class="head"><a id="38"></a>I. Documentation and AI Inventory</p>      <p>106. The Entity should maintain appropriate inventory of its AI systems and material AI-enabled use cases, including systems in experimentation, development, deployment, material modification and, where relevant, retirement.</p>      <p>107. The inventory should provide visibility of the Entity’s AI use to support appropriate oversight and include its purpose and scope, accountable owner, risk or materiality classification, underlying model or technology, key data and external dependencies, degree of autonomy and human involvement, testing and validation status, material changes, and significant incidents or monitoring outcomes.</p>      <p>108. Entities should maintain documentation sufficient to understand the purpose, operation, limitations and material history of an AI system.</p>      <p>109. Documentation and inventory information should be updated when material changes occur and retained for an appropriate period as per their internal policy so that the Entity understands and demonstrates how their AI systems have evolved.</p>      <p class="head"><a id="39"></a>Guidance VI – Third-Party AI and Dependencies</p>      <table width="90%" border="0" align="center" cellpadding="0" cellspacing="1" class="tablebg">        <tr>          <td>The use of third-party AI services calls for appropriate due diligence. Entities may consider measures to address data handling, supply-chain and concentration risks, business continuity, while retaining responsibility for the use of AI systems and outcomes arising from their deployment. Providers are to support with transparency and timely notice.</td>        </tr>      </table>      <p>110. AI adoption in general, involves multiple providers and technology layers. This section establishes expectations for managing third-party AI services and dependencies while ensuring that Entities retain appropriate oversight and accountability for their use.</p>      <p>111. Applicable frameworks governing outsourcing and third-party arrangements, including the Master Direction on Outsourcing of Information Technology Services should be adhered to.</p>      <p class="head"><a id="40"></a>A. Assessment and Use of Third-Party AI</p>      <p>112. Entities may use externally developed AI models, platforms, APIs, applications and other AI services where suitable for the intended purpose. Before relying on a third-party AI system, the Entity should understand the third party’s core capabilities, limitations, data flows, material dependencies, security and privacy practices, and the provider's ability to support appropriate oversight.</p>      <p>113. While an Entity can rely on information, certifications or assurances provided by a third party, it should also undertake its own assessment, as considered appropriate.</p>      <p>114. Third-party information should be sufficiently current and reliable to support the Entity's assessment. Where complete information is not available, the Entity should assess and document the resulting limitations and apply appropriate compensating controls, such as additional testing, monitoring, restricted use, contractual safeguards or human oversight.</p>      <p class="head"><a id="41"></a>B. Contractual Arrangements and Accountability</p>      <p>115. Entities using third-party AI services should establish contractual and governance arrangements proportionate to the significance of the service. Such arrangements should cover a range of matters, including, among others, permitted use, data handling, ownership, confidentiality, security, material changes, incident notification, information and assurance access, subcontracting, continuity and termination.</p>      <p>116. The respective responsibilities of the Entity and the third party should be clearly established, including responsibilities relating to notification of material changes to AI systems, and cooperation in undertaking necessary reassessments.</p>      <p>117. An Entity deploying or relying on a third-party AI System remains fully accountable to its customers for the use of the AI System and outcomes arising from such use, regardless of the terms of its arrangement with the third party. Reliance on a third party does not transfer or diminish such accountability. Other Entities in the value chain remain accountable for matters within their control and in accordance with the contractual arrangements agreed with the Entity.</p>      <p class="head"><a id="42"></a>C. Data and Information Handling</p>      <p>118. Before providing data / information to a third-party AI service, Entities should understand how it will be collected, processed, stored, retained and, where applicable, used for training, fine-tuning or improving the service.</p>      <p>119. Customer, confidential, proprietary and other sensitive information should be handled consistently with applicable legal, regulatory and contractual requirements and the Entity's data governance arrangements. Where processing, storage or transfer occurs across jurisdictions, the Entity should also consider the applicable requirements relating to confidentiality and data.</p>      <p class="head"><a id="43"></a>D. Supply-Chain Dependencies and Concentration</p>      <p>120. Entities should understand material dependencies underlying third-party AI services, including reliance on model providers, data providers, other sub-contractors or critical providers, and consider whether such dependencies give rise to concentration or correlated-failure risks</p>      <p>121. AI Providers and TSPs should maintain appropriate visibility over material supply-chain dependencies and notify customers of material changes that affect the availability, security, performance or operation of the service.</p>      <p>122. Entities should consider whether reliance on common AI models, cloud platforms or other critical providers create concentration or correlated-failure risks.</p>      <p class="head"><a id="44"></a>E. Continuity and Exit</p>      <p>123. Entities should consider continuity arrangements at the time of adoption, including alternative providers or models, manual processes, degraded-service arrangements or other feasible, manual fallback mechanisms.</p>      <p>124. Where appropriate, Entities should put in place exit or transition arrangements addressing data and record portability, transition assistance, replacement of the AI service and orderly termination.</p>      <p class="head"><a id="45"></a>F. Expectations from AI Providers and TSPs</p>      <p>125. AI Providers, model developers, TSPs and other ecosystem participants supporting the adoption and use of AI in the financial sector have an important role in promoting responsible AI practices across the AI value chain.</p>      <p>126. AI Providers and TSPs should provide Entities with clear documentation of the AI system's intended use, known limitations, training data characteristics (where relevant and permissible), and performance boundaries, sufficient for the Entity to form its own view on suitability.</p>      <p>127. Where an AI Provider becomes aware of a material limitation, degradation in performance, or a newly identified risk in a system already in use by an Entity, timely communication of the matter to the affected Entity, together with relevant information on its potential implications and possible mitigation measures, should be provided to support effective risk management.</p>      <p>128. Where an AI Provider offers agentic or autonomous capabilities, it is important to provide mechanisms that enable Entities to define and enforce clear boundaries on the agent's permissions, actions and access to external systems or tools.</p>      <p>129. AI Providers should give Entities reasonable advance notice of material changes to a model or service including retraining, version updates, or changes to underlying infrastructure so that Entities assess and test the impact before the change takes effect in production.</p>      <p class="head" align="center"><a id="46"></a>PART E: EVOLVING CAPABILITIES</p>      <p>130. AI capabilities are evolving beyond systems designed primarily to generate predictions, classifications or recommendations. Emerging AI systems generate and transform content, respond dynamically to context, draw upon multiple sources of information, interact with external tools and systems, and undertake sequences of actions with varying degrees of human intervention. Further, AI at times generate outputs that are not on expected lines, and the use of AI therefore, calls for recognition of its limitations and appropriate responsibility for outcomes arising from its use. This also calls for continuous monitoring and enhancements. This Part sets out considerations relevant to the responsible use of emerging capabilities.</p>      <p class="head"><a id="47"></a>Guidance VII – Generative and Agentic AI</p>      <table width="90%" border="0" align="center" cellpadding="0" cellspacing="1" class="tablebg">        <tr>          <td>Entities should remain prepared to adapt to the continuing evolution of AI. Evolving AI capabilities, including Generative and Agentic AI, call for safeguards that address their distinctive risks and capabilities. Appropriate validation, defined operating boundaries, human oversight and effective intervention mechanisms can help ensure that these applications remain reliable, controlled and aligned with their intended purpose.</td>        </tr>      </table>      <p class="head"><a id="48"></a>A. Generative AI</p>      <p>131. An Entity using Generative AI should recognise that outputs may at times be hallucinated, incomplete or inconsistent. The extent to which such outputs are relied upon should, therefore, be appropriate to the nature and consequences of the use case.</p>      <p>132. Entities remain responsible for services provided using Generative AI and should establish appropriate processes for identifying, addressing and remedying errors or adverse outcomes arising from their use, in a manner consistent with the treatment of human errors.</p>      <p>133. Entities should establish suitable means to improve the reliability of outputs, which may include using trusted sources, retrieval of relevant information, defined response boundaries, automated checks or human review.</p>      <p>134. Entities should assess the behaviour of Generative AI under reasonably foreseeable variations in prompts, context, underlying models and configurations, including the risk of misleading or manipulated outputs.</p>      <p>135. Where AI-generated content is provided to customers or other external parties, Entities should take reasonable measures to ensure that it is accurate, appropriate, not misleading, and that the use of AI-generated content is appropriately indicated.</p>      <p>136. Entities should also consider the potential misuse of emerging AI capabilities, including impersonation, manipulation of communications, creation of misleading documents and attempts to circumvent established processes.</p>      <p class="head"><a id="49"></a>B. Agentic and Autonomous AI</p>      <p>137. Given the potential for agentic AI to take actions with limited human intervention, Entities should exercise additional caution, particularly for external or consumer-facing applications, and the potential financial impact and reversibility of such actions in their risk classification.</p>      <p>138. Entities should assess whether a use case is suitable for autonomous operation, having regard to the potential customer, financial, legal and reputational consequences.</p>      <p>139. The scope of autonomy should be clearly defined, including the actions, systems, data and tools to which the AI Agent has access. Permissions should be limited to what is necessary for the authorised purpose and be subject to appropriate review.</p>      <p>140. Entities should establish clear boundaries for actions undertaken autonomously and those requiring human approval, with greater human control applied to actions carrying higher potential consequences.</p>      <p>141. Where an agent interacts with other AI systems, databases, APIs or external tools, the Entity should consider the risk of compounded errors, deviations from expected behaviour and adverse interactions.</p>      <p>142. Agentic AI should be deployed and monitored in a manner that enables material actions and interactions to be identified and, where necessary, reconstructed. There should be effective means to intervene, override, suspend or terminate the system independently of the AI Agent.</p>      <p>143. Where an AI system relies on external knowledge sources, databases, retrieval systems or connected tools, the Entity should consider the reliability, relevance and currency of the information or functionality made available to the system.</p>      <p>144. The Entity should have reasonable means of understanding the information or external systems that materially influence an AI output or action. Changes in external sources or connected systems that could materially affect behaviour should be subjected to appropriate monitoring or review.</p>      <p>145. Entities should keep their controls, testing and oversight arrangements under review as emerging AI capabilities evolve.</p>      <p align="center" class="head"><a id="50"></a>PART F: SAFETY AND SECURITY</p>      <p>146. AI brings greater efficiency and convenience to customer-facing activities. At the same time, AI can reduce human interaction and give rise to risks of unfair or inappropriate outcomes for customers. Entities should consider the potential effects of AI on customers and other stakeholders. Further, the use of AI also has security, operational and resilience implications. This Part sets out expectations for protecting customers from unfair, misleading or inappropriate outcomes and for maintaining appropriate transparency, human access and means for redress. It also addresses the security and resilience of AI systems, including the ability to prevent, detect, respond to and recover from failures, attacks, anomalous behaviour and other adverse events.</p>      <p class="head"><a id="51"></a>Guidance VIII – Customer Protection</p>      <table width="90%" border="0" align="center" cellpadding="0" cellspacing="1" class="tablebg">        <tr>          <td>The use of AI in finance calls for a customer-centric approach that upholds fair treatment, transparency and the protection of customer interests. Clear communication, appropriate explanations of AI-assisted outcomes, access to human assistance and effective grievance redressal mechanisms can help preserve customer trust, choice and recourse.</td>        </tr>      </table>      <p>147. The use of AI in customer-facing activities should be consistent with applicable standards of fair treatment and customer protection. The use of AI should not diminish a customer’s ability to understand or seek review of an AI-assisted interaction or outcome.</p>      <p class="head"><a id="52"></a>A. Fair Treatment and Transparency</p>      <p>148. Entities should ensure that the use of AI in customer-facing activities do not result in unfair, misleading or inappropriate outcomes.</p>      <p>149. Where a customer directly interacts with an AI System, the Entity should provide clear and transparent information that the customer is interacting with an AI-based system.</p>      <p>150. Where AI materially influences a decision that affects a customer, the Entity should provide an understandable explanation of the principal factors underlying the outcome. The extent of explanation should be proportionate to the nature and significance of the decision.</p>      <p class="head"><a id="53"></a>B. Human Review and Grievance Redressal</p>      <p>151. Customers should have access to appropriate human assistance where an AI System is unable to adequately address their needs, or where human intervention is requested. Customers should be provided a choice to interact through conventional, non-AI channels.</p>      <p>152. Customer escalation should be supported by personnel with sufficient authority and information to review and, where appropriate, correct or override an AI-assisted outcome.</p>      <p>153. Existing grievance redressal arrangements should extend to complaints arising from AI-assisted processes and decisions, ensuring that customers have recourse to the Entity’s established grievance redressal mechanisms.</p>      <p class="head"><a id="54"></a>C. Customer Data and Privacy</p>      <p>154. The use of customer data in AI Systems should comply with applicable data protection and privacy requirements. Where customer information is used for AI training, fine-tuning or personalisation, the Entity should ensure that such use is within the permitted purpose and scope, including consent.</p>      <p class="head"><a id="55"></a>Guidance IX – Security and Resilience</p>      <table width="90%" border="0" align="center" cellpadding="0" cellspacing="1" class="tablebg">        <tr>          <td>AI systems introduce specific security and resilience considerations that need to be addressed throughout their lifecycle. Appropriate adversarial testing, continuous assessment and effective fallback and recovery arrangements can help ensure that AI systems remain secure and resilient under adverse conditions.</td>        </tr>      </table>      <p>155. AI Systems introduce or amplify security and operational risks arising from their reliance on data, models, external interfaces, prompts, retrieval systems, connected tools and changing inputs. Entities, therefore, should consider AI-specific security and resilience approaches in addition to their information and cybersecurity frameworks, including the applicable Cybersecurity Framework and Master Direction on IT Governance, Risk, Controls and Assurance Practices.</p>      <p class="head"><a id="56"></a>A. AI-Specific Security Considerations</p>      <p>156. Entities should assess and address security risks across the AI lifecycle, including unauthorised access, manipulation, misuse, information leakage and compromise of AI Systems, models, data, infrastructure and connected systems. Particular attention should be given to external interfaces, APIs, development and deployment pipelines, third-party components, software dependencies and untrusted inputs.</p>      <p>157. Entities should protect AI models, data, prompts, credentials and other components, as well as the environments in which they are developed, deployed and operated from unauthorised access, disclosure, alteration or misuse.</p>      <p>158. Entities should establish controls to detect and manage manipulation or malicious use of AI Systems, including adversarial inputs, data poisoning, model manipulation, extraction or inversion, attempts to bypass safeguards, or attempts to cause an AI System to operate beyond its intended boundaries.</p>      <p class="head"><a id="57"></a>B. Adversarial Testing and Red Teaming</p>      <p>159. Entities should undertake adversarial testing appropriate to the risk and intended use of the AI System. Such testing should include attempts to circumvent safeguards, manipulate inputs, induce unsafe or discriminatory outputs, extract sensitive information or exploit vulnerabilities arising from the interaction of the AI System with connected systems.</p>      <p>160. For high impact AI systems, Entities should consider structured red-team exercises involving deliberate attempts to identify weaknesses, deviations from expected behaviour and potential pathways to misuse or compromise, with the scope, depth and periodicity of such exercises proportionate to the complexity and potential impact of the AI System.</p>      <p>161. Material findings from adversarial testing and red-team exercises should inform validation, monitoring, remediation and subsequent improvement of the AI System.</p>      <p class="head"><a id="58"></a>C. Resilience, Fallback and Safe Failure</p>      <p>162. AI systems should be designed to operate safely where the underlying model, data source, connected system or external service becomes unavailable, compromised or operates outside its parameters.</p>      <p>163. Resilience arrangements should include defined operating limits, fallback to a human or conventional process, alternative systems or models, restricted functionality, or the ability to promptly suspend or disable AI-enabled actions, including through an appropriate kill-switch mechanism, where warranted.</p>      <p>164. Entities should periodically test material fallback, suspension and recovery arrangements to ensure that critical business and customer services continue without reliance on AI, for a reasonable period.</p>      <p align="center" class="head"><a id="59"></a>PART G: ASSURANCE AND OVERSIGHT</p>      <p>165. Effective AI governance requires not only appropriate controls at the time of adoption and deployment, but also ongoing assessment of whether AI Systems and associated controls continue to operate as intended. This Part sets out expectations relating to monitoring, validation, incident detection and response, independent assurance, audit and remediation.</p>      <p class="head"><a id="60"></a>Guidance X – Monitoring and Independent Review</p>      <table width="90%" border="0" align="center" cellpadding="0" cellspacing="1" class="tablebg">        <tr>          <td>Accountability for AI systems continues beyond deployment. Ongoing monitoring, preparedness to identify and respond to incidents, independent review and appropriate disclosures help ensure that AI systems remain reliable, accountable and trustworthy throughout their lifecycle.</td>        </tr>      </table>      <p class="head"><a id="61"></a>A. Monitoring and Validation</p>      <p>166. Entities should establish ongoing monitoring and appropriate validation to assess whether AI Systems continue to perform in accordance with their intended purpose and approved parameters. Monitoring arrangements should retain information sufficient to support investigation, corrective action and subsequent review.</p>      <p>167. Monitoring arrangements should also be capable of identifying when a system’s risk profile has changed to warrant re-validation, additional controls or suspension. Material or repeated findings should be appropriately escalated and addressed in a timely manner.</p>      <p class="head"><a id="62"></a>B. Incident Detection and Response</p>      <p>168. Entities should have arrangements to detect, assess, escalate and respond to AI-related incidents, including significant unauthorised access, data compromise, manipulation, anomalous or unsafe behaviour, or other events that may affect customers, operations or the integrity of an AI System.</p>      <p>169. Where an AI System is materially compromised or exhibits unsafe or anomalous behaviour, the Entity should be able to investigate the event and, where appropriate, isolate, restrict, suspend or disable the affected system or component.</p>      <p>170. Following a material AI-related incident, Entities should assess the underlying root cause, review effectiveness of controls and implications for other AI Systems or dependencies, and incorporate relevant learnings into risk assessments, testing, monitoring and system improvements.</p>      <p class="head"><a id="63"></a>C. Independent Review and Audit</p>      <p>171. Entities should maintain appropriate independent review and audit over their AI systems, consistent with their existing governance and three-lines of defence arrangements.</p>      <p>172. Internal Audit should, as appropriate, provide independent assurance on the effectiveness of the Entity’s AI governance, risk management and control arrangements, including the adequacy of processes for identifying, assessing, monitoring and managing AI-related risks.</p>      <p>173. Where necessary, Entities should supplement internal capabilities with suitably qualified external expertise, while maintaining appropriate independence.</p>      <p class="head"><a id="64"></a>D. Public Disclosures</p>      <p>174. To promote transparency and foster confidence among customers and other stakeholders, Entities should make proportionate public disclosures regarding their approach to AI adoption, governance and responsible innovation.</p>      <p>175. Such disclosures should include broad information on the Entity’s AI strategy and areas of use, approach to responsible innovation and governance, and measures adopted to promote trustworthy AI.</p>      <p>Kashiap Balakrishnan<br>      (Chief General Manager)</p><hr>      <p align="center" class="head"><a id="65"></a>ANNEX – Illustration of the RAAI Guidance</p>      <p>This Annex provides an illustrative example of how an Entity can apply the principles and practices set out in the RAAI Guidance. It is intended to provide a practical context to the Guidance and should not be read as comprehensive.</p>      <p><span class="head">Background:</span> An Entity proposes to use an externally developed AI System to support personal loan underwriting. The System would analyse information from the loan application, conventional credit information and, where appropriate, additional permitted information such as verified income or cash-flow information and provide a credit recommendation to an authorised credit officer. The final lending decision would remain with the Entity. Given the potential impact of the use case on access to credit and customer outcomes, the Entity assesses its materiality and determines the appropriate level of risk classification, oversight and control.</p>      <p><span class="head">1. Identification and Assessment of the Use Case:</span> The Entity identifies the objective as improving the efficiency and consistency of credit assessment while maintaining credit quality and customer protection. The use case is assessed against the Entity's AI Strategy, AI Policy and risk appetite, with relevant business, technology, data, risk, compliance and legal functions involved. The use case is recorded in the AI inventory with its purpose, owner, risk classification, technology and data dependencies, and proposed human involvement.</p>      <p><span class="head">2. Development of the Proof of Concept:</span> The Entity first conducts a proof of concept using appropriately governed historical data, rather than introducing the system directly into live operations. The AI recommendations are compared with existing underwriting outcomes. The exercise identifies differences for certain categories of applications, which are investigated and documented before the Entity decides whether to refine, further test or discontinue the use case.</p>      <p><span class="head">3. Assessment of Data and Alternative Data Sources: </span>The Entity considers whether additional data could improve assessment of customers with limited conventional credit histories. Before using such data, it assesses its relevance, reliability, provenance and quality, together with privacy, consent and other applicable requirements. It also considers potential discriminatory, exclusionary or other adverse customer outcomes and limits the use of such data accordingly.</p>      <p><span class="head">4. Assessment of the Third-Party AI System:</span> The Entity conducts due diligence on the AI Provider and the proposed AI System, including its capabilities and limitations, data flows, security and privacy arrangements, performance, updates and dependencies. Where the Provider cannot provide complete information about the underlying model, the Entity considers whether the limitation can be addressed through its own testing, monitoring, contractual safeguards and human oversight. The system is approved subject to specified conditions and additional validation.</p>      <p><span class="head">5. Defining Human Oversight and System Boundaries:</span> The Entity establishes that the AI System may analyse permitted information and provide a recommendation but may not independently approve or reject a credit application. Human review is required in defined circumstances, and credit officers have sufficient authority and information to question, reject or override the AI recommendation. Access to data, systems and other capabilities is restricted to what is necessary for the use case.</p>      <p><span class="head">6. Testing and Pre-Deployment Assessment:</span> Before deployment, the Entity undertakes risk-proportionate testing covering performance, reliability, relevant customer outcomes, fairness, explainability, security and human oversight. Adversarial testing is also undertaken to assess whether the system can be manipulated or induced to produce inappropriate outcomes. Material findings are addressed, and the results of testing and assessment are considered as part of the Entity’s product approval process before deployment.</p>      <p><span class="head">7. Controlled Deployment:</span> The Entity initially deploys the AI System on a limited basis and monitors its performance and recommendations against the existing credit process. Wider deployment is considered after reviewing evidence from the controlled deployment, including unexpected outcomes, customer impact and operational dependencies, and determining that the AI System is performing satisfactorily and is suitable for deployment.</p>      <p><span class="head">8. Monitoring and Customer Outcomes:</span> Following deployment, monitoring identifies materially different recommendations for a particular category of applications. Investigation shows that an input is contributing to the outcome in a manner not identified during initial testing. The Entity reviews affected cases, records the issue and strengthens the relevant controls. Human review prevents the AI recommendation from directly determining the affected credit decisions. The findings are incorporated into the Entity's ongoing risk assessment and monitoring.</p>      <p><span class="head">9. Material Change to the AI System:</span> The AI Provider subsequently proposes a material update to the underlying model. Before implementation, the Entity assesses the potential impact and undertakes additional testing. The updated model produces materially different outcomes for a particular category of applications. The Entity therefore defers wider deployment until the change is understood and appropriate controls are established.</p>      <p><span class="head">10. Review and Further Action:</span> Over time, the Entity finds that the AI System provides efficiency benefits but continues to require significant intervention for a particular category of applications. The Entity reassesses whether the benefits continue to justify the associated risks and dependencies. It retains the AI System for appropriate applications, while restricting its use for the affected category and reverting those applications to the conventional credit assessment process.</p>      <p>The illustration is to demonstrate that the RAAI Guidance framework is to support a continuous cycle of responsible adoption, from identifying an appropriate opportunity, through controlled experimentation and deployment, to ongoing monitoring and improvement.</p><hr>    <p class="footnote"><sup><a id="FN1"></a>1</sup> <a href="https://rbidocs.rbi.org.in/rdocs/PublicationReport/Pdfs/FREEAIR130820250A24FF2D4578453F824C72ED9F5D5851.PDF" target="_blank" class="links">https://rbidocs.rbi.org.in/rdocs/PublicationReport/Pdfs/FREEAIR130820250A24FF2D4578453F824C72ED9F5D5851.PDF</a></p>    <p class="footnote"><sup><a id="FN2"></a>2</sup> <a href="https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc2025115685601.pdf" target="_blank" class="links">https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc2025115685601.pdf</a></p>    <p class="footnote"><sup><a id="FN3"></a>3</sup> <a href="https://www.fsb.org/uploads/P151026-1.pdf" target="_blank" class="links">https://www.fsb.org/uploads/P151026-1.pdf</a></p>    <p class="footnote"><sup><a id="FN4"></a>4</sup> “Risk appetite” as the aggregate level and types of risk a bank is willing to assume, decided in advance and within its risk capacity, to achieve its strategic objectives and business plan (FSB Principles for An Effective Risk Appetite Framework, December 2013).</p>    <p class="footnote"><sup><a id="FN5"></a>5</sup> These levels of human involvement are commonly referred to as “human-in-the-loop”, “human-on-the-loop” and “human-in-command”, respectively.</p></td>  </tr></table></td></tr></table>
+                                    </table>
+                                </div>
+                                <br />
+                                <div align="right">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                
+</div>
+                <div class="grid_1 archives alpha">
+                    <span id="DateSettree_lbltree"><div class="grid_subtree archives alpha" id="treeYearMonth_PR"><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2026">2026</a></h2><div class="accordionContent month" id="2026"><ul class="accordionlist"><li><a href="#" id="20260" onclick='GetYearMonth("2026","0")'>All Months</a></li><li><a href="#" id="20261" onclick='GetYearMonth("2026","1")'>January</a></li><li><a href="#" id="20262" onclick='GetYearMonth("2026","2")'>February</a></li><li><a href="#" id="20263" onclick='GetYearMonth("2026","3")'>March</a></li><li><a href="#" id="20264" onclick='GetYearMonth("2026","4")'>April</a></li><li><a href="#" id="20265" onclick='GetYearMonth("2026","5")'>May</a></li><li><a href="#" id="20266" onclick='GetYearMonth("2026","6")'>June</a></li><li><a href="#" id="20267" onclick='GetYearMonth("2026","7")'>July</a></li><li><a href="#" id="20268" onclick='GetYearMonth("2026","8")'>August</a></li><li><a href="#" id="20269" onclick='GetYearMonth("2026","9")'>September</a></li><li><a href="#" id="202610" onclick='GetYearMonth("2026","10")'>October</a></li><li><a href="#" id="202611" onclick='GetYearMonth("2026","11")'>November</a></li><li><a href="#" id="202612" onclick='GetYearMonth("2026","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2025">2025</a></h2><div class="accordionContent month" id="2025"><ul class="accordionlist"><li><a href="#" id="20250" onclick='GetYearMonth("2025","0")'>All Months</a></li><li><a href="#" id="20251" onclick='GetYearMonth("2025","1")'>January</a></li><li><a href="#" id="20252" onclick='GetYearMonth("2025","2")'>February</a></li><li><a href="#" id="20253" onclick='GetYearMonth("2025","3")'>March</a></li><li><a href="#" id="20254" onclick='GetYearMonth("2025","4")'>April</a></li><li><a href="#" id="20255" onclick='GetYearMonth("2025","5")'>May</a></li><li><a href="#" id="20256" onclick='GetYearMonth("2025","6")'>June</a></li><li><a href="#" id="20257" onclick='GetYearMonth("2025","7")'>July</a></li><li><a href="#" id="20258" onclick='GetYearMonth("2025","8")'>August</a></li><li><a href="#" id="20259" onclick='GetYearMonth("2025","9")'>September</a></li><li><a href="#" id="202510" onclick='GetYearMonth("2025","10")'>October</a></li><li><a href="#" id="202511" onclick='GetYearMonth("2025","11")'>November</a></li><li><a href="#" id="202512" onclick='GetYearMonth("2025","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2024">2024</a></h2><div class="accordionContent month" id="2024"><ul class="accordionlist"><li><a href="#" id="20240" onclick='GetYearMonth("2024","0")'>All Months</a></li><li><a href="#" id="20241" onclick='GetYearMonth("2024","1")'>January</a></li><li><a href="#" id="20242" onclick='GetYearMonth("2024","2")'>February</a></li><li><a href="#" id="20243" onclick='GetYearMonth("2024","3")'>March</a></li><li><a href="#" id="20244" onclick='GetYearMonth("2024","4")'>April</a></li><li><a href="#" id="20245" onclick='GetYearMonth("2024","5")'>May</a></li><li><a href="#" id="20246" onclick='GetYearMonth("2024","6")'>June</a></li><li><a href="#" id="20247" onclick='GetYearMonth("2024","7")'>July</a></li><li><a href="#" id="20248" onclick='GetYearMonth("2024","8")'>August</a></li><li><a href="#" id="20249" onclick='GetYearMonth("2024","9")'>September</a></li><li><a href="#" id="202410" onclick='GetYearMonth("2024","10")'>October</a></li><li><a href="#" id="202411" onclick='GetYearMonth("2024","11")'>November</a></li><li><a href="#" id="202412" onclick='GetYearMonth("2024","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2023">2023</a></h2><div class="accordionContent month" id="2023"><ul class="accordionlist"><li><a href="#" id="20230" onclick='GetYearMonth("2023","0")'>All Months</a></li><li><a href="#" id="20231" onclick='GetYearMonth("2023","1")'>January</a></li><li><a href="#" id="20232" onclick='GetYearMonth("2023","2")'>February</a></li><li><a href="#" id="20233" onclick='GetYearMonth("2023","3")'>March</a></li><li><a href="#" id="20234" onclick='GetYearMonth("2023","4")'>April</a></li><li><a href="#" id="20235" onclick='GetYearMonth("2023","5")'>May</a></li><li><a href="#" id="20236" onclick='GetYearMonth("2023","6")'>June</a></li><li><a href="#" id="20237" onclick='GetYearMonth("2023","7")'>July</a></li><li><a href="#" id="20238" onclick='GetYearMonth("2023","8")'>August</a></li><li><a href="#" id="20239" onclick='GetYearMonth("2023","9")'>September</a></li><li><a href="#" id="202310" onclick='GetYearMonth("2023","10")'>October</a></li><li><a href="#" id="202311" onclick='GetYearMonth("2023","11")'>November</a></li><li><a href="#" id="202312" onclick='GetYearMonth("2023","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2022">2022</a></h2><div class="accordionContent month" id="2022"><ul class="accordionlist"><li><a href="#" id="20220" onclick='GetYearMonth("2022","0")'>All Months</a></li><li><a href="#" id="20221" onclick='GetYearMonth("2022","1")'>January</a></li><li><a href="#" id="20222" onclick='GetYearMonth("2022","2")'>February</a></li><li><a href="#" id="20223" onclick='GetYearMonth("2022","3")'>March</a></li><li><a href="#" id="20224" onclick='GetYearMonth("2022","4")'>April</a></li><li><a href="#" id="20225" onclick='GetYearMonth("2022","5")'>May</a></li><li><a href="#" id="20226" onclick='GetYearMonth("2022","6")'>June</a></li><li><a href="#" id="20227" onclick='GetYearMonth("2022","7")'>July</a></li><li><a href="#" id="20228" onclick='GetYearMonth("2022","8")'>August</a></li><li><a href="#" id="20229" onclick='GetYearMonth("2022","9")'>September</a></li><li><a href="#" id="202210" onclick='GetYearMonth("2022","10")'>October</a></li><li><a href="#" id="202211" onclick='GetYearMonth("2022","11")'>November</a></li><li><a href="#" id="202212" onclick='GetYearMonth("2022","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2021">2021</a></h2><div class="accordionContent month" id="2021"><ul class="accordionlist"><li><a href="#" id="20210" onclick='GetYearMonth("2021","0")'>All Months</a></li><li><a href="#" id="20211" onclick='GetYearMonth("2021","1")'>January</a></li><li><a href="#" id="20212" onclick='GetYearMonth("2021","2")'>February</a></li><li><a href="#" id="20213" onclick='GetYearMonth("2021","3")'>March</a></li><li><a href="#" id="20214" onclick='GetYearMonth("2021","4")'>April</a></li><li><a href="#" id="20215" onclick='GetYearMonth("2021","5")'>May</a></li><li><a href="#" id="20216" onclick='GetYearMonth("2021","6")'>June</a></li><li><a href="#" id="20217" onclick='GetYearMonth("2021","7")'>July</a></li><li><a href="#" id="20218" onclick='GetYearMonth("2021","8")'>August</a></li><li><a href="#" id="20219" onclick='GetYearMonth("2021","9")'>September</a></li><li><a href="#" id="202110" onclick='GetYearMonth("2021","10")'>October</a></li><li><a href="#" id="202111" onclick='GetYearMonth("2021","11")'>November</a></li><li><a href="#" id="202112" onclick='GetYearMonth("2021","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2020">2020</a></h2><div class="accordionContent month" id="2020"><ul class="accordionlist"><li><a href="#" id="20200" onclick='GetYearMonth("2020","0")'>All Months</a></li><li><a href="#" id="20201" onclick='GetYearMonth("2020","1")'>January</a></li><li><a href="#" id="20202" onclick='GetYearMonth("2020","2")'>February</a></li><li><a href="#" id="20203" onclick='GetYearMonth("2020","3")'>March</a></li><li><a href="#" id="20204" onclick='GetYearMonth("2020","4")'>April</a></li><li><a href="#" id="20205" onclick='GetYearMonth("2020","5")'>May</a></li><li><a href="#" id="20206" onclick='GetYearMonth("2020","6")'>June</a></li><li><a href="#" id="20207" onclick='GetYearMonth("2020","7")'>July</a></li><li><a href="#" id="20208" onclick='GetYearMonth("2020","8")'>August</a></li><li><a href="#" id="20209" onclick='GetYearMonth("2020","9")'>September</a></li><li><a href="#" id="202010" onclick='GetYearMonth("2020","10")'>October</a></li><li><a href="#" id="202011" onclick='GetYearMonth("2020","11")'>November</a></li><li><a href="#" id="202012" onclick='GetYearMonth("2020","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2019">2019</a></h2><div class="accordionContent month" id="2019"><ul class="accordionlist"><li><a href="#" id="20190" onclick='GetYearMonth("2019","0")'>All Months</a></li><li><a href="#" id="20191" onclick='GetYearMonth("2019","1")'>January</a></li><li><a href="#" id="20192" onclick='GetYearMonth("2019","2")'>February</a></li><li><a href="#" id="20193" onclick='GetYearMonth("2019","3")'>March</a></li><li><a href="#" id="20194" onclick='GetYearMonth("2019","4")'>April</a></li><li><a href="#" id="20195" onclick='GetYearMonth("2019","5")'>May</a></li><li><a href="#" id="20196" onclick='GetYearMonth("2019","6")'>June</a></li><li><a href="#" id="20197" onclick='GetYearMonth("2019","7")'>July</a></li><li><a href="#" id="20198" onclick='GetYearMonth("2019","8")'>August</a></li><li><a href="#" id="20199" onclick='GetYearMonth("2019","9")'>September</a></li><li><a href="#" id="201910" onclick='GetYearMonth("2019","10")'>October</a></li><li><a href="#" id="201911" onclick='GetYearMonth("2019","11")'>November</a></li><li><a href="#" id="201912" onclick='GetYearMonth("2019","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2018">2018</a></h2><div class="accordionContent month" id="2018"><ul class="accordionlist"><li><a href="#" id="20180" onclick='GetYearMonth("2018","0")'>All Months</a></li><li><a href="#" id="20181" onclick='GetYearMonth("2018","1")'>January</a></li><li><a href="#" id="20182" onclick='GetYearMonth("2018","2")'>February</a></li><li><a href="#" id="20183" onclick='GetYearMonth("2018","3")'>March</a></li><li><a href="#" id="20184" onclick='GetYearMonth("2018","4")'>April</a></li><li><a href="#" id="20185" onclick='GetYearMonth("2018","5")'>May</a></li><li><a href="#" id="20186" onclick='GetYearMonth("2018","6")'>June</a></li><li><a href="#" id="20187" onclick='GetYearMonth("2018","7")'>July</a></li><li><a href="#" id="20188" onclick='GetYearMonth("2018","8")'>August</a></li><li><a href="#" id="20189" onclick='GetYearMonth("2018","9")'>September</a></li><li><a href="#" id="201810" onclick='GetYearMonth("2018","10")'>October</a></li><li><a href="#" id="201811" onclick='GetYearMonth("2018","11")'>November</a></li><li><a href="#" id="201812" onclick='GetYearMonth("2018","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2017">2017</a></h2><div class="accordionContent month" id="2017"><ul class="accordionlist"><li><a href="#" id="20170" onclick='GetYearMonth("2017","0")'>All Months</a></li><li><a href="#" id="20171" onclick='GetYearMonth("2017","1")'>January</a></li><li><a href="#" id="20172" onclick='GetYearMonth("2017","2")'>February</a></li><li><a href="#" id="20173" onclick='GetYearMonth("2017","3")'>March</a></li><li><a href="#" id="20174" onclick='GetYearMonth("2017","4")'>April</a></li><li><a href="#" id="20175" onclick='GetYearMonth("2017","5")'>May</a></li><li><a href="#" id="20176" onclick='GetYearMonth("2017","6")'>June</a></li><li><a href="#" id="20177" onclick='GetYearMonth("2017","7")'>July</a></li><li><a href="#" id="20178" onclick='GetYearMonth("2017","8")'>August</a></li><li><a href="#" id="20179" onclick='GetYearMonth("2017","9")'>September</a></li><li><a href="#" id="201710" onclick='GetYearMonth("2017","10")'>October</a></li><li><a href="#" id="201711" onclick='GetYearMonth("2017","11")'>November</a></li><li><a href="#" id="201712" onclick='GetYearMonth("2017","12")'>December</a></li></ul></div><h2 class="year"><a href="javascript:void(0);" style="text-decoration:none;" id="divArchiveMain"  onclick="hideshow('divArchiveSub');" style="cursor: pointer;">Archives</a></h2><div  id="divArchiveSub" style="display: none;"><div class="grid_subtree archives alpha" id="treeYearMonth_PR"><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2016">2016</a></h2><div class="accordionContent month" id="2016"><ul class="accordionlist"><li><a href="#" id="20160" onclick='GetYearMonth("2016","0")'>All Months</a></li><li><a href="#" id="20161" onclick='GetYearMonth("2016","1")'>January</a></li><li><a href="#" id="20162" onclick='GetYearMonth("2016","2")'>February</a></li><li><a href="#" id="20163" onclick='GetYearMonth("2016","3")'>March</a></li><li><a href="#" id="20164" onclick='GetYearMonth("2016","4")'>April</a></li><li><a href="#" id="20165" onclick='GetYearMonth("2016","5")'>May</a></li><li><a href="#" id="20166" onclick='GetYearMonth("2016","6")'>June</a></li><li><a href="#" id="20167" onclick='GetYearMonth("2016","7")'>July</a></li><li><a href="#" id="20168" onclick='GetYearMonth("2016","8")'>August</a></li><li><a href="#" id="20169" onclick='GetYearMonth("2016","9")'>September</a></li><li><a href="#" id="201610" onclick='GetYearMonth("2016","10")'>October</a></li><li><a href="#" id="201611" onclick='GetYearMonth("2016","11")'>November</a></li><li><a href="#" id="201612" onclick='GetYearMonth("2016","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2015">2015</a></h2><div class="accordionContent month" id="2015"><ul class="accordionlist"><li><a href="#" id="20150" onclick='GetYearMonth("2015","0")'>All Months</a></li><li><a href="#" id="20151" onclick='GetYearMonth("2015","1")'>January</a></li><li><a href="#" id="20152" onclick='GetYearMonth("2015","2")'>February</a></li><li><a href="#" id="20153" onclick='GetYearMonth("2015","3")'>March</a></li><li><a href="#" id="20154" onclick='GetYearMonth("2015","4")'>April</a></li><li><a href="#" id="20155" onclick='GetYearMonth("2015","5")'>May</a></li><li><a href="#" id="20156" onclick='GetYearMonth("2015","6")'>June</a></li><li><a href="#" id="20157" onclick='GetYearMonth("2015","7")'>July</a></li><li><a href="#" id="20158" onclick='GetYearMonth("2015","8")'>August</a></li><li><a href="#" id="20159" onclick='GetYearMonth("2015","9")'>September</a></li><li><a href="#" id="201510" onclick='GetYearMonth("2015","10")'>October</a></li><li><a href="#" id="201511" onclick='GetYearMonth("2015","11")'>November</a></li><li><a href="#" id="201512" onclick='GetYearMonth("2015","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2014">2014</a></h2><div class="accordionContent month" id="2014"><ul class="accordionlist"><li><a href="#" id="20140" onclick='GetYearMonth("2014","0")'>All Months</a></li><li><a href="#" id="20141" onclick='GetYearMonth("2014","1")'>January</a></li><li><a href="#" id="20142" onclick='GetYearMonth("2014","2")'>February</a></li><li><a href="#" id="20143" onclick='GetYearMonth("2014","3")'>March</a></li><li><a href="#" id="20144" onclick='GetYearMonth("2014","4")'>April</a></li><li><a href="#" id="20145" onclick='GetYearMonth("2014","5")'>May</a></li><li><a href="#" id="20146" onclick='GetYearMonth("2014","6")'>June</a></li><li><a href="#" id="20147" onclick='GetYearMonth("2014","7")'>July</a></li><li><a href="#" id="20148" onclick='GetYearMonth("2014","8")'>August</a></li><li><a href="#" id="20149" onclick='GetYearMonth("2014","9")'>September</a></li><li><a href="#" id="201410" onclick='GetYearMonth("2014","10")'>October</a></li><li><a href="#" id="201411" onclick='GetYearMonth("2014","11")'>November</a></li><li><a href="#" id="201412" onclick='GetYearMonth("2014","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2013">2013</a></h2><div class="accordionContent month" id="2013"><ul class="accordionlist"><li><a href="#" id="20130" onclick='GetYearMonth("2013","0")'>All Months</a></li><li><a href="#" id="20131" onclick='GetYearMonth("2013","1")'>January</a></li><li><a href="#" id="20132" onclick='GetYearMonth("2013","2")'>February</a></li><li><a href="#" id="20133" onclick='GetYearMonth("2013","3")'>March</a></li><li><a href="#" id="20134" onclick='GetYearMonth("2013","4")'>April</a></li><li><a href="#" id="20135" onclick='GetYearMonth("2013","5")'>May</a></li><li><a href="#" id="20136" onclick='GetYearMonth("2013","6")'>June</a></li><li><a href="#" id="20137" onclick='GetYearMonth("2013","7")'>July</a></li><li><a href="#" id="20138" onclick='GetYearMonth("2013","8")'>August</a></li><li><a href="#" id="20139" onclick='GetYearMonth("2013","9")'>September</a></li><li><a href="#" id="201310" onclick='GetYearMonth("2013","10")'>October</a></li><li><a href="#" id="201311" onclick='GetYearMonth("2013","11")'>November</a></li><li><a href="#" id="201312" onclick='GetYearMonth("2013","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2012">2012</a></h2><div class="accordionContent month" id="2012"><ul class="accordionlist"><li><a href="#" id="20120" onclick='GetYearMonth("2012","0")'>All Months</a></li><li><a href="#" id="20121" onclick='GetYearMonth("2012","1")'>January</a></li><li><a href="#" id="20122" onclick='GetYearMonth("2012","2")'>February</a></li><li><a href="#" id="20123" onclick='GetYearMonth("2012","3")'>March</a></li><li><a href="#" id="20124" onclick='GetYearMonth("2012","4")'>April</a></li><li><a href="#" id="20125" onclick='GetYearMonth("2012","5")'>May</a></li><li><a href="#" id="20126" onclick='GetYearMonth("2012","6")'>June</a></li><li><a href="#" id="20127" onclick='GetYearMonth("2012","7")'>July</a></li><li><a href="#" id="20128" onclick='GetYearMonth("2012","8")'>August</a></li><li><a href="#" id="20129" onclick='GetYearMonth("2012","9")'>September</a></li><li><a href="#" id="201210" onclick='GetYearMonth("2012","10")'>October</a></li><li><a href="#" id="201211" onclick='GetYearMonth("2012","11")'>November</a></li><li><a href="#" id="201212" onclick='GetYearMonth("2012","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2011">2011</a></h2><div class="accordionContent month" id="2011"><ul class="accordionlist"><li><a href="#" id="20110" onclick='GetYearMonth("2011","0")'>All Months</a></li><li><a href="#" id="20111" onclick='GetYearMonth("2011","1")'>January</a></li><li><a href="#" id="20112" onclick='GetYearMonth("2011","2")'>February</a></li><li><a href="#" id="20113" onclick='GetYearMonth("2011","3")'>March</a></li><li><a href="#" id="20114" onclick='GetYearMonth("2011","4")'>April</a></li><li><a href="#" id="20115" onclick='GetYearMonth("2011","5")'>May</a></li><li><a href="#" id="20116" onclick='GetYearMonth("2011","6")'>June</a></li><li><a href="#" id="20117" onclick='GetYearMonth("2011","7")'>July</a></li><li><a href="#" id="20118" onclick='GetYearMonth("2011","8")'>August</a></li><li><a href="#" id="20119" onclick='GetYearMonth("2011","9")'>September</a></li><li><a href="#" id="201110" onclick='GetYearMonth("2011","10")'>October</a></li><li><a href="#" id="201111" onclick='GetYearMonth("2011","11")'>November</a></li><li><a href="#" id="201112" onclick='GetYearMonth("2011","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2010">2010</a></h2><div class="accordionContent month" id="2010"><ul class="accordionlist"><li><a href="#" id="20100" onclick='GetYearMonth("2010","0")'>All Months</a></li><li><a href="#" id="20101" onclick='GetYearMonth("2010","1")'>January</a></li><li><a href="#" id="20102" onclick='GetYearMonth("2010","2")'>February</a></li><li><a href="#" id="20103" onclick='GetYearMonth("2010","3")'>March</a></li><li><a href="#" id="20104" onclick='GetYearMonth("2010","4")'>April</a></li><li><a href="#" id="20105" onclick='GetYearMonth("2010","5")'>May</a></li><li><a href="#" id="20106" onclick='GetYearMonth("2010","6")'>June</a></li><li><a href="#" id="20107" onclick='GetYearMonth("2010","7")'>July</a></li><li><a href="#" id="20108" onclick='GetYearMonth("2010","8")'>August</a></li><li><a href="#" id="20109" onclick='GetYearMonth("2010","9")'>September</a></li><li><a href="#" id="201010" onclick='GetYearMonth("2010","10")'>October</a></li><li><a href="#" id="201011" onclick='GetYearMonth("2010","11")'>November</a></li><li><a href="#" id="201012" onclick='GetYearMonth("2010","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2009">2009</a></h2><div class="accordionContent month" id="2009"><ul class="accordionlist"><li><a href="#" id="20090" onclick='GetYearMonth("2009","0")'>All Months</a></li><li><a href="#" id="20091" onclick='GetYearMonth("2009","1")'>January</a></li><li><a href="#" id="20092" onclick='GetYearMonth("2009","2")'>February</a></li><li><a href="#" id="20093" onclick='GetYearMonth("2009","3")'>March</a></li><li><a href="#" id="20094" onclick='GetYearMonth("2009","4")'>April</a></li><li><a href="#" id="20095" onclick='GetYearMonth("2009","5")'>May</a></li><li><a href="#" id="20096" onclick='GetYearMonth("2009","6")'>June</a></li><li><a href="#" id="20097" onclick='GetYearMonth("2009","7")'>July</a></li><li><a href="#" id="20098" onclick='GetYearMonth("2009","8")'>August</a></li><li><a href="#" id="20099" onclick='GetYearMonth("2009","9")'>September</a></li><li><a href="#" id="200910" onclick='GetYearMonth("2009","10")'>October</a></li><li><a href="#" id="200911" onclick='GetYearMonth("2009","11")'>November</a></li><li><a href="#" id="200912" onclick='GetYearMonth("2009","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2008">2008</a></h2><div class="accordionContent month" id="2008"><ul class="accordionlist"><li><a href="#" id="20080" onclick='GetYearMonth("2008","0")'>All Months</a></li><li><a href="#" id="20081" onclick='GetYearMonth("2008","1")'>January</a></li><li><a href="#" id="20082" onclick='GetYearMonth("2008","2")'>February</a></li><li><a href="#" id="20083" onclick='GetYearMonth("2008","3")'>March</a></li><li><a href="#" id="20084" onclick='GetYearMonth("2008","4")'>April</a></li><li><a href="#" id="20085" onclick='GetYearMonth("2008","5")'>May</a></li><li><a href="#" id="20086" onclick='GetYearMonth("2008","6")'>June</a></li><li><a href="#" id="20087" onclick='GetYearMonth("2008","7")'>July</a></li><li><a href="#" id="20088" onclick='GetYearMonth("2008","8")'>August</a></li><li><a href="#" id="20089" onclick='GetYearMonth("2008","9")'>September</a></li><li><a href="#" id="200810" onclick='GetYearMonth("2008","10")'>October</a></li><li><a href="#" id="200811" onclick='GetYearMonth("2008","11")'>November</a></li><li><a href="#" id="200812" onclick='GetYearMonth("2008","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2007">2007</a></h2><div class="accordionContent month" id="2007"><ul class="accordionlist"><li><a href="#" id="20070" onclick='GetYearMonth("2007","0")'>All Months</a></li><li><a href="#" id="20071" onclick='GetYearMonth("2007","1")'>January</a></li><li><a href="#" id="20072" onclick='GetYearMonth("2007","2")'>February</a></li><li><a href="#" id="20073" onclick='GetYearMonth("2007","3")'>March</a></li><li><a href="#" id="20074" onclick='GetYearMonth("2007","4")'>April</a></li><li><a href="#" id="20075" onclick='GetYearMonth("2007","5")'>May</a></li><li><a href="#" id="20076" onclick='GetYearMonth("2007","6")'>June</a></li><li><a href="#" id="20077" onclick='GetYearMonth("2007","7")'>July</a></li><li><a href="#" id="20078" onclick='GetYearMonth("2007","8")'>August</a></li><li><a href="#" id="20079" onclick='GetYearMonth("2007","9")'>September</a></li><li><a href="#" id="200710" onclick='GetYearMonth("2007","10")'>October</a></li><li><a href="#" id="200711" onclick='GetYearMonth("2007","11")'>November</a></li><li><a href="#" id="200712" onclick='GetYearMonth("2007","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2006">2006</a></h2><div class="accordionContent month" id="2006"><ul class="accordionlist"><li><a href="#" id="20060" onclick='GetYearMonth("2006","0")'>All Months</a></li><li><a href="#" id="20061" onclick='GetYearMonth("2006","1")'>January</a></li><li><a href="#" id="20062" onclick='GetYearMonth("2006","2")'>February</a></li><li><a href="#" id="20063" onclick='GetYearMonth("2006","3")'>March</a></li><li><a href="#" id="20064" onclick='GetYearMonth("2006","4")'>April</a></li><li><a href="#" id="20065" onclick='GetYearMonth("2006","5")'>May</a></li><li><a href="#" id="20066" onclick='GetYearMonth("2006","6")'>June</a></li><li><a href="#" id="20067" onclick='GetYearMonth("2006","7")'>July</a></li><li><a href="#" id="20068" onclick='GetYearMonth("2006","8")'>August</a></li><li><a href="#" id="20069" onclick='GetYearMonth("2006","9")'>September</a></li><li><a href="#" id="200610" onclick='GetYearMonth("2006","10")'>October</a></li><li><a href="#" id="200611" onclick='GetYearMonth("2006","11")'>November</a></li><li><a href="#" id="200612" onclick='GetYearMonth("2006","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2005">2005</a></h2><div class="accordionContent month" id="2005"><ul class="accordionlist"><li><a href="#" id="20050" onclick='GetYearMonth("2005","0")'>All Months</a></li><li><a href="#" id="20051" onclick='GetYearMonth("2005","1")'>January</a></li><li><a href="#" id="20052" onclick='GetYearMonth("2005","2")'>February</a></li><li><a href="#" id="20053" onclick='GetYearMonth("2005","3")'>March</a></li><li><a href="#" id="20054" onclick='GetYearMonth("2005","4")'>April</a></li><li><a href="#" id="20055" onclick='GetYearMonth("2005","5")'>May</a></li><li><a href="#" id="20056" onclick='GetYearMonth("2005","6")'>June</a></li><li><a href="#" id="20057" onclick='GetYearMonth("2005","7")'>July</a></li><li><a href="#" id="20058" onclick='GetYearMonth("2005","8")'>August</a></li><li><a href="#" id="20059" onclick='GetYearMonth("2005","9")'>September</a></li><li><a href="#" id="200510" onclick='GetYearMonth("2005","10")'>October</a></li><li><a href="#" id="200511" onclick='GetYearMonth("2005","11")'>November</a></li><li><a href="#" id="200512" onclick='GetYearMonth("2005","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2004">2004</a></h2><div class="accordionContent month" id="2004"><ul class="accordionlist"><li><a href="#" id="20040" onclick='GetYearMonth("2004","0")'>All Months</a></li><li><a href="#" id="20041" onclick='GetYearMonth("2004","1")'>January</a></li><li><a href="#" id="20042" onclick='GetYearMonth("2004","2")'>February</a></li><li><a href="#" id="20043" onclick='GetYearMonth("2004","3")'>March</a></li><li><a href="#" id="20044" onclick='GetYearMonth("2004","4")'>April</a></li><li><a href="#" id="20045" onclick='GetYearMonth("2004","5")'>May</a></li><li><a href="#" id="20046" onclick='GetYearMonth("2004","6")'>June</a></li><li><a href="#" id="20047" onclick='GetYearMonth("2004","7")'>July</a></li><li><a href="#" id="20048" onclick='GetYearMonth("2004","8")'>August</a></li><li><a href="#" id="20049" onclick='GetYearMonth("2004","9")'>September</a></li><li><a href="#" id="200410" onclick='GetYearMonth("2004","10")'>October</a></li><li><a href="#" id="200411" onclick='GetYearMonth("2004","11")'>November</a></li><li><a href="#" id="200412" onclick='GetYearMonth("2004","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2003">2003</a></h2><div class="accordionContent month" id="2003"><ul class="accordionlist"><li><a href="#" id="20030" onclick='GetYearMonth("2003","0")'>All Months</a></li><li><a href="#" id="20031" onclick='GetYearMonth("2003","1")'>January</a></li><li><a href="#" id="20032" onclick='GetYearMonth("2003","2")'>February</a></li><li><a href="#" id="20033" onclick='GetYearMonth("2003","3")'>March</a></li><li><a href="#" id="20034" onclick='GetYearMonth("2003","4")'>April</a></li><li><a href="#" id="20035" onclick='GetYearMonth("2003","5")'>May</a></li><li><a href="#" id="20036" onclick='GetYearMonth("2003","6")'>June</a></li><li><a href="#" id="20037" onclick='GetYearMonth("2003","7")'>July</a></li><li><a href="#" id="20038" onclick='GetYearMonth("2003","8")'>August</a></li><li><a href="#" id="20039" onclick='GetYearMonth("2003","9")'>September</a></li><li><a href="#" id="200310" onclick='GetYearMonth("2003","10")'>October</a></li><li><a href="#" id="200311" onclick='GetYearMonth("2003","11")'>November</a></li><li><a href="#" id="200312" onclick='GetYearMonth("2003","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2002">2002</a></h2><div class="accordionContent month" id="2002"><ul class="accordionlist"><li><a href="#" id="20020" onclick='GetYearMonth("2002","0")'>All Months</a></li><li><a href="#" id="20021" onclick='GetYearMonth("2002","1")'>January</a></li><li><a href="#" id="20022" onclick='GetYearMonth("2002","2")'>February</a></li><li><a href="#" id="20023" onclick='GetYearMonth("2002","3")'>March</a></li><li><a href="#" id="20024" onclick='GetYearMonth("2002","4")'>April</a></li><li><a href="#" id="20025" onclick='GetYearMonth("2002","5")'>May</a></li><li><a href="#" id="20026" onclick='GetYearMonth("2002","6")'>June</a></li><li><a href="#" id="20027" onclick='GetYearMonth("2002","7")'>July</a></li><li><a href="#" id="20028" onclick='GetYearMonth("2002","8")'>August</a></li><li><a href="#" id="20029" onclick='GetYearMonth("2002","9")'>September</a></li><li><a href="#" id="200210" onclick='GetYearMonth("2002","10")'>October</a></li><li><a href="#" id="200211" onclick='GetYearMonth("2002","11")'>November</a></li><li><a href="#" id="200212" onclick='GetYearMonth("2002","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2001">2001</a></h2><div class="accordionContent month" id="2001"><ul class="accordionlist"><li><a href="#" id="20010" onclick='GetYearMonth("2001","0")'>All Months</a></li><li><a href="#" id="20011" onclick='GetYearMonth("2001","1")'>January</a></li><li><a href="#" id="20012" onclick='GetYearMonth("2001","2")'>February</a></li><li><a href="#" id="20013" onclick='GetYearMonth("2001","3")'>March</a></li><li><a href="#" id="20014" onclick='GetYearMonth("2001","4")'>April</a></li><li><a href="#" id="20015" onclick='GetYearMonth("2001","5")'>May</a></li><li><a href="#" id="20016" onclick='GetYearMonth("2001","6")'>June</a></li><li><a href="#" id="20017" onclick='GetYearMonth("2001","7")'>July</a></li><li><a href="#" id="20018" onclick='GetYearMonth("2001","8")'>August</a></li><li><a href="#" id="20019" onclick='GetYearMonth("2001","9")'>September</a></li><li><a href="#" id="200110" onclick='GetYearMonth("2001","10")'>October</a></li><li><a href="#" id="200111" onclick='GetYearMonth("2001","11")'>November</a></li><li><a href="#" id="200112" onclick='GetYearMonth("2001","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn2000">2000</a></h2><div class="accordionContent month" id="2000"><ul class="accordionlist"><li><a href="#" id="20000" onclick='GetYearMonth("2000","0")'>All Months</a></li><li><a href="#" id="20001" onclick='GetYearMonth("2000","1")'>January</a></li><li><a href="#" id="20002" onclick='GetYearMonth("2000","2")'>February</a></li><li><a href="#" id="20003" onclick='GetYearMonth("2000","3")'>March</a></li><li><a href="#" id="20004" onclick='GetYearMonth("2000","4")'>April</a></li><li><a href="#" id="20005" onclick='GetYearMonth("2000","5")'>May</a></li><li><a href="#" id="20006" onclick='GetYearMonth("2000","6")'>June</a></li><li><a href="#" id="20007" onclick='GetYearMonth("2000","7")'>July</a></li><li><a href="#" id="20008" onclick='GetYearMonth("2000","8")'>August</a></li><li><a href="#" id="20009" onclick='GetYearMonth("2000","9")'>September</a></li><li><a href="#" id="200010" onclick='GetYearMonth("2000","10")'>October</a></li><li><a href="#" id="200011" onclick='GetYearMonth("2000","11")'>November</a></li><li><a href="#" id="200012" onclick='GetYearMonth("2000","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn1999">1999</a></h2><div class="accordionContent month" id="1999"><ul class="accordionlist"><li><a href="#" id="19990" onclick='GetYearMonth("1999","0")'>All Months</a></li><li><a href="#" id="19991" onclick='GetYearMonth("1999","1")'>January</a></li><li><a href="#" id="19992" onclick='GetYearMonth("1999","2")'>February</a></li><li><a href="#" id="19993" onclick='GetYearMonth("1999","3")'>March</a></li><li><a href="#" id="19994" onclick='GetYearMonth("1999","4")'>April</a></li><li><a href="#" id="19995" onclick='GetYearMonth("1999","5")'>May</a></li><li><a href="#" id="19996" onclick='GetYearMonth("1999","6")'>June</a></li><li><a href="#" id="19997" onclick='GetYearMonth("1999","7")'>July</a></li><li><a href="#" id="19998" onclick='GetYearMonth("1999","8")'>August</a></li><li><a href="#" id="19999" onclick='GetYearMonth("1999","9")'>September</a></li><li><a href="#" id="199910" onclick='GetYearMonth("1999","10")'>October</a></li><li><a href="#" id="199911" onclick='GetYearMonth("1999","11")'>November</a></li><li><a href="#" id="199912" onclick='GetYearMonth("1999","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn1998">1998</a></h2><div class="accordionContent month" id="1998"><ul class="accordionlist"><li><a href="#" id="19980" onclick='GetYearMonth("1998","0")'>All Months</a></li><li><a href="#" id="19981" onclick='GetYearMonth("1998","1")'>January</a></li><li><a href="#" id="19982" onclick='GetYearMonth("1998","2")'>February</a></li><li><a href="#" id="19983" onclick='GetYearMonth("1998","3")'>March</a></li><li><a href="#" id="19984" onclick='GetYearMonth("1998","4")'>April</a></li><li><a href="#" id="19985" onclick='GetYearMonth("1998","5")'>May</a></li><li><a href="#" id="19986" onclick='GetYearMonth("1998","6")'>June</a></li><li><a href="#" id="19987" onclick='GetYearMonth("1998","7")'>July</a></li><li><a href="#" id="19988" onclick='GetYearMonth("1998","8")'>August</a></li><li><a href="#" id="19989" onclick='GetYearMonth("1998","9")'>September</a></li><li><a href="#" id="199810" onclick='GetYearMonth("1998","10")'>October</a></li><li><a href="#" id="199811" onclick='GetYearMonth("1998","11")'>November</a></li><li><a href="#" id="199812" onclick='GetYearMonth("1998","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn1997">1997</a></h2><div class="accordionContent month" id="1997"><ul class="accordionlist"><li><a href="#" id="19970" onclick='GetYearMonth("1997","0")'>All Months</a></li><li><a href="#" id="19971" onclick='GetYearMonth("1997","1")'>January</a></li><li><a href="#" id="19972" onclick='GetYearMonth("1997","2")'>February</a></li><li><a href="#" id="19973" onclick='GetYearMonth("1997","3")'>March</a></li><li><a href="#" id="19974" onclick='GetYearMonth("1997","4")'>April</a></li><li><a href="#" id="19975" onclick='GetYearMonth("1997","5")'>May</a></li><li><a href="#" id="19976" onclick='GetYearMonth("1997","6")'>June</a></li><li><a href="#" id="19977" onclick='GetYearMonth("1997","7")'>July</a></li><li><a href="#" id="19978" onclick='GetYearMonth("1997","8")'>August</a></li><li><a href="#" id="19979" onclick='GetYearMonth("1997","9")'>September</a></li><li><a href="#" id="199710" onclick='GetYearMonth("1997","10")'>October</a></li><li><a href="#" id="199711" onclick='GetYearMonth("1997","11")'>November</a></li><li><a href="#" id="199712" onclick='GetYearMonth("1997","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn1996">1996</a></h2><div class="accordionContent month" id="1996"><ul class="accordionlist"><li><a href="#" id="19960" onclick='GetYearMonth("1996","0")'>All Months</a></li><li><a href="#" id="19961" onclick='GetYearMonth("1996","1")'>January</a></li><li><a href="#" id="19962" onclick='GetYearMonth("1996","2")'>February</a></li><li><a href="#" id="19963" onclick='GetYearMonth("1996","3")'>March</a></li><li><a href="#" id="19964" onclick='GetYearMonth("1996","4")'>April</a></li><li><a href="#" id="19965" onclick='GetYearMonth("1996","5")'>May</a></li><li><a href="#" id="19966" onclick='GetYearMonth("1996","6")'>June</a></li><li><a href="#" id="19967" onclick='GetYearMonth("1996","7")'>July</a></li><li><a href="#" id="19968" onclick='GetYearMonth("1996","8")'>August</a></li><li><a href="#" id="19969" onclick='GetYearMonth("1996","9")'>September</a></li><li><a href="#" id="199610" onclick='GetYearMonth("1996","10")'>October</a></li><li><a href="#" id="199611" onclick='GetYearMonth("1996","11")'>November</a></li><li><a href="#" id="199612" onclick='GetYearMonth("1996","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn1995">1995</a></h2><div class="accordionContent month" id="1995"><ul class="accordionlist"><li><a href="#" id="19950" onclick='GetYearMonth("1995","0")'>All Months</a></li><li><a href="#" id="19951" onclick='GetYearMonth("1995","1")'>January</a></li><li><a href="#" id="19952" onclick='GetYearMonth("1995","2")'>February</a></li><li><a href="#" id="19953" onclick='GetYearMonth("1995","3")'>March</a></li><li><a href="#" id="19954" onclick='GetYearMonth("1995","4")'>April</a></li><li><a href="#" id="19955" onclick='GetYearMonth("1995","5")'>May</a></li><li><a href="#" id="19956" onclick='GetYearMonth("1995","6")'>June</a></li><li><a href="#" id="19957" onclick='GetYearMonth("1995","7")'>July</a></li><li><a href="#" id="19958" onclick='GetYearMonth("1995","8")'>August</a></li><li><a href="#" id="19959" onclick='GetYearMonth("1995","9")'>September</a></li><li><a href="#" id="199510" onclick='GetYearMonth("1995","10")'>October</a></li><li><a href="#" id="199511" onclick='GetYearMonth("1995","11")'>November</a></li><li><a href="#" id="199512" onclick='GetYearMonth("1995","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn1994">1994</a></h2><div class="accordionContent month" id="1994"><ul class="accordionlist"><li><a href="#" id="19940" onclick='GetYearMonth("1994","0")'>All Months</a></li><li><a href="#" id="19941" onclick='GetYearMonth("1994","1")'>January</a></li><li><a href="#" id="19942" onclick='GetYearMonth("1994","2")'>February</a></li><li><a href="#" id="19943" onclick='GetYearMonth("1994","3")'>March</a></li><li><a href="#" id="19944" onclick='GetYearMonth("1994","4")'>April</a></li><li><a href="#" id="19945" onclick='GetYearMonth("1994","5")'>May</a></li><li><a href="#" id="19946" onclick='GetYearMonth("1994","6")'>June</a></li><li><a href="#" id="19947" onclick='GetYearMonth("1994","7")'>July</a></li><li><a href="#" id="19948" onclick='GetYearMonth("1994","8")'>August</a></li><li><a href="#" id="19949" onclick='GetYearMonth("1994","9")'>September</a></li><li><a href="#" id="199410" onclick='GetYearMonth("1994","10")'>October</a></li><li><a href="#" id="199411" onclick='GetYearMonth("1994","11")'>November</a></li><li><a href="#" id="199412" onclick='GetYearMonth("1994","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn1993">1993</a></h2><div class="accordionContent month" id="1993"><ul class="accordionlist"><li><a href="#" id="19930" onclick='GetYearMonth("1993","0")'>All Months</a></li><li><a href="#" id="19931" onclick='GetYearMonth("1993","1")'>January</a></li><li><a href="#" id="19932" onclick='GetYearMonth("1993","2")'>February</a></li><li><a href="#" id="19933" onclick='GetYearMonth("1993","3")'>March</a></li><li><a href="#" id="19934" onclick='GetYearMonth("1993","4")'>April</a></li><li><a href="#" id="19935" onclick='GetYearMonth("1993","5")'>May</a></li><li><a href="#" id="19936" onclick='GetYearMonth("1993","6")'>June</a></li><li><a href="#" id="19937" onclick='GetYearMonth("1993","7")'>July</a></li><li><a href="#" id="19938" onclick='GetYearMonth("1993","8")'>August</a></li><li><a href="#" id="19939" onclick='GetYearMonth("1993","9")'>September</a></li><li><a href="#" id="199310" onclick='GetYearMonth("1993","10")'>October</a></li><li><a href="#" id="199311" onclick='GetYearMonth("1993","11")'>November</a></li><li><a href="#" id="199312" onclick='GetYearMonth("1993","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn1992">1992</a></h2><div class="accordionContent month" id="1992"><ul class="accordionlist"><li><a href="#" id="19920" onclick='GetYearMonth("1992","0")'>All Months</a></li><li><a href="#" id="19921" onclick='GetYearMonth("1992","1")'>January</a></li><li><a href="#" id="19922" onclick='GetYearMonth("1992","2")'>February</a></li><li><a href="#" id="19923" onclick='GetYearMonth("1992","3")'>March</a></li><li><a href="#" id="19924" onclick='GetYearMonth("1992","4")'>April</a></li><li><a href="#" id="19925" onclick='GetYearMonth("1992","5")'>May</a></li><li><a href="#" id="19926" onclick='GetYearMonth("1992","6")'>June</a></li><li><a href="#" id="19927" onclick='GetYearMonth("1992","7")'>July</a></li><li><a href="#" id="19928" onclick='GetYearMonth("1992","8")'>August</a></li><li><a href="#" id="19929" onclick='GetYearMonth("1992","9")'>September</a></li><li><a href="#" id="199210" onclick='GetYearMonth("1992","10")'>October</a></li><li><a href="#" id="199211" onclick='GetYearMonth("1992","11")'>November</a></li><li><a href="#" id="199212" onclick='GetYearMonth("1992","12")'>December</a></li></ul></div><h2 class="accordionButton year" ><a href="#" onclick="event.preventDefault()" style="text-decoration:none;" aria-expanded="false"  id="btn1991">1991</a></h2><div class="accordionContent month" id="1991"><ul class="accordionlist"><li><a href="#" id="19910" onclick='GetYearMonth("1991","0")'>All Months</a></li><li><a href="#" id="19911" onclick='GetYearMonth("1991","1")'>January</a></li><li><a href="#" id="19912" onclick='GetYearMonth("1991","2")'>February</a></li><li><a href="#" id="19913" onclick='GetYearMonth("1991","3")'>March</a></li><li><a href="#" id="19914" onclick='GetYearMonth("1991","4")'>April</a></li><li><a href="#" id="19915" onclick='GetYearMonth("1991","5")'>May</a></li><li><a href="#" id="19916" onclick='GetYearMonth("1991","6")'>June</a></li><li><a href="#" id="19917" onclick='GetYearMonth("1991","7")'>July</a></li><li><a href="#" id="19918" onclick='GetYearMonth("1991","8")'>August</a></li><li><a href="#" id="19919" onclick='GetYearMonth("1991","9")'>September</a></li><li><a href="#" id="199110" onclick='GetYearMonth("1991","10")'>October</a></li><li><a href="#" id="199111" onclick='GetYearMonth("1991","11")'>November</a></li><li><a href="#" id="199112" onclick='GetYearMonth("1991","12")'>December</a></li></ul></div></div></div></span>
+<style type="text/css"> /*added by ni*/
+.year a
+{
+    text-transform:none;
+    margin:0px;
+    /*color:Black;*/
+    font-size:12px;
+    text-decoration:none;
+    padding: 3px 4px 5px 2px;
+    }
+#DateSettree_lbltree h2
+{
+    margin-top:0px;
+}
+.month ul li a {
+    padding: 3px 4px 7px 2px;
+}
+
+.accordionContent ul.accordionlist li {
+    
+    min-height: 24px;
+}
+</style>
+
+
+
+                </div>
+            </div>
+        </div>
+        <div class="clearfix">
+        </div>
+        <div>
+            <a href="#top" class="scrollToTop" id="backToTop">Top</a>
+<div id="backDiv" style=" text-align:center;" >
+<a href="javascript:history.back()" class="paraheader">Back to previous page</a><br/>
+<span id="lblGetLastUpdateDate" class="paraheader"></span>
+</div>
+<footer class="footer">
+
+<div class="footer">
+  <div class="container_12">    
+      <div class="grid_9" style="width: 833px !important; ">
+          
+          <h2><span class="blue">More</span> Links </h2>
+          
+		<ul class="footerlist" style="column-count:4">
+                  <li ><a href="/Scripts/HolidayMatrixDisplay.aspx">Bank Holidays</a></li>
+                  <li ><a href="https://shabdavali.rbi.org.in/">Banking Glossary</a></li>
+                  <li ><a href="/Scripts/CitiChart.aspx">Citizen's Charter</a></li>
+                  <li ><a href="/Scripts/Complaints.aspx">Complaints</a></li>
+                  <li ><a href="/Scripts/contactus.aspx">Contact Us</a></li>
+  		<li ><a href="https://www.rbi.org.in/scripts/bs_viewcontent.aspx?Id=3894">COVID-19 Measures</a></li>
+                  <li ><a target="_blank" href="https://ncfe.org.in/e-lms">E-LMS</a></li>
+                  <li ><a href="/Scripts/EventsDisplay.aspx">Events</a></li>
+                  <li ><a href="/Scripts/FAQDisplay.aspx">FAQs</a></li>
+                  <li ><a target="_blank" href="https://www.rbi.org.in/FinancialEducation/">Financial Education</a></li>
+		<li ><a href="/Scripts/BS_ViewForms.aspx">Forms</a></li>
+                  <li ><a href="/Scripts/IFSCMICRDetails.aspx">IFSC/MICR Codes</a></li>
+                  <li><a href="/Scripts/OtherLinks.aspx">Important Websites</a></li>
+                  <li><a target="_blank" href="https://opportunities.rbi.org.in/scripts/index.aspx">Opportunities<span>@</span>RBI</a></li>
+                  <li><a href="/Scripts/rbi_clarification.aspx">RBI Clarifications</a></li>
+ 		<li><a target="_blank" href="https://rbikehtahai.rbi.org.in/">RBI Kehta Hai</a></li>
+                  <li><a href="https://rbidocs.rbi.org.in/rdocs/content/pdfs/Utkarsh202910042026.pdf" target="_blank">RBI’s Vision and Values <img src="../Images/pdf.gif" alt="PDF document" style="padding-bottom: 4px; width:12px; border:0;vertical-align: middle;"> (652 kb)</a></li>
+                  <li><a href="/Scripts/Righttoinfoact.aspx">Right to Information Act</a></li>
+                  <li><a href="/Scripts/BS_ViewTenders.aspx">Tenders</a></li>
+                  
+              </ul>
+      </div>
+
+    <div class="grid_3" style="width:197px !important">
+      
+        <h2><span class="blue">Follow</span> RBI</h2>
+      <ul class="footerlist">
+        
+
+          <li style="float: left;background: url(/images/footer_list_arrow.gif) left 8px no-repeat;"><a href="/Scripts/rss.aspx"><img src="/images/rss-icon.png" alt="RSS Icon" class="rss">RSS</a></li>
+
+        
+          <li>
+              <a href="https://twitter.com/RBI" target="_blank" class="twitter">
+                  <img src="/images/Twitter_New.png" alt="Twitter Icon" class="videos" style="padding-left: 18%; width:14px;">Twitter
+              </a>
+          </li>
+
+        
+
+          <li style="float: left;"><a href="https://www.youtube.com/channel/UCIfCOl43tunZVNYafeC4RQA" class="videos" target="_blank"><img src="/images/youtube.png" alt="YouTube Icon" class="videos">YouTube</a></li>
+
+          <li>
+              <a href="https://instagram.com/reservebankofindia" class="videos" target="_blank">
+                  <img src="/images/Instagram.jpg"  alt="Instagram Icon" class="videos" style="padding-left: 5%; width:14px;">Instagram
+              </a>
+          </li>
+          <li style="float: left;"><a href="https://www.facebook.com/RBIsays" class="videos" target="_blank"><img src="/images/Facebook.jpg" style="width:14px;" alt="Facebook Icon" class="videos">Facebook</a></li>
+          <li>
+              <a href="https://www.linkedin.com/company/reservebankofindia" class="videos" target="_blank">
+                  <img src="/images/LinkedinIcon1.png" alt="LinkedIn Icon" class="" style="padding-left: 4%;width: 17px;background: bottom no-repeat;display: block;float: left;margin: 2px 3px 0 1px;">LinkedIn
+              </a>
+          </li>
+      </ul>
+	<a href="https://www.india.gov.in" class="videos" target="_blank" >
+                  <img src="/images/indiaGov.png" alt="National Portal of India logo" class="">
+              </a>
+    </div>
+    <div class="clearfix"></div>
+  </div>
+  <div class="copyright">
+    <div class="container_12">
+     <div class="grid_6 pull_left">&copy; Reserve Bank of India. All Rights Reserved. </div>
+        <div class="grid_5 pull_right"><a href="/Scripts/sitemap.aspx">Sitemap</a> <span aria-hidden="true">|</span> <a href="/Scripts/Disclaimer.aspx">Disclaimer and Website Policies</a></div>
+        <div class="clearfix"></div>
+
+        <div class="grid_6 pull_left">Website owned and managed by Reserve Bank of India. Contact us on helpdoc[at]rbi[dot]org[dot]in</div>
+        <div class="grid_5 pull_right">Website last updated date: Dec 17, 2026</div>
+        <div class="clearfix"></div>
+	<div class="grid_6 pull_left"><a href="https://www.rbi.org.in/scripts/wim.aspx">Web Information Manager</a></div>
+	<div class="grid_5 pull_right"><a href="https://rbidocs.rbi.org.in/rdocs/content/pdfs/Accessibility20012026.pdf" target="_blank">Accessibility Statement
+	<img alt="PDF - Accessibility Statement" style="padding: 1px; width:16px; border:0; vertical-align: middle;" src="../Images/pdf.gif" > (133 KB)
+	</a><span aria-hidden="true"> |</span><a href="/scripts/ScreenReader.aspx" title="Information related to screen reader">Screen Reader and Accessibility Help</a></div>
+	<div class="clearfix"></div>
+        <div class="grid_12 pull_left">Supports: Google Chrome 147+ | Firefox 150+ | Microsoft Edge Version 147+ | Safari 17+</div>
+        
+        <div class="clearfix"></div>
+    </div>
+  </div>
+  
+
+
+
+</div>
+
+</footer>
+
+<script src="/js/ReplaceURL.js" ></script>
+<script >
+
+
+    //this is for floating TOP link
+    
+    $(document).ready(function () {
+
+        var offset = 230;
+        var duration = 500;
+
+
+        jQuery(window).scroll(function () {
+            if (jQuery(this).scrollTop() > offset) {
+                jQuery('.scrollToTop').fadeIn(duration);
+                
+            } else {
+                jQuery('.scrollToTop').fadeOut(duration);
+                
+            }
+        });
+
+        
+	$('.page_title').attr('tabindex','-1');
+        $('.scrollToTop').click(function () {
+            $('html, body').animate({ scrollTop: 0 }, 800);
+		$('.page_title').focus(); 
+            return false;
+        });
+	
+
+
+	if(!window.location.href.includes("Home.aspx") && !window.location.href.includes("home.aspx"))
+{ 
+if( window.location.href.includes(".aspx")){
+var div= document.getElementById('backDiv');
+	div.removeAttribute("hidden");}
+else{
+var div1= document.getElementById('backDiv');
+	div1.setAttribute("hidden","true");}
+}
+else{
+
+
+	var div1= document.getElementById('backDiv');
+	div1.setAttribute("hidden","true");}
+    });
+
+
+  
+    $(window).scroll(function () {
+
+        if ($('div.banner2').length) {
+
+            if ($(window).scrollTop() >= 265) {
+                $('#menubar').css("position", "fixed");
+                $('#menubar').css("width", "240px");
+                $('#menubar').css("margin-top", "-281px");
+                $('.content_area').css("margin-left", "252px");
+
+                $('.sidebar_nav').css("position", "fixed");
+                $('.sidebar_nav').css("margin-top", "-200px");
+                $('.sidebar_nav').css("width", "236px");
+
+
+             
+
+            }
+
+            else {
+                $('#menubar').css("position", "");
+                $('#menubar').css("width", "");
+                $('#menubar').css("margin-top", "");
+                $('.content_area').css("margin-left", "");
+
+                $('.sidebar_nav').css("position", "");
+                $('.sidebar_nav').css("margin-top", "");
+                $('.sidebar_nav').css("width", "");
+
+
+
+         
+            }
+
+        }
+
+        else if ($(window).scrollTop() >= 185) {
+            $('#menubar').css("position", "fixed");
+            $('#menubar').css("width", "240px");
+            $('#menubar').css("margin-top", "-200px");
+            $('.content_area').css("margin-left", "252px");
+
+            $('.sidebar_nav').css("position", "fixed");
+            $('.sidebar_nav').css("margin-top", "-200px");
+            $('.sidebar_nav').css("width", "236px");
+
+
+          
+		var treeheight=0;
+		if($('#treeYear').height()>0){treeheight=$('#treeYear').height();}
+	    	if($(window).scrollTop() >= $('#example-min').height()-treeheight)
+		{			 
+			$('#menubar').css("position", "absolute");
+            		
+			$('#menubar').css("margin-top", "");
+			$('#menubar').css("top", $('#example-min').height()+100-treeheight +"px");
+		}
+		else{$('#menubar').css("position", "fixed"); $('#menubar').css("top", "");}
+		
+        }
+
+        else {
+            $('#menubar').css("position", "");
+            $('#menubar').css("width", "");
+            $('#menubar').css("margin-top", "");
+            $('.content_area').css("margin-left", "");
+
+            $('.sidebar_nav').css("position", "");
+            $('.sidebar_nav').css("margin-top", "");
+            $('.sidebar_nav').css("width", "");
+
+
+       
+        }
+     
+
+       
+    });
+	
+      
+    $(document).ready(function () {
+	
+	
+		  $('.window .close').click(function (e) {
+            //Cancel the link behavior
+            e.preventDefault();
+            $.cookie('feedback_Cookie', 'Yes', { expires: 365, path: '/' });
+            $('#maskWN').hide();
+            $('.window').hide();
+            var scroll = $(window).scrollTop();
+            $("html").scrollTop(scroll);
+        });
+		
+		 $('#maskWN').click(function () {
+            $(this).hide();
+            $.cookie('feedback_Cookie', 'Yes', { expires: 365, path: '/' });
+            $('.window').hide();
+
+        });
+
+        
+
+        //if close button is clicked
+        $('.window .close').click(function (e) {
+            //Cancel the link behavior
+            e.preventDefault();
+            $.cookie('feedback_Cookie', 'Yes', { expires: 365, path: '/' });
+            $('#mask').hide();
+            $('.window').hide();
+            var scroll = $(window).scrollTop();
+            $("html").scrollTop(scroll);
+        });
+
+        //if mask is clicked
+        $('#mask').click(function () {
+            $(this).hide();
+            $('.window').hide();
+        });
+        $('#feedbackbtn').click(function () {
+            var id = '#dialog';
+
+            //Get the screen height and width
+            var maskHeight = $(document).height();
+            var maskWidth = $(window).width();
+
+            //Set heigth and width to mask to fill up the whole screen
+            
+            $('#mask').css({ 'width': '100%', 'height': '100%', 'position': 'fixed' });
+
+            //transition effect
+            $('#mask').fadeIn(500);
+            $('#mask').fadeTo("slow", 0.9);
+
+            //Get the window height and width
+            var winH = $(window).height();
+            var winW = $(window).width();
+
+            //Set the popup window to center
+            $(id).css('top', winH / 2 - $(id).height() / 2);
+            $(id).css('left', winW / 2 - $(id).width() / 2);
+
+            //transition effect
+            $(id).fadeIn(2000);
+        });
+
+        $('.submit').click(function () {
+            var Name = $("[id*=txtFeedbackName]").val();
+            var Email = $("[id*=txtFeedbackEmail]").val();
+            var Comments = $("[id*=txtFeedbackComments]").val();
+            if (Name == "") {
+
+                alert("Please enter your name");
+                $("[id*=txtFeedbackName]").focus();
+                return false;
+            }
+            else if (Email == "") {
+                alert("Please enter your email");
+                $("[id*=txtFeedbackEmail]").focus();
+                return false;
+            }
+            else if (Email != "" && !ValidateEmail(Email)) {
+                alert("Please enter a valid email address");
+                $("[id*=txtFeedbackEmail]").focus();
+                return false;
+            }
+
+            else if (Comments == "") {
+
+                alert("Please enter some comments");
+                $("[id*=txtFeedbackComments]").focus();
+                return false;
+            }
+
+            else {
+                $('[id*=Button1]').attr('disabled', 'disabled');
+
+                var param = { Name: Name, EmailID: Email, Comments: Comments };
+                $.ajax({
+                    type: "POST",
+                    url: "../Home.aspx/SaveFeedback",
+                    data: JSON.stringify(param),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+
+                    success: function (response) {
+
+                        if (response.d == "0") {
+                            alert("Thank you for your feedback");
+                            $.cookie('feedback_Cookie', 'Yes', { expires: 365, path: '/' });
+                            $('#mask').hide();
+                            $('.window').hide();
+                            $('[id*=Button1]').removeAttr('disabled');
+                            $("[id*=txtFeedbackName]").val("");
+                            $("[id*=txtFeedbackEmail]").val("");
+                            $("[id*=txtFeedbackComments]").val("");
+                        }
+                        else {
+                            alert("Please try again");
+                            $('[id*=Button1]').removeAttr('disabled');
+
+
+                        }
+
+                    }
+                });
+            }
+
+        });
+
+        function ValidateEmail(email) {
+            var expr = /^([\w-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([\w-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)$/;
+            return expr.test(email);
+        };
+
+       
+
+        $('a.style1').each(function () {
+
+            var $this = $(this);
+            var aHref = $this.attr('class');
+            $this.attr('class', aHref.replace('style1', 'links'));
+        });
+
+		
+   });
+
+  function isExternal(url) {
+	if(url){url=url.toLowerCase();
+       if(url=='#' || url=='javascript:void(0);' || url.includes('javascript')||url=='' )
+	{ return false;} 
+	else{//return (url.indexOf("rbi.org.in")==-1)
+	
+	if(url.indexOf("www.rbi.org.in")==-1 || url.indexOf("https://rbi.org.in")==-1)
+		{	
+			if(url.indexOf("rbi.org.in")==-1)		
+    				return "external";
+			else if(url.indexOf("www.rbi.org.in")==-1 && url.indexOf(".rbi.org.in")>0 && url.indexOf("rbidocs.rbi.org.in")==-1)
+				{return "subdomain";}
+			else if(url.indexOf("financialeducation")>0 || url.indexOf("commonperson")>0 || url.indexOf("/rekyc/")>0 || url.indexOf("rbi90years")>0 ){
+				return "subsite";}
+			
+		}
+	
+	}}
+    }
+    document.addEventListener("click", function () {
+	linkMessage();
+        
+    });
+function linkMessage(){
+	if (event.target.tagName.toLowerCase() === "a") {
+            if (isExternal(event.target.href)=="external") {
+
+                if (confirm("You are being redirected to an external website that opens in a new tab. Please note that Reserve Bank of India will not be held responsible for external websites content in any manner.")) {
+
+                    return;
+                }
+                else {
+                   
+                    event.preventDefault();
+                    return;
+                }
+            }
+	    if (isExternal(event.target.href)=="subdomain") {
+	    	 if (confirm("You are being redirected to a subdomain that will open in a new browser tab. The subdomain may have a different header, footer, and navigation structure from the main website. Continue?")) {
+                    return;
+                }
+                else {
+                   
+                    event.preventDefault();
+                    return;
+                }
+	    }
+		if (isExternal(event.target.href)=="subsite") {
+	    	 if (confirm("You are being redirected to a subsite that will open in a new browser tab. The subsite may have a different header, footer, and navigation structure from the main website. Some design elements and links may vary from the primary site experience. Continue?")) {
+                    return;
+                }
+                else {
+                   
+                    event.preventDefault();
+                    return;
+                }
+	    }
+        }
+	else if (event.target.tagName.toLowerCase() === "img") {
+		$(event.target).preventDefault;		
+		if($(event.target).parent('a').length){
+			 if (isExternal($(event.target).parent('a').prop('href'))==="external") {
+                		if (confirm("You are being redirected to an external website that opens in a new tab. Please note that Reserve Bank of India will not be held responsible for external websites content in any manner.")) {
+                    		return;
+               		 }
+
+                	else {                   
+                    		event.preventDefault();
+                    		return;
+                	}}
+			if (isExternal($(event.target).parent('a').prop('href'))==="subdomain") {
+                		if (confirm("You are being redirected to a subdomain that will open in a new browser tab. The subdomain may have a different header, footer, and navigation structure from the main website. Continue?")) {
+                    		return;
+               		 	}
+
+                		else {                   
+                    		event.preventDefault();
+                    		return;
+                		}
+			}
+			if (isExternal(event.target.href)=="subsite") {
+	    	 	if (confirm("You are being redirected to a subsite that will open in a new browser tab. The subsite may have a different header, footer, and navigation structure from the main website. Some design elements and links may vary from the primary site experience. Continue?")) {
+                    	return;
+                	}
+                	else {
+                   
+                    		event.preventDefault();
+                    	return;
+                	}
+	    		}
+	}}
+	const link = event.target.closest('a[target="_blank"]');
+	if(link){ 
+		event.preventDefault();
+		const docRegx = /\.(pdf|docx?|xlsx?|zip?|doc|xls)$/i;
+		if(docRegx.test(link)){
+			if(/\.pdf$/i.test(link))
+			{	
+				if(confirm("This PDF will open in a new browser tab. Do you want to continue?")){
+				window.open(link.href,"_blank");}
+			}
+			else if(/\.docx$/i.test(link))
+			{	
+				if(confirm("Are you sure you want to download this document?")){
+				window.open(link.href,"_blank");}
+			}
+			else if(/\.doc$/i.test(link))
+			{	
+				if(confirm("Are you sure you want to download this document?")){
+				window.open(link.href,"_blank");}
+			}
+			else if(/\.xlsx$/i.test(link))
+			{	
+				if(confirm("Are you sure you want to download this document?")){
+				window.open(link.href,"_blank");}
+			}
+			else if(/\.xls$/i.test(link))
+			{	
+				if(confirm("Are you sure you want to download this document?")){
+				window.open(link.href,"_blank");}
+			}
+			else if(/\.zip$/i.test(link))
+			{	
+				if(confirm("Are you sure you want to download this file?")){
+				window.open(link.href,"_blank");}
+			}
+		}
+		else
+		if(confirm("This link will open in a new browser tab. Do you want to continue?")){
+			window.open(link.href,"_blank");
+		}
+	}
+		if (event.target.tagName.toLowerCase() === "button") {
+		if($(event.target).parent('a').length>0){
+			const link1 = event.target.closest('a[target="_blank"]');
+		if(link1){
+			event.preventDefault();
+			if(confirm("This link will open in a new browser tab. Do you want to continue?")){
+				window.open(link.href,"_blank");
+			}
+		}
+		}
+	}
+}
+
+</script>
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-61369961-1', 'auto');
+  ga('send', 'pageview');
+
+document.querySelectorAll('table.tablebg').forEach(table => {
+    const anchors = table.querySelectorAll('a[href^="#"]:not([href="#"])');
+
+    const hasInPageAnchorsInThisTableOnly = Array.from(anchors).some(a => {
+        // Find the closest table ancestor of this anchor
+        const closestTable = a.closest('table');
+    
+        // Only count it if it belongs to the current table (not a nested one)
+        return closestTable === table;
+    });
+
+    if (!hasInPageAnchorsInThisTableOnly) {
+    //    table.setAttribute('role', 'presentation');
+    //} else {
+    //    table.removeAttribute('role'); 
+	if(table.closest('td')){
+	if(table.querySelector('th'))
+	{	
+		table.removeAttribute('role');
+	}
+	else{
+        table.setAttribute('role', 'presentation');
+		}
+	}
+	else{
+        table.setAttribute('role', 'presentation');
+		}
+    }
+});
+$('.brd-ptable1').attr('role','presentation');
+$('html').attr('lang', 'en');
+document.querySelectorAll('br').forEach(br => {br.setAttribute('aria-hidden','true');});
+$('#doublescroll').children('table').filter(':first').attr("role", "presentation");
+$('.page_title').nextAll('table').first().attr("role", "presentation");
+
+
+
+document.addEventListener('DOMContentLoaded', function(){
+$('.tableheader b').each(function () {
+		var curEle= $(this);
+           $(curEle).replaceWith("<h2 class='dop_header'>"+$(curEle).html()+"</h2>")
+        });
+ });
+
+//  tooltip 
+var TooltipManager = {
+    _tip: null, // Create the tooltip element once 
+init: function() {
+    if (!this._tip) {
+    
+        this._tip = $('<div id="js-custom-tooltip"></div>').css({
+            "position": "absolute", "background": '#ffffca', "color":"#000", "padding": "2px 5px", "border-radius": "0px", "font-size": "11px","font-family":"Sans-serif", "z-index": "10000", "pointer-events": "none","border":"1px solid #767676", "box-shadow":"2px 2px 3px rgba(0,0,0,0.2)","white-space":"nowrap"
+        }).appendTo('body');
+        
+    }
+}, 
+show: function(element, text) {
+    this.init(); 
+var $el = $(element); // Update text and position 
+    
+this._tip.text(text).show();
+var pos = $el.offset(); 
+this._tip.css({
+    top: pos.top + this._tip.outerHeight()  + "px", // Show above 
+    left: pos.left + ($el.outerWidth() / 2) - (this._tip.outerWidth() / 2) + "px"
+});
+    }, hide: function() { if (this._tip) this._tip.hide(); }
+}; // Apply to all elements that have a ToolTip (ToolTip renders as 'title') 
+$(document).ready(function() {
+   
+    $('body').on('focusin', 'input, button, a, select, textarea, img', function() {
+        var title = $(this).attr('title'); if (title) {
+    
+            
+      
+            TooltipManager.show(this, title);
+        }
+    }).on('focusout', 'input, button, a, select, textarea, img', function() { 
+       
+            TooltipManager.hide();
+       
+    }); // Dismiss on Escape key
+    $(document).keyup(function(e) { if (e.key === "Escape") TooltipManager.hide(); });
+});
+
+//breadcrumb current page announce
+$(document).ready(function(){
+
+const breadcrumbList = document.querySelector('.breadcrumbs');
+
+    if (breadcrumbList) {
+        const listItems = breadcrumbList.querySelectorAll('li');
+    
+        if (listItems.length > 0) {
+            
+            const lastItem = $('.breadcrumbs li').filter(function(){ return $.trim($(this).text())!=="";}).last().attr('aria-current', 'page').css('background','none'); //remove extra icons from empty breadcrumbs
+            $('.breadcrumbs li').filter(function(){ return $.trim($(this).text())==="" && $(this).children().length===0;}).attr('role','presentation');
+	    
+       		$('.breadcrumbs li').filter(function(){
+			if($(this).children().length!==0)
+			{
+				if($(this).children().text() ===""){}
+			}
+		});
+            const lastLink =lastItem.find('a');
+            if (lastLink) {
+                lastLink.attr('aria-current', 'page');               
+                
+            }
+		if($('.breadcrumbs li').last().find('a').length>0)
+		{			
+			const $a = $('.breadcrumbs li').last().find('a');
+			$('<span>',{class: $a.attr('class'), text: $a.text()}).replaceAll($a).attr('aria-current', 'page').css('background','none');;
+		}
+		
+		if($('.breadcrumbs li').last().find('span').length>0)
+		{
+			
+			if($('.breadcrumbs li').last().find('span')[0].innerText==='')
+			{
+				$('.breadcrumbs li').last().find('span').removeAttr('aria-current');				
+			}
+			else{
+				$('.breadcrumbs li').last().find('span').filter(function(){ return $(this).attr('role')!=='presentation';}).last().attr('aria-current', 'page').css('background','none');;					
+			}		
+		}
+		$('.breadcrumbs li').filter(function(){ return $.trim($(this).text())!=="";}).removeAttr('role','presentation'); 
+		$('.breadcrumbs li').filter(function(){ return $.trim($(this).text())==="" }).css('background','none');//remove extra icons from empty breadcrumbs
+        }
+    }
+});
+
+//document.addEventListener("DOMContentLoaded", () => {
+//    document.querySelectorAll('img').forEach(img => {
+//      try {
+//        const url = new URL(img.src);
+//        img.crossOrigin = "anonymous";
+//        img.src = window.location.origin + url.pathname + url.search + url.hash;
+//      } catch (e) {}
+//    });
+//  });
+</script>
+        </div>
+        <style type="text/css">
+            .tablebg table, .tablebg table table {
+                background-color: transparent !important;
+                border-color: rgb(239, 209, 170) !important;
+                border-collapse: collapse;
+            }
+
+            table table table td {
+                background-color: transparent !important;
+            }
+
+            .table {
+                background-color: transparent !important;
+            }
+        </style>
+    
+
+<script type="text/javascript">
+//<![CDATA[
+setLetterSpace(false);//]]>
+</script>
+</form>
+</body>
+</html>
+<script type="text/javascript" src="/js/plugins.js"></script>
+<script type="text/javascript" src="/js/script.js"></script>
+<script type="text/javascript" src="/js/Scroll.js"></script>
+<script type="text/javascript" language="javascript">
+    DoubleScrollWithTree(document.getElementById('doublescroll'));
+
+function GetYearMonth(year, month) {
+    document.getElementById("hdnYear").value = year;
+    document.getElementById("hdnMonth").value = month;
+    document.getElementById("btn").click();
+}
+//Implemented onlick for 'archives' link in tree structure
+function hideshow(divArchive) {
+    if (!document.getElementById(divArchive))
+        return
+    if (document.getElementById(divArchive).style.display == "block")
+        document.getElementById(divArchive).style.display = "none"
+    else
+        document.getElementById(divArchive).style.display = "block"
+}
+function SetTreeStyles() {
+    var strYear = document.getElementById("hdnYear").value;
+    var strMonth = document.getElementById("hdnMonth").value
+    if (strYear != "") {
+        var toDay = new Date();
+        document.getElementById("btn" + strYear).setAttribute("class", "accordionButton year active_year");
+        document.getElementById(strYear).style.display = "block"
+        if (strMonth) document.getElementById(strYear + strMonth).setAttribute("class", "active");
+        if (toDay.getFullYear() - 9 > parseInt(strYear)) { document.getElementById("divArchiveSub").style.display = "block" }
+    }
+}
+
+$(document).ready(function() {
+    document.getElementById("2769").style.visibility = "hidden";
+});
+       
+</script>

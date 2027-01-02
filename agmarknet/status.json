@@ -1,0 +1,10 @@
+{
+ "commodities": 11,
+ "finished_at": "2027-01-02T15:20:48+00:00",
+ "latest_month": "2027-01",
+ "note": "2 reports could not be read",
+ "ok": true,
+ "rows": 420,
+ "rows_added": 1,
+ "source": "Agmarknet 2.0 monthly state-wise wholesale price report (api.agmarknet.gov.in)"
+}

@@ -1,0 +1,11 @@
+{
+ "changed": 42,
+ "empty": 48,
+ "failed": 0,
+ "files": 42,
+ "finished_at": "2027-01-01T06:45:37+00:00",
+ "note": "",
+ "ok": true,
+ "read": 42,
+ "source": "MoSPI eSankhyiki API (api.mospi.gov.in), National Accounts Statistics"
+}
