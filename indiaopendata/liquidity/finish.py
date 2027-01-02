@@ -32,7 +32,7 @@ FRESHNESS: dict[str, tuple[tuple[str, ...], str, int]] = {
     "Reserve money (WSS)": (("money_reserve_money",), "as_on", 45),
     "Money stock (WSS)": (("money_money_stock",), "as_on", 45),
     "G-sec outstanding list": (("gsec_outstanding",), "as_on", 30),
-    "Forward book": (("sdds_forward_book", "forward_book"), "as_on", 100),
+    "Forward book": (("imf_forward_book", "sdds_forward_book", "forward_book"), "as_on", 100),
     "T-bill calendar": (("tbill_calendar",), "released_on", 100),
 }
 RELEASE_KINDS = ("mmo", "tbill_calendar", "gsec_calendar", "fx_swap", "omo", "gsec_buyback", "gsec_switch")

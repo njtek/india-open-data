@@ -8,7 +8,15 @@ from enum import StrEnum
 
 BASE = "https://www.rbi.org.in/Scripts"
 ALLOWED_HOSTS = frozenset(
-    {"rbi.org.in", "www.rbi.org.in", "rbidocs.rbi.org.in", "services.rbi.org.in", "cga.nic.in", "cga.gov.in"}
+    {
+        "rbi.org.in",
+        "www.rbi.org.in",
+        "rbidocs.rbi.org.in",
+        "services.rbi.org.in",
+        "cga.nic.in",
+        "cga.gov.in",
+        "api.imf.org",
+    }
 )
 # On January 1, 2027 RBI moved to a new website: the old Scripts pages answer "Request Rejected". The new
 # site's pages are built from a content API, which lists press releases by month and gives each one's text.
@@ -184,3 +192,13 @@ CGA_ACCOUNTS_URL = "https://cga.nic.in/writereaddata/MonthAccount/{month}{year}/
 def cga_accounts_url(month: date) -> str:
     first = month.year if month.month >= 4 else month.year - 1
     return CGA_ACCOUNTS_URL.format(month=month.month, year=month.year, fy=f"{first % 100:02d}{(first + 1) % 100:02d}")
+
+
+# The IMF's copy of the same reserves template (IRFCL), for the forward book's buckets: see parse/imf.py.
+IMF_FORWARD_URL = (
+    "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.STA/IRFCL/+/IND."
+    "IRFCLDT2_IRFCL1_SUTM_SHP_USD+IRFCLDT2_IRFCL1_SUTM_IN_LP_USD+IRFCLDT2_IRFCL1_SM1MUT3M_SHP_USD+"
+    "IRFCLDT2_IRFCL1_SM1MUT3M_LP_USD+IRFCLDT2_IRFCL1_SM3MUTY_SHP_USD+IRFCLDT2_IRFCL1_SM3MUTY_IN_LP_USD+"
+    "IRFCLDT4_IRFCLU96_RMGT1Y_A_USD.*.M"
+)
+IMF_ACCEPT = "application/vnd.sdmx.data+csv;version=2.0.0"

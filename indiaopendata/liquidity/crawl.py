@@ -18,6 +18,7 @@ import argparse
 import json
 import re
 from collections import Counter
+from dataclasses import replace
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -26,6 +27,7 @@ from indiaopendata.liquidity.http import HttpBackend
 from indiaopendata.liquidity.parse.calendars import parse_fx_swap, parse_gsec_calendar, parse_tbill_calendar
 from indiaopendata.liquidity.parse.cga import NotCgaAccounts, parse_cga_accounts
 from indiaopendata.liquidity.parse.forwards import NotForwardBook, parse_forward_book
+from indiaopendata.liquidity.parse.imf import NotImfData, parse_imf_forwards
 from indiaopendata.liquidity.parse.listing import ListedRelease, ListedWssTable, parse_listing_items, parse_wss_listing
 from indiaopendata.liquidity.parse.mmo import NotMoneyMarketOperations, parse_mmo
 from indiaopendata.liquidity.parse.money_map import BALANCE, RESERVE, STOCK, parse_money_table
@@ -37,6 +39,7 @@ from indiaopendata.liquidity.parse.wss import NotWssTable, parse_rbi_balance_she
 from indiaopendata.liquidity.sources import (
     FORWARD_BOOK_KNOWN_ID,
     GSEC_OUTSTANDING_URL,
+    IMF_FORWARD_URL,
     NEW_SITE_FROM,
     NEW_SITE_IDS,
     SDDS_CALENDAR_KNOWN_ID,
@@ -434,6 +437,48 @@ def crawl_reserves_template(fetcher: PoliteFetcher, store: Store, today: date, m
     return counts
 
 
+IMF_LAG_DAYS = 31  # RBI's template is out about a month after the month it covers
+
+
+def crawl_imf_forward_book(fetcher: PoliteFetcher, store: Store, today: date) -> Counter:
+    """RBI's forward book from the IMF's copy of the reserves template, read from the IMF's data API at
+    most once in 6 hours. The IMF revises past months, so every month it gives is saved again. A month's
+    release date is the one an RBI page gave (template, then Bulletin), else the date kept before, else
+    its month end plus IMF_LAG_DAYS (no later than today), marked as estimated."""
+    counts: Counter = Counter()
+    try:
+        text = fetcher.get(IMF_FORWARD_URL, max_age_s=LIST_MAX_AGE_S).text()
+    except FetchError:
+        counts["missing"] += 1
+        return counts
+    try:
+        books = parse_imf_forwards(text)
+    except NotImfData:
+        counts["unparsed"] += 1
+        return counts
+    known: dict[date, date] = {}
+    for book in [*store.forward_books(), *store.template_books()]:  # the template's date wins where both
+        if book.released_on is not None:
+            known[book.as_on] = book.released_on
+    kept = {
+        date.fromisoformat(r["as_on"]): (date.fromisoformat(r["released_on"]), bool(r.get("released_on_estimated")))
+        for r in store.imf_rows()
+        if r.get("released_on")
+    }
+    rows = []
+    for book in books:
+        if book.as_on in known:
+            released, estimated = known[book.as_on], False
+        elif book.as_on in kept:
+            released, estimated = kept[book.as_on]
+        else:
+            released, estimated = min(today, book.as_on + timedelta(days=IMF_LAG_DAYS)), True
+        rows.append((replace(book, released_on=released), estimated))
+    counts["new"] = store.save_imf_books(rows)
+    counts["months"] = len(rows)
+    return counts
+
+
 def reparse(fetcher: PoliteFetcher, store: Store) -> Counter:
     """Parse every stored release again from its kept copy, after a parser fix. Fetches nothing new."""
     counts: Counter = Counter()
@@ -558,6 +603,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--max-releases", type=int, default=300, help="most releases to fetch in this run")
     parser.add_argument("--max-wss-pages", type=int, default=0, help="most WSS pages to fetch in this run")
     parser.add_argument("--reserves-template", action="store_true", help="read RBI's SDDS reserves template")
+    parser.add_argument("--imf-forward-book", action="store_true", help="read the IMF's copy of the template")
     parser.add_argument("--max-bulletin-pages", type=int, default=0, help="most Bulletin pages to probe")
     parser.add_argument("--max-cga-pages", type=int, default=0, help="most CGA monthly accounts pages to fetch")
     parser.add_argument("--interval", type=float, default=2.5, help="least seconds between two requests to RBI")
@@ -603,6 +649,9 @@ def main(argv: list[str] | None = None) -> None:
         if args.reserves_template:
             template = crawl_reserves_template(fetcher, store, today)
             counts.update({f"sdds_{k}": v for k, v in template.items()})
+        if args.imf_forward_book:
+            imf = crawl_imf_forward_book(fetcher, store, today)
+            counts.update({f"imf_{k}": v for k, v in imf.items()})
         if args.max_bulletin_pages:
             forwards = crawl_forwards(fetcher, store, args.max_bulletin_pages, _month(args.start), today)
             counts.update({f"bulletin_{k}": v for k, v in forwards.items()})
