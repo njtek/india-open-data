@@ -30,7 +30,7 @@ from indiaopendata.liquidity.parse.mmo import NotMoneyMarketOperations, parse_mm
 from indiaopendata.liquidity.parse.money_map import BALANCE, RESERVE, STOCK, parse_money_table
 from indiaopendata.liquidity.parse.notices import parse_notice
 from indiaopendata.liquidity.parse.outstanding import NotOutstandingList, parse_outstanding
-from indiaopendata.liquidity.parse.release import parse_release, release_text, wss_table_text
+from indiaopendata.liquidity.parse.release import parse_release, release_text, static_page_text, wss_table_text
 from indiaopendata.liquidity.parse.sdds import NotReservesTemplate, parse_release_calendar, parse_reserves_template
 from indiaopendata.liquidity.parse.wss import NotWssTable, parse_rbi_balance_sheet, parse_reserve_money
 from indiaopendata.liquidity.sources import (
@@ -451,9 +451,12 @@ def crawl_outstanding(fetcher: PoliteFetcher, store: Store) -> Counter:
     so the data job's log shows it.
     """
     counts: Counter = Counter()
-    html = fetcher.get(GSEC_OUTSTANDING_URL, max_age_s=DAY_S).text()
+    text = fetcher.get(GSEC_OUTSTANDING_URL, max_age_s=DAY_S).text()
+    if rejected(text):
+        counts["rejected"] += 1
+        return counts
     try:
-        found = parse_outstanding(html)
+        found = parse_outstanding(static_page_text(text))
     except NotOutstandingList:
         counts["unparsed"] += 1
         return counts

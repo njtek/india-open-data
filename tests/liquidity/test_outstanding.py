@@ -41,3 +41,18 @@ def test_crawl_keeps_the_list_and_checks_its_total(tmp_path, fixture_html):
     assert counts["securities"] == 4 and counts["total_mismatch"] == 0
     kept = store.outstanding_lists()
     assert kept[0].as_on == date(2026, 11, 30) and kept[0].securities[0].matures_on == date(2027, 2, 15)
+
+
+def test_crawl_reads_the_list_from_the_new_site(tmp_path, fixture_html):
+    from indiaopendata.liquidity.crawl import crawl_outstanding
+    from indiaopendata.liquidity.fetch import PoliteFetcher
+    from indiaopendata.liquidity.store import Store
+
+    class Backend:
+        def get(self, url: str, timeout_s: float, form: dict[str, str] | None = None) -> str:
+            return fixture_html("gsec_outstanding_2026_12_21.json")
+
+    store = Store(tmp_path)
+    counts = crawl_outstanding(PoliteFetcher(Backend(), tmp_path / "raw", min_interval_s=0), store)
+    assert counts["securities"] == 122 and counts["total_mismatch"] == 0
+    assert store.outstanding_lists()[0].as_on == date(2026, 12, 21)

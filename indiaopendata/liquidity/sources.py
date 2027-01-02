@@ -18,10 +18,11 @@ API = "https://services.rbi.org.in/content/api/v1"
 NEW_SITE_FROM = date(2026, 12, 31)
 NEW_SITE_IDS = 100_000  # old prids are below this, the new site's node ids above
 LISTING_PER_PAGE = 50
+GSEC_OUTSTANDING_URL = f"{API}/data-releases/government-india-securities-outstanding?lang=en"
 _SLUG = re.compile(r"^press-releases/[a-z0-9]+(?:-[a-z0-9]+)*-(\d+)$")
 PRESS_RELEASES_URL = f"{BASE}/BS_PressReleaseDisplay.aspx"
-# "List of Government of India Securities outstanding" (Data Releases), updated monthly.
-GSEC_OUTSTANDING_URL = f"{BASE}/BS_ViewContent.aspx?Id=1956"
+# "List of Government of India Securities outstanding" (Data Releases), updated about weekly. On the old site
+# this was BS_ViewContent.aspx?Id=1956; on the new site GSEC_OUTSTANDING_URL (above) is its API page.
 
 
 class ReleaseKind(StrEnum):

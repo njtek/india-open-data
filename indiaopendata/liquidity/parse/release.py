@@ -79,3 +79,20 @@ def wss_table_text(text: str) -> str:
         + str(body)
         + "</body></html>"
     )
+
+
+def static_page_text(text: str) -> str:
+    """A kept data page: an old-site page as it is, or a new-site API answer (a static page) laid out like
+    one: its title in bold, then each section's content."""
+    if not text.lstrip().startswith("{"):
+        return text
+    data = json.loads(text)
+    title = html_lib.escape(" ".join(str(data.get("title") or "").split()))
+    parts = [str((s.get("data") or {}).get("content") or "") for s in data.get("sections") or []]
+    return (
+        '<html><body><table><tr><td class="tableheader"><b>'
+        + title
+        + "</b></td></tr></table>"
+        + "".join(parts)
+        + "</body></html>"
+    )
