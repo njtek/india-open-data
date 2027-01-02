@@ -17,7 +17,7 @@ jobs:
         with:
           python-version-file: .python-version
       - run: pip install .
-      - run: python scripts/probe_rbi_site.py probe-out
+      - run: python scripts/probe_rbi_site.py /tmp/probe-run | tee /tmp/out.txt; mkdir -p probe-out; cp /tmp/out.txt probe-out/
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -1,48 +1,27 @@
-"""One-off probe of RBI's new website: list the WSS tables of March 2023 and December 2026 and keep the
-three tables the Money map uses, to fit the WSS parsers to the new pages. A few requests, 8 s apart."""
+"""One-off check of the WSS crawl on RBI's new website: this month and last into an empty folder, then
+March 2023 going back (a few requests, 2.5 s apart)."""
 
 from __future__ import annotations
 
 import json
 import sys
-import time
-import urllib.request
+from datetime import date
 from pathlib import Path
 
-from indiaopendata.liquidity.http import USER_AGENT
-
-API = "https://services.rbi.org.in/content/api/v1"
-WSS = "publications/weekly-statistical-supplement/monthly-issues"
-WANT = ("reserve money", "liabilities and assets", "money stock")
-
-
-def get(url: str) -> str:
-    time.sleep(8)
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 - fixed host
-        return response.read().decode("utf-8", errors="replace")
+from indiaopendata.liquidity.crawl import crawl_wss
+from indiaopendata.liquidity.fetch import PoliteFetcher
+from indiaopendata.liquidity.http import HttpBackend
+from indiaopendata.liquidity.parse.money_map import BALANCE, RESERVE, STOCK
+from indiaopendata.liquidity.store import Store
 
 
 def main(out: Path) -> None:
-    out.mkdir(parents=True, exist_ok=True)
-    for year, month in ((2023, 3), (2026, 12)):
-        url = (
-            f"{API}/listing/items?page=1&per_page=100&sort=newest&content_type=weekly_statistical_supplement"
-            f"&parent={WSS}&series=40067&year={year}&month={month}&lang=en"
-        )
-        text = get(url)
-        (out / f"list-{year}-{month:02d}.json").write_text(text, encoding="utf-8")
-        items = json.loads(text).get("items") or []
-        picked = {}
-        for item in items:
-            title = str(item.get("title", "")).lower()
-            for want in WANT:
-                if want in title and want not in picked:
-                    picked[want] = item["slug"]
-        for want, slug in picked.items():
-            (out / f"table-{year}-{month:02d}-{want.replace(' ', '-')}.json").write_text(
-                get(f"{API}/{slug}?lang=en"), encoding="utf-8"
-            )
+    fetcher = PoliteFetcher(HttpBackend(), out / "raw", min_interval_s=2.5)
+    store = Store(out)
+    print(json.dumps(dict(crawl_wss(fetcher, store, 20, date.today()))))
+    print(json.dumps(dict(crawl_wss(fetcher, store, 4, date(2023, 4, 5), oldest=date(2023, 3, 1)))))
+    for kind in (BALANCE, RESERVE, STOCK):
+        print(kind, [(str(t.as_on), str(t.year_ago_on), str(t.year_end_on)) for t in store.money_tables(kind)])
 
 
 if __name__ == "__main__":
