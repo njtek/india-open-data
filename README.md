@@ -64,7 +64,9 @@ from, one gzipped file per distinct answer, so a revised figure keeps its earlie
   bucket where given; from 2026-27 read from the PDF annexes, kept under `raw-pdf/`), the weekly notices of the
   last three weeks, and every weekly result since April 2016 with each loan's accepted amount and maturity date
   (a new loan: settlement on the next weekday plus its tenor; a re-issue: its first issue date in the year its
-  name gives). `sdl_seen` lists the releases read.
+  name gives). `sdl_seen` lists the releases read. `sdl_outstanding` holds RBI's list of State Government Securities
+  outstanding (every loan's ISIN, issue and maturity date and amount), read from CSV copies in `dataupload/sdl_outstanding/`
+  (named by the list's date; RBI's own file is shown to GitHub's machines as a bot check).
 
 ### `fx/`
 

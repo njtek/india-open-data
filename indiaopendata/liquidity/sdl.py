@@ -9,7 +9,9 @@ Three kinds, found by title in RBI's own monthly press release lists (the new si
 - the weekly auction notice ("Auction of State Government Securities"), read only when listed in the last
   three weeks, since it matters only until its auction (`sdl_notice.jsonl`);
 - the weekly auction result ("Result of ... Auction of State Government Securities / State Development
-  Loans"), read back to --from, since the loans it lists give the maturities (`sdl_result.jsonl`).
+  Loans"), read back to --from, since the loans it lists give the maturities (`sdl_result.jsonl`);
+- with --lists, RBI's list of State Government Securities outstanding, from CSV copies kept in this
+  repository (`sdl_outstanding.jsonl`), read before anything is fetched.
 
 Each run goes through the months newest first. This month's and last month's lists are read again after six
 hours (the liquidity crawl's copy of the same list is reused); older lists are kept and never fetched twice,
@@ -38,10 +40,12 @@ from indiaopendata.liquidity.http import USER_AGENT, HttpBackend
 from indiaopendata.liquidity.parse.listing import ListedRelease, parse_listing_items
 from indiaopendata.liquidity.parse.release import parse_release, release_text
 from indiaopendata.liquidity.parse.sdl import (
+    NotSdlOutstanding,
     calendar_quarter_total,
     parse_calendar_html,
     parse_calendar_pdf,
     parse_sdl_notice,
+    parse_sdl_outstanding,
     parse_sdl_result,
 )
 from indiaopendata.liquidity.sources import ReleaseKind, listing_url, release_api_url, release_kind
@@ -221,6 +225,23 @@ class SdlCrawl:
         return counts
 
 
+def save_lists(folder: Path, store: Store) -> Counter:
+    """RBI's lists of State Government Securities outstanding, as CSV files kept in this repository
+    (`dataupload/sdl_outstanding/`): RBI's site shows the file's download to GitHub's machines as a bot check,
+    so a copy saved by hand is read instead. Each list is kept once, by its date (`sdl_outstanding.jsonl`)."""
+    counts: Counter = Counter()
+    for path in sorted(folder.glob("*.csv")) if folder.exists() else []:
+        try:
+            found = parse_sdl_outstanding(path.read_text(encoding="utf-8-sig"))
+        except (NotSdlOutstanding, UnicodeDecodeError):
+            counts["list_unparsed"] += 1
+            continue
+        row = {**_encode(found), "file": path.name}
+        store._upsert("sdl_outstanding", "as_on", [row])
+        counts["lists"] += 1
+    return counts
+
+
 def _month(text: str) -> date:
     year, month = text.split("-")
     return date(int(year), int(month), 1)
@@ -232,11 +253,13 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--from", dest="start", default="2016-04", help="oldest month to go back to, YYYY-MM")
     parser.add_argument("--max-requests", type=int, default=40, help="most requests to RBI in this run")
     parser.add_argument("--interval", type=float, default=2.5, help="least seconds between two requests to RBI")
+    parser.add_argument("--lists", type=Path, default=None, help="folder of SDL outstanding lists saved as CSV")
     args = parser.parse_args(argv)
     counter = CountingBackend(HttpBackend())
     fetcher = PoliteFetcher(counter, args.data / "raw", min_interval_s=max(args.interval, 2.5))
     crawl = SdlCrawl(fetcher, Store(args.data), args.data, counter)
-    counts = crawl.run(_month(args.start), date.today(), args.max_requests)
+    counts = save_lists(args.lists, crawl.store) if args.lists else Counter()
+    counts.update(crawl.run(_month(args.start), date.today(), args.max_requests))
     for key in sorted(counts):
         print(f"{key}: {counts[key]}")
     (args.data / "sdl_counts.json").write_text(json.dumps(dict(sorted(counts.items())), indent=1) + "\n", "utf-8")

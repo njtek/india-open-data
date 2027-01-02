@@ -45,7 +45,7 @@ jobs:
         id: crawl
         # Fails when RBI's firewall turned a request away; what was read before that is still published.
         run: >-
-          python -m indiaopendata.liquidity.sdl --data mirror/liquidity --from 2016-04
+          python -m indiaopendata.liquidity.sdl --data mirror/liquidity --from 2016-04 --lists dataupload/sdl_outstanding
           --max-requests "$REQUESTS" --interval "$INTERVAL"
       - name: Publish to the data branch
         if: success() || steps.crawl.outcome == 'failure'

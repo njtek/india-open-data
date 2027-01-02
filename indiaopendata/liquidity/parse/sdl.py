@@ -13,10 +13,11 @@ and the weekly auction result.
 
 from __future__ import annotations
 
+import csv
 import re
 from dataclasses import dataclass
-from datetime import date, timedelta
-from io import BytesIO
+from datetime import date, datetime, timedelta
+from io import BytesIO, StringIO
 
 from indiaopendata.liquidity.parse.common import amount, dates_in, table_rows
 from indiaopendata.liquidity.parse.release import parse_release
@@ -99,9 +100,20 @@ class SdlIssued:
     coupon: float | None  # the re-issued loan's coupon, or a new loan's cut-off yield (its coupon)
 
 
+# Other spellings in RBI's tables, such as its list of State Government Securities outstanding.
+ALIASES = {
+    "tamilnadu": "Tamil Nadu",
+    "jammu and kashmir ut": "Jammu and Kashmir",
+    "nct of delhi": "Delhi",
+    "orissa": "Odisha",
+}
+
+
 def state_name(text: str) -> str | None:
-    """RBI's State or UT name in a cell ("Goa*", "Madhya Pradesh#"), or None."""
+    """RBI's State or UT name in a cell ("Goa*", "Madhya Pradesh#", "TAMILNADU"), or None."""
     cleaned = " ".join(re.sub(r"[^A-Za-z ]", " ", text).split()).lower()
+    if cleaned in ALIASES:
+        return ALIASES[cleaned]
     for name in STATES:
         if cleaned == name.lower():
             return "Kerala" if name == "Keralam" else name
@@ -346,3 +358,68 @@ def _annex_date(text: str) -> date | None:
         return None
     full = dates_in(f"{m.group(1)}-{m.group(2)}-20{m.group(3)}")
     return full[0] if full else None
+
+
+@dataclass(frozen=True)
+class SdlLoan:
+    """One loan in RBI's list of State Government Securities outstanding."""
+
+    isin: str
+    state: str
+    security: str  # RBI's name, such as "7.14% ANDHRA SDL 2027"
+    issued_on: date
+    matures_on: date
+    amount: float  # ₹ crore outstanding (stripped included)
+
+
+@dataclass(frozen=True)
+class SdlOutstanding:
+    as_on: date
+    loans: list[SdlLoan]
+    total: float | None  # the list's own total, to check the rows against
+
+
+class NotSdlOutstanding(ValueError):
+    pass
+
+
+_ISIN = re.compile(r"^IN[0-9A-Z]{10}$")
+
+
+def _list_date(text: str) -> date | None:
+    text = text.strip()
+    for layout in ("%d-%b-%Y", "%Y-%m-%d", "%d/%m/%Y"):
+        try:
+            return datetime.strptime(text, layout).date()
+        except ValueError:
+            continue
+    found = dates_in(text)
+    return found[0] if found else None
+
+
+def parse_sdl_outstanding(text: str) -> SdlOutstanding:
+    """RBI's "List of State Government Securities outstanding as on <date>", saved as CSV: Sr. No., ISIN,
+    State Government, Nomenclature, Date of issue, Date of maturity, Outstanding Stock (₹ crore)."""
+    rows = list(csv.reader(StringIO(text.lstrip("\ufeff"))))
+    title = " ".join(" ".join(r) for r in rows[:3])
+    m = re.search(r"outstanding\s+as\s+on\s+(.{6,30}?\d{4})", title, re.IGNORECASE)
+    if m is None or "state government" not in title.lower() or not dates_in(m.group(1)):
+        raise NotSdlOutstanding("not the list of State Government Securities outstanding")
+    as_on = dates_in(m.group(1))[0]
+    loans: list[SdlLoan] = []
+    total: float | None = None
+    for row in rows:
+        cells = [c.strip() for c in row]
+        if any(c.lower() == "total" for c in cells):
+            total = next((v for c in reversed(cells) if (v := amount(c)) is not None), None)
+            continue
+        if len(cells) < 7 or not _ISIN.match(cells[1]):
+            continue
+        state = state_name(cells[2]) or " ".join(cells[2].split()).title()
+        issued, matures, value = _list_date(cells[4]), _list_date(cells[5]), amount(cells[6])
+        if issued is None or matures is None or value is None:
+            continue
+        loans.append(SdlLoan(cells[1], state, " ".join(cells[3].split()), issued, matures, value))
+    if not loans:
+        raise NotSdlOutstanding("no loans in the list")
+    return SdlOutstanding(as_on, loans, total)
