@@ -1,0 +1,53 @@
+name: RBI state loan auctions
+# Reads RBI's State Government Securities (SDL) calendar, auction notices and results into the data branch,
+# folder liquidity/ (parsed/sdl_*.jsonl, raw pages under raw/, calendar PDFs under raw-pdf/), for
+# LiquidityLens's auction calendar pages. Results go back to April 2016, a few dozen requests a run, so the
+# maturities fill in over the first weeks; a manual run can take more at a slower pace.
+on:
+  schedule:
+    - cron: "20 5 * * 1-6"   # 10:50 IST, after the liquidity crawl (whose month lists it reuses)
+  workflow_dispatch:
+    inputs:
+      requests:
+        description: "Most requests to RBI in this run"
+        required: false
+        default: "40"
+      interval:
+        description: "Seconds between requests to RBI (slower for a big one-off run)"
+        required: false
+        default: "2.5"
+
+concurrency:
+  group: data-branch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      REQUESTS: ${{ inputs.requests || '40' }}
+      INTERVAL: ${{ inputs.interval || '2.5' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+      - run: pip install .
+      - name: Check out the data branch
+        run: scripts/data_branch.sh checkout mirror
+      - name: Read RBI
+        id: crawl
+        # Fails when RBI's firewall turned a request away; what was read before that is still published.
+        run: >-
+          python -m indiaopendata.liquidity.sdl --data mirror/liquidity --from 2016-04
+          --max-requests "$REQUESTS" --interval "$INTERVAL"
+      - name: Publish to the data branch
+        if: success() || steps.crawl.outcome == 'failure'
+        run: |
+          scripts/data_branch.sh publish mirror "sdl: $(date -u +%FT%TZ)"

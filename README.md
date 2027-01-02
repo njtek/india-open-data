@@ -58,6 +58,13 @@ from, one gzipped file per distinct answer, so a revised figure keeps its earlie
   `money_balance_sheet`, `money_reserve_money` and `money_money_stock` hold every main line of three WSS tables
   (RBI's Liabilities and Assets, Reserve Money, Money Stock), with the figures a year earlier and, for the last
   two, two years earlier and on the last March 31. Money stock levels include the July 2023 merger of HDFC on every date. The first page RBI printed for a date is kept.
+  `gsec_calendar` weeks also list the calendar's security-wise allocation (`parts`, such as `["3 Year", 9000]`).
+  `sdl_calendar`, `sdl_notice` and `sdl_result` (from `sdl.yml`, 10:50 Monday to Saturday) hold State Government
+  Securities: each quarterly calendar's auction dates with each State's or UT's tentative amount (and maturity
+  bucket where given; from 2026-27 read from the PDF annexes, kept under `raw-pdf/`), the weekly notices of the
+  last three weeks, and every weekly result since April 2016 with each loan's accepted amount and maturity date
+  (a new loan: settlement on the next weekday plus its tenor; a re-issue: its first issue date in the year its
+  name gives). `sdl_seen` lists the releases read.
 
 ### `fx/`
 

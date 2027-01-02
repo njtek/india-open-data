@@ -8,7 +8,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
 from indiaopendata.liquidity.parse.common import amount, dates_in, table_rows
@@ -30,6 +30,9 @@ class GSecWeek:
     week_start: date
     week_end: date
     amount: float
+    # The calendar's security-wise allocation: ("3 Year", 9000.0), ("30 Year SGrB", 3000.0). Empty for
+    # calendars read before it was kept.
+    parts: tuple[tuple[str, float], ...] = ()
 
     @property
     def settles_on(self) -> date:
@@ -92,6 +95,9 @@ def parse_gsec_calendar(html: str) -> list[GSecWeek]:
         joined = " ".join(cells)
         match = _WEEK.search(joined)
         if match is None:
+            # A week's second and later securities sit in rows of their own, under the week's row.
+            if weeks and (more := _parts(joined)) and weeks[-1].parts:
+                weeks[-1] = replace(weeks[-1], parts=weeks[-1].parts + more)
             continue
         end_month = match.group(4) or match.group(1)
         end = dates_in(f"{end_month} {match.group(5)}, {match.group(6)}")
@@ -104,9 +110,24 @@ def parse_gsec_calendar(html: str) -> list[GSecWeek]:
         after = joined[match.end() :]
         values = [amount(token) for token in after.split()]
         values = [v for v in values if v is not None]
-        if values:
-            weeks.append(GSecWeek(week_start, week_end, values[0]))  # the amount column comes first
+        if values:  # the amount column comes first
+            weeks.append(GSecWeek(week_start, week_end, values[0], _parts(after)))
     return weeks
+
+
+_PART = re.compile(
+    r"(\d{1,2}(?:\s*-\s*\d{1,2})?\s*-?\s*Years?(?:\s+[A-Za-z]{2,5})?)\s+for\s+₹?\s*([\d,]+(?:\.\d+)?)", re.I
+)
+
+
+def _parts(text: str) -> tuple[tuple[str, float], ...]:
+    """Security-wise allocation, as in "(i) 3 Year for ₹9,000 crore (ii) 30 Year SGrB for ₹3,000 crore"."""
+    found: list[tuple[str, float]] = []
+    for m in _PART.finditer(text):
+        value = amount(m.group(2))
+        if value:
+            found.append((" ".join(m.group(1).split()), value))
+    return tuple(found)
 
 
 _USD = re.compile(r"USD\s*([\d.]+)\s*billion", re.IGNORECASE)
