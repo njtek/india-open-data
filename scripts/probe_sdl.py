@@ -1,8 +1,11 @@
-"""One-off probe of RBI pages for the state loan (SDL) calendar and results. About ten requests, 8 s apart."""
+"""One-off probe of RBI pages for the state loan (SDL) calendar and results. About ten requests, 8 s apart.
+
+Second round: older results by an address built from the title RBI's old list gave (to learn whether the new
+site's addresses follow the title), the non-BIS calendar annex, and a 2025 calendar."""
 
 from __future__ import annotations
 
-import json
+import re
 import sys
 import time
 import urllib.request
@@ -11,53 +14,47 @@ from pathlib import Path
 from indiaopendata.liquidity.http import USER_AGENT
 
 API = "https://services.rbi.org.in/content/api/v1"
+IGNORE = set("a an as at before but by for from is in into like of off on onto per since than the this that to up via with".split())
+
+
+def slug(title: str, nid: int) -> str:
+    words = re.sub(r"[^a-z0-9\s-]", "", title.lower().replace("/ ", " ").replace("–", " ")).split()
+    return "press-releases/" + "-".join(w for w in words if w not in IGNORE) + f"-{nid}"
+
+
+TITLED = {
+    "r2018": ("Result of Yield/Price based Auctions of State Development Loans of State Governments", 45112),
+    "r2020": ("Result of Yield Based Auction of State Development Loans of State Governments", 49891),
+    "r2022": ("Result of Yield Based Auction of State Development Loans of State Governments", 53822),
+    "r2024": ("Result of Yield Based Auction of State Government Securities", 58033),
+    "cal2025": (
+        "Indicative Calendar of Market borrowings by State Governments/ Union Territories for the Quarter "
+        "October – December 2025",
+        61363,
+    ),
+}
 FIXED = {
-    "sdl_calendar": API + "/press-releases/indicative-calendar-market-borrowings-state-governments-union-territories-"
-    "quarter-january-march-2027-645794?lang=en",
-    "sdl_notice": API + "/press-releases/auction-state-government-securities-645396?lang=en",
-    "sdl_result": API + "/press-releases/result-yieldprice-based-auction-state-government-securities-645654?lang=en",
-    "gsec_notice": API + "/press-releases/auction-government-india-dated-securities-645651?lang=en",
-    "debt_stats": API + "/statistics/public-debt-statistics?lang=en",
-    "sdl_annex": "https://media.rbi.org.in/press-releases/2027-01/annex-i-bis-calender_final_0.pdf",
+    "wrong_text": API + "/press-releases/something-else-63490?lang=en",
+    "annex2": "https://media.rbi.org.in/press-releases/2027-01/annex-ii-non-bis-calender_final_0.pdf",
 }
 
 
-def get(url: str) -> bytes:
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 - fixed hosts
-        return response.read()
-
-
-def save(out: Path, name: str, url: str) -> bytes | None:
+def save(out: Path, name: str, url: str) -> None:
     try:
-        body = get(url)
+        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 - fixed hosts
+            (out / name).write_bytes(response.read())
     except Exception as error:  # noqa: BLE001 - a probe notes every failure
         (out / f"{name}.error").write_text(f"{url}\n{error!r}\n")
-        return None
-    (out / name).write_bytes(body)
     time.sleep(8)
-    return body
 
 
 def main(out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
+    for name, (title, nid) in TITLED.items():
+        save(out, name, f"{API}/{slug(title, nid)}?lang=en")
     for name, url in FIXED.items():
         save(out, name, url)
-    # An older state loan result, found from RBI's own list for January 2017.
-    for page in (1, 2, 3):
-        url = (
-            f"{API}/listing/items?page={page}&per_page=50&sort=newest&content_type=press_releases"
-            f"&year=2017&month=1&lang=en"
-        )
-        body = save(out, f"list_2017_01_p{page}.json", url)
-        if body is None:
-            break
-        for item in json.loads(body).get("items", []):
-            title = item.get("title", "").lower()
-            slug = item.get("slug", "")
-            if "result" in title and "state" in title and slug.startswith("press-releases/"):
-                save(out, "sdl_result_2017", f"{API}/{slug}?lang=en")
-                return
 
 
 if __name__ == "__main__":
