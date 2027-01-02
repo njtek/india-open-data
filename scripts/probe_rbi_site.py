@@ -1,26 +1,28 @@
-"""One-off probe of RBI's new website: its layout (menus) and sitemap from the content API, to find where the
-SDDS reserves template and the Bulletin's tables now live. Two requests."""
-
-from __future__ import annotations
-
-import sys
-import time
-import urllib.request
+"""One-off: reads the IMF's IRFCL series for India, to find the forward book's maturity buckets."""
+import csv, io, json, sys, urllib.request
 from pathlib import Path
 
-from indiaopendata.liquidity.http import USER_AGENT
-
-API = "https://services.rbi.org.in/content/api/v1"
-
-
-def main(out: Path) -> None:
-    out.mkdir(parents=True, exist_ok=True)
-    for name, url in (("layout", API + "/layout?lang=en"), ("sitemap", API + "/sitemap?lang=en")):
-        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-        with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 - fixed host
-            (out / f"{name}.json").write_bytes(response.read())
-        time.sleep(8)
-
-
-if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
+BASE = "https://api.imf.org/external/sdmx/3.0"
+def get(url, accept):
+    req = urllib.request.Request(url, headers={"Accept": accept, "User-Agent": "india-open-data"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return r.read().decode("utf-8")
+try:
+    text = get(f"{BASE}/data/dataflow/IMF.STA/IRFCL/+/IND.*.*.M?startPeriod=2026-01", "application/vnd.sdmx.data+csv;version=2.0.0")
+    rows = list(csv.DictReader(io.StringIO(text)))
+    (out / "imf_cols.txt").write_text(",".join(rows[0].keys()) if rows else "none")
+    keep = [r for r in rows if "IRFCL1T" in r.get("INDICATOR", "") or "U96" in r.get("INDICATOR", "") or "FWD" in r.get("INDICATOR", "").upper()]
+    inds = sorted({r["INDICATOR"] for r in rows})
+    (out / "imf_indicators.txt").write_text("\n".join(inds))
+    with open(out / "imf_fwd.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(keep)
+except Exception as e:
+    (out / "imf_error.txt").write_text(repr(e))
+try:
+    cl = get(f"{BASE}/structure/codelist/IMF.STA/CL_IRFCL_INDICATOR/+", "application/vnd.sdmx.structure+json;version=2.0.0")
+    codes = json.loads(cl)["data"]["codelists"][0]["codes"]
+    lines = [f'{c["id"]}\t{c.get("name","")}' for c in codes if "IRFCL1T" in c["id"] or "U96" in c["id"]]
+    (out / "imf_codes.txt").write_text("\n".join(lines))
+except Exception as e:
+    (out / "imf_codes_error.txt").write_text(repr(e))
