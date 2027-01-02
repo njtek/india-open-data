@@ -92,46 +92,80 @@ def test_reparse_uses_kept_copies(tmp_path, fixture_html):
     assert len(backend.calls) == calls
 
 
-def test_wss_walk_finds_tables_and_stops_past_the_newest(tmp_path, fixture_html):
-    from indiaopendata.liquidity.crawl import WSS_GAP_TO_STOP, crawl_wss
-    from indiaopendata.liquidity.sources import WSS_FIRST_KNOWN_ID, wss_page_url
-
-    first = WSS_FIRST_KNOWN_ID
-    pages = {wss_page_url(i): "<html><body>not yet</body></html>" for i in range(first - 5, first + 60)}
-    pages[wss_page_url(first)] = fixture_html("wss_reserve_money_2026_09_26.html")
-    pages[wss_page_url(first + 1)] = fixture_html("wss_rbi_balance_2026_09_04.html")
-    pages[wss_page_url(first - 2)] = fixture_html("wss_rbi_balance_2026_09_04.html")
-    store = Store(tmp_path)
-    counts = crawl_wss(
-        _fetcher(tmp_path, FakeBackend(pages)), store, max_pages=WSS_GAP_TO_STOP + 5, oldest=date(2026, 1, 1)
-    )
-    assert counts["wss_reserve_money"] == 1
-    assert counts["wss_rbi_balance"] == 2
-    assert [r.as_on for r in store.reserve_money()] == [date(2026, 9, 26)]
-    seen = store.wss_pages()
-    assert first + 2 not in seen  # past the newest page: tried again next run
-    assert seen[first - 2] == "wss_rbi_balance"
+ISSUES = "publications/weekly-statistical-supplement/monthly-issues/weekly-statistical-supplement-"
+WSS_DEC = ISSUES + "december-18-2026-18-december-2026/"
+WSS_MAR = ISSUES + "march-31-2023-31-march-2023-409356/"
+EMPTY_LIST = '{"items": [], "pagination": {"page": 1, "total_pages": 0}}'
 
 
-def test_wss_pages_rbi_turned_away_are_not_marked_and_are_read_again(tmp_path, fixture_html):
+def _wss_pages(fixture_html):
+    from indiaopendata.liquidity.sources import wss_listing_url, wss_table_api_url
+
+    pages = {
+        wss_listing_url(date(2027, 1, 1), 1): EMPTY_LIST,
+        wss_listing_url(date(2026, 12, 1), 1): fixture_html("wss_list_2026_12.json"),
+        wss_listing_url(date(2023, 4, 1), 1): EMPTY_LIST,
+        wss_listing_url(date(2023, 3, 1), 1): fixture_html("wss_list_2023_03.json"),
+    }
+    names = ("liabilities-and-assets", "money-stock", "reserve-money")
+    for prefix, day, ids in (
+        (WSS_DEC, "2026_12", (644946, 644939, 644937)),
+        (WSS_MAR, "2023_03", (409357, 409362, 409363)),
+    ):
+        when = "18-december-2026" if day == "2026_12" else "31-march-2023"
+        for name, nid in zip(names, ids, strict=True):
+            table = ("reserve-bank-india-" if name == "liabilities-and-assets" else "") + name
+            table += "" if name == "liabilities-and-assets" else "-components-and-sources"
+            slug = f"{prefix}{table}-{when}-{nid}"
+            pages[wss_table_api_url(slug)] = fixture_html(f"wss_api_{day}_{name}.json")
+    return pages
+
+
+def test_wss_tables_come_from_the_new_site_list(tmp_path, fixture_html):
+    from indiaopendata.liquidity.crawl import crawl_wss, fill_money_tables
+    from indiaopendata.liquidity.parse.money_map import BALANCE, STOCK
+
+    backend, store = FakeBackend(_wss_pages(fixture_html)), Store(tmp_path)
+    counts = crawl_wss(_fetcher(tmp_path, backend), store, max_pages=10, today=date(2027, 1, 2))
+    assert (counts["fetched"], counts["wss_rbi_balance"], counts["wss_reserve_money"], counts["table"]) == (3, 1, 1, 1)
+    assert [t.as_on for t in store.money_tables(STOCK)] == [date(2026, 11, 30)]
+    assert [t.as_on for t in store.money_tables(BALANCE)] == [date(2026, 12, 11)]
+    assert len(store.wss_slugs()) == 3  # so the kept copies can be read again
+    for table in (BALANCE, STOCK):
+        (tmp_path / "parsed" / f"money_{table}.jsonl").unlink()
+    assert fill_money_tables(_fetcher(tmp_path, backend), store) == 3
+    calls = len(backend.calls)
+    assert crawl_wss(_fetcher(tmp_path, backend), store, max_pages=10, today=date(2027, 1, 2))["fetched"] == 0
+    assert not [url for url, _ in backend.calls[calls:] if "/monthly-issues/" in url and "listing" not in url]
+
+
+def test_wss_backfill_goes_back_to_march_2023(tmp_path, fixture_html):
     from indiaopendata.liquidity.crawl import crawl_wss
-    from indiaopendata.liquidity.sources import WSS_FIRST_KNOWN_ID, wss_page_url
+    from indiaopendata.liquidity.parse.money_map import BALANCE, RESERVE
 
-    first, wall = WSS_FIRST_KNOWN_ID, "<html><head><title>Request Rejected</title></head><body>no</body></html>"
     store = Store(tmp_path)
-    store.mark_wss_pages({first: "wss_reserve_money", first - 1: "empty", first - 2: "empty"})
-    fetcher = _fetcher(tmp_path, FakeBackend({wss_page_url(i): wall for i in range(first - 4, first + 3)}))
-    for i in (first - 1, first - 2):
-        fetcher.get(wss_page_url(i))  # an earlier run kept the firewall page and marked the page empty
-    counts = crawl_wss(fetcher, store, max_pages=10, oldest=date(2016, 1, 1))
-    assert counts["rejected"] == 2  # once going forward, once going back: each walk stops at the first
-    assert counts["fetched"] == 2
-    assert store.wss_pages() == {first: "wss_reserve_money", first - 1: "empty", first - 2: "empty"}
-    pages = {wss_page_url(i): "<html><body>not yet</body></html>" for i in range(first - 10, first + 50)}
-    pages[wss_page_url(first - 2)] = fixture_html("wss_rbi_balance_2026_09_04.html")
-    counts = crawl_wss(_fetcher(tmp_path, FakeBackend(pages)), store, max_pages=45, oldest=date(2016, 1, 1))
-    assert store.wss_pages()[first - 2] == "wss_rbi_balance"  # read again once RBI answers
-    assert store.wss_pages()[first - 1] == "empty"
+    fetcher = _fetcher(tmp_path, FakeBackend(_wss_pages(fixture_html)))
+    counts = crawl_wss(fetcher, store, max_pages=10, today=date(2023, 4, 10), oldest=date(2023, 3, 1))
+    assert counts["fetched"] == 3
+    [sheet] = store.money_tables(BALANCE)
+    assert (sheet.as_on, sheet.year_ago_on) == (date(2023, 3, 24), date(2022, 3, 25))
+    [reserve] = store.money_tables(RESERVE)
+    assert reserve.year_end_on == date(2022, 3, 31)  # where FY23 starts
+
+
+def test_wss_tables_rbi_turned_away_are_not_marked_and_are_read_again(tmp_path, fixture_html):
+    from indiaopendata.liquidity.crawl import crawl_wss
+
+    wall = "<html><head><title>Request Rejected</title></head><body>no</body></html>"
+    pages = {url: (text if "listing" in url else wall) for url, text in _wss_pages(fixture_html).items()}
+    store = Store(tmp_path)
+    counts = crawl_wss(_fetcher(tmp_path, FakeBackend(pages)), store, max_pages=10, today=date(2027, 1, 2))
+    assert (counts["rejected"], counts["fetched"]) == (1, 1)  # stops at the first
+    assert store.wss_pages() == {}
+    counts = crawl_wss(
+        _fetcher(tmp_path, FakeBackend(_wss_pages(fixture_html))), store, max_pages=10, today=date(2027, 1, 2)
+    )
+    assert counts["fetched"] == 3 and len(store.wss_pages()) == 3
 
 
 def test_recent_years_come_first_then_older_ones_slowly(tmp_path, fixture_html):

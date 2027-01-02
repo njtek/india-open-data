@@ -18,10 +18,11 @@ API = "https://services.rbi.org.in/content/api/v1"
 NEW_SITE_FROM = date(2026, 12, 31)
 NEW_SITE_IDS = 100_000  # old prids are below this, the new site's node ids above
 LISTING_PER_PAGE = 50
+GSEC_OUTSTANDING_URL = f"{API}/data-releases/government-india-securities-outstanding?lang=en"
 _SLUG = re.compile(r"^press-releases/[a-z0-9]+(?:-[a-z0-9]+)*-(\d+)$")
 PRESS_RELEASES_URL = f"{BASE}/BS_PressReleaseDisplay.aspx"
-# "List of Government of India Securities outstanding" (Data Releases), updated monthly.
-GSEC_OUTSTANDING_URL = f"{BASE}/BS_ViewContent.aspx?Id=1956"
+# "List of Government of India Securities outstanding" (Data Releases), updated about weekly. On the old site
+# this was BS_ViewContent.aspx?Id=1956; on the new site GSEC_OUTSTANDING_URL (above) is its API page.
 
 
 class ReleaseKind(StrEnum):
@@ -102,6 +103,35 @@ def release_api_url(slug: str) -> str:
     """A new-site press release's text, from the content API. Built from its checked address only."""
     if release_slug_id(slug) is None:
         raise ValueError(f"Not a press release address: {slug!r}")
+    return f"{API}/{slug}?lang=en"
+
+
+# WSS tables on the new site: one page per table per issue, listed by month with the issues.
+WSS_PARENT = "publications/weekly-statistical-supplement/monthly-issues"
+WSS_SERIES = 40067
+_WSS_SLUG = re.compile(r"^publications/weekly-statistical-supplement/monthly-issues/[a-z0-9-]+/[a-z0-9-]+-(\d+)$")
+
+
+def wss_listing_url(month: date, page: int) -> str:
+    """One page of the new site's WSS list for a month: the issues and each of their tables, newest first."""
+    if page < 1:
+        raise ValueError(f"Pages start at 1, got {page!r}")
+    return (
+        f"{API}/listing/items?page={page}&per_page=100&sort=newest&content_type=weekly_statistical_supplement"
+        f"&parent={WSS_PARENT}&series={WSS_SERIES}&year={month.year}&month={month.month}&lang=en"
+    )
+
+
+def wss_table_id(slug: str) -> int | None:
+    """The node id at the end of a new-site WSS table address (an issue's address has no table part)."""
+    found = _WSS_SLUG.match(slug)
+    return int(found.group(1)) if found else None
+
+
+def wss_table_api_url(slug: str) -> str:
+    """A new-site WSS table, from the content API. Built from its checked address only."""
+    if wss_table_id(slug) is None:
+        raise ValueError(f"Not a WSS table address: {slug!r}")
     return f"{API}/{slug}?lang=en"
 
 
