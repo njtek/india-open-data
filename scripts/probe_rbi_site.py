@@ -9,13 +9,13 @@ def get(url, accept):
     with urllib.request.urlopen(req, timeout=120) as r:
         return r.read().decode("utf-8")
 try:
-    text = get(f"{BASE}/data/dataflow/IMF.STA/IRFCL/+/IND.*.*.M?startPeriod=2026-01", "application/vnd.sdmx.data+csv;version=2.0.0")
+    text = get(f"{BASE}/data/dataflow/IMF.STA/IRFCL/+/IND.IRFCLDT2_IRFCL1_SUTM_SHP_USD+IRFCLDT2_IRFCL1_SUTM_IN_LP_USD+IRFCLDT2_IRFCL1_SM1MUT3M_SHP_USD+IRFCLDT2_IRFCL1_SM1MUT3M_LP_USD+IRFCLDT2_IRFCL1_SM3MUTY_SHP_USD+IRFCLDT2_IRFCL1_SM3MUTY_IN_LP_USD.*.M", "application/vnd.sdmx.data+csv;version=2.0.0")
     rows = list(csv.DictReader(io.StringIO(text)))
     (out / "imf_cols.txt").write_text(",".join(rows[0].keys()) if rows else "none")
-    keep = [r for r in rows if "IRFCL1T" in r.get("INDICATOR", "") or "U96" in r.get("INDICATOR", "") or "FWD" in r.get("INDICATOR", "").upper()]
+    keep = rows
     inds = sorted({r["INDICATOR"] for r in rows})
     (out / "imf_indicators.txt").write_text("\n".join(inds))
-    with open(out / "imf_fwd.csv", "w", newline="") as f:
+    with open(out / "imf_buckets.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(keep)
 except Exception as e:
     (out / "imf_error.txt").write_text(repr(e))
