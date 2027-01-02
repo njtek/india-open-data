@@ -7,7 +7,18 @@ from datetime import date
 from enum import StrEnum
 
 BASE = "https://www.rbi.org.in/Scripts"
-ALLOWED_HOSTS = frozenset({"rbi.org.in", "www.rbi.org.in", "rbidocs.rbi.org.in", "cga.nic.in", "cga.gov.in"})
+ALLOWED_HOSTS = frozenset(
+    {"rbi.org.in", "www.rbi.org.in", "rbidocs.rbi.org.in", "services.rbi.org.in", "cga.nic.in", "cga.gov.in"}
+)
+# On January 1, 2027 RBI moved to a new website: the old Scripts pages answer "Request Rejected". The new
+# site's pages are built from a content API, which lists press releases by month and gives each one's text.
+# Releases are listed there from December 31, 2026, the last day the old site was read; they have new ids
+# (the API's node ids, far above the old prids), so the two never clash.
+API = "https://services.rbi.org.in/content/api/v1"
+NEW_SITE_FROM = date(2026, 12, 31)
+NEW_SITE_IDS = 100_000  # old prids are below this, the new site's node ids above
+LISTING_PER_PAGE = 50
+_SLUG = re.compile(r"^press-releases/[a-z0-9]+(?:-[a-z0-9]+)*-(\d+)$")
 PRESS_RELEASES_URL = f"{BASE}/BS_PressReleaseDisplay.aspx"
 # "List of Government of India Securities outstanding" (Data Releases), updated monthly.
 GSEC_OUTSTANDING_URL = f"{BASE}/BS_ViewContent.aspx?Id=1956"
@@ -69,6 +80,29 @@ def press_release_url(prid: int) -> str:
     if not isinstance(prid, int) or isinstance(prid, bool) or prid <= 0:
         raise ValueError(f"Press release ids are positive integers, got {prid!r}")
     return f"{PRESS_RELEASES_URL}?prid={prid}"
+
+
+def listing_url(month: date, page: int) -> str:
+    """One page of the new site's press release list for a month, newest first."""
+    if page < 1:
+        raise ValueError(f"Pages start at 1, got {page!r}")
+    return (
+        f"{API}/listing/items?page={page}&per_page={LISTING_PER_PAGE}&sort=newest&content_type=press_releases"
+        f"&year={month.year}&month={month.month}&lang=en"
+    )
+
+
+def release_slug_id(slug: str) -> int | None:
+    """The node id at the end of a new-site press release address such as press-releases/...-645759."""
+    found = _SLUG.match(slug)
+    return int(found.group(1)) if found else None
+
+
+def release_api_url(slug: str) -> str:
+    """A new-site press release's text, from the content API. Built from its checked address only."""
+    if release_slug_id(slug) is None:
+        raise ValueError(f"Not a press release address: {slug!r}")
+    return f"{API}/{slug}?lang=en"
 
 
 WSS_PAGE_URL = BASE + "/WSSView.aspx?Id={page_id}"

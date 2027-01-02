@@ -14,7 +14,7 @@ _MONTH_DATE = re.compile(
 _DAY_MONTH_DATE = re.compile(
     r"\b(\d{1,2})[\s-]+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s,-]+(\d{4})\b", re.IGNORECASE
 )
-_SLASH_DATE = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
+_SLASH_DATE = re.compile(r"\b(\d{1,2})([/-])(\d{1,2})\2(\d{4})\b")  # 18/09/2025, or 18-09-2025 on the new site
 
 
 def amount(text: str) -> float | None:
@@ -29,7 +29,7 @@ def amount(text: str) -> float | None:
 
 
 def dates_in(text: str) -> list[date]:
-    """Every date written in `text`, in order: "September 18, 2025", "18-Sep-2025" or "18/09/2025"."""
+    """Every date written in `text`, in order: "September 18, 2025", "18-Sep-2025", "18/09/2025" or "18-09-2025"."""
     found: list[tuple[int, date]] = []
     for m in _MONTH_DATE.finditer(text):
         found.append((m.start(), _make(m.group(3), m.group(1), m.group(2))))
@@ -37,7 +37,7 @@ def dates_in(text: str) -> list[date]:
         found.append((m.start(), _make(m.group(3), m.group(2), m.group(1))))
     for m in _SLASH_DATE.finditer(text):
         try:
-            found.append((m.start(), date(int(m.group(3)), int(m.group(2)), int(m.group(1)))))
+            found.append((m.start(), date(int(m.group(4)), int(m.group(3)), int(m.group(1)))))
         except ValueError:
             continue
     return [d for _, d in sorted(found, key=lambda pair: pair[0])]

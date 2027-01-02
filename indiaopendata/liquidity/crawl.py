@@ -5,9 +5,11 @@
 The last three years are read first. Once they are complete, each run also goes a few releases
 further back, towards --from, so older years are added slowly.
 
-Each month's list is one form post. Each release is fetched once and kept unchanged under
-`data/raw/`; parsed records go to `data/parsed/`. The current and previous month's lists are read
-again after a day, because RBI adds to them; older lists and all releases are never fetched twice.
+Since RBI's new website (January 1, 2027), each month's list comes from the site's content API, 50 releases a
+page, and each release's text from the same API (`sources.NEW_SITE_FROM`). Months before the move were read on
+the old site, whose kept copies stay under `data/raw/` and are still parsed again after a parser fix. Each
+release is fetched once and kept unchanged; parsed records go to `data/parsed/`. The current and previous
+month's lists are read again after six hours, because RBI adds to them; older lists are never fetched twice.
 """
 
 from __future__ import annotations
@@ -22,24 +24,27 @@ from indiaopendata.liquidity.http import HttpBackend
 from indiaopendata.liquidity.parse.calendars import parse_fx_swap, parse_gsec_calendar, parse_tbill_calendar
 from indiaopendata.liquidity.parse.cga import NotCgaAccounts, parse_cga_accounts
 from indiaopendata.liquidity.parse.forwards import NotForwardBook, parse_forward_book
-from indiaopendata.liquidity.parse.listing import ListedRelease, form_fields, parse_press_release_list
+from indiaopendata.liquidity.parse.listing import ListedRelease, parse_listing_items
 from indiaopendata.liquidity.parse.mmo import NotMoneyMarketOperations, parse_mmo
 from indiaopendata.liquidity.parse.money_map import STOCK, parse_money_table
 from indiaopendata.liquidity.parse.notices import parse_notice
 from indiaopendata.liquidity.parse.outstanding import NotOutstandingList, parse_outstanding
-from indiaopendata.liquidity.parse.release import parse_release
+from indiaopendata.liquidity.parse.release import parse_release, release_text
 from indiaopendata.liquidity.parse.sdds import NotReservesTemplate, parse_release_calendar, parse_reserves_template
 from indiaopendata.liquidity.parse.wss import NotWssTable, parse_rbi_balance_sheet, parse_reserve_money
 from indiaopendata.liquidity.sources import (
     FORWARD_BOOK_KNOWN_ID,
     GSEC_OUTSTANDING_URL,
-    PRESS_RELEASES_URL,
+    NEW_SITE_FROM,
+    NEW_SITE_IDS,
     SDDS_CALENDAR_KNOWN_ID,
     WSS_FIRST_KNOWN_ID,
     ReleaseKind,
     bulletin_page_url,
     cga_accounts_url,
+    listing_url,
     press_release_url,
+    release_api_url,
     sdds_calendar_url,
     sdds_template_url,
     wss_page_url,
@@ -73,18 +78,32 @@ def months(start: date, end: date) -> list[date]:
     return found
 
 
+MAX_LISTING_PAGES = 20  # 50 releases a page; RBI puts out about 250 a month
+
+
 def list_month(fetcher: PoliteFetcher, month: date, today: date) -> list[ListedRelease]:
+    """A month's press releases from the new site's list, from NEW_SITE_FROM on. Months before it were read
+    on the old site, which is gone, so they list nothing."""
+    if (month.year, month.month) < (NEW_SITE_FROM.year, NEW_SITE_FROM.month):
+        return []
     recent = (today.year * 12 + today.month) - (month.year * 12 + month.month) <= 1
     max_age = LIST_MAX_AGE_S if recent else None
-    start = fetcher.get(PRESS_RELEASES_URL, max_age_s=LIST_MAX_AGE_S)
-    form = form_fields(start.text())
-    form.update({"hdnYear": str(month.year), "hdnMonth": str(month.month), "UsrFontCntr$btn": ""})
-    page = fetcher.get(PRESS_RELEASES_URL, max_age_s=max_age, form=form, cache_key=f"press-releases:{month:%Y-%m}")
-    return parse_press_release_list(page.text(), PRESS_RELEASES_URL)
+    found: list[ListedRelease] = []
+    for page in range(1, MAX_LISTING_PAGES + 1):
+        items, pages = parse_listing_items(fetcher.get(listing_url(month, page), max_age_s=max_age).text())
+        found += items
+        if not items or page >= pages:
+            break
+    return [r for r in found if r.listed_on is None or r.listed_on >= NEW_SITE_FROM]
+
+
+def release_url(listed: ListedRelease) -> str:
+    """Where a release's text is read: the new site's content API, or the old site's page."""
+    return release_api_url(listed.slug) if listed.slug else press_release_url(listed.prid)
 
 
 def read_release(fetcher: PoliteFetcher, store: Store, listed: ListedRelease) -> bool:
-    html = fetcher.get(press_release_url(listed.prid)).text()
+    html = release_text(fetcher.get(release_url(listed)).text())
     kind = listed.kind
     try:
         if kind is ReleaseKind.MONEY_MARKET_OPERATIONS:
@@ -123,6 +142,8 @@ def crawl(
     rows = store.seen_rows()
     seen = {row["prid"] for row in rows if row["ok"]}
     failed = {row["prid"] for row in rows if not row["ok"]}
+    # December 31, 2026 releases already read on the old site, under their old prids, are not read again.
+    old_site = {(row["kind"], row["title"]) for row in rows if row["ok"] and row["prid"] < NEW_SITE_IDS}
     for month in months(start, end):
         if counts["fetched"] >= max_releases:
             counts["months_left"] += 1
@@ -130,24 +151,30 @@ def crawl(
         listed = [r for r in list_month(fetcher, month, today) if r.kind in kinds]
         counts["months"] += 1
         for release in listed:
-            if release.prid in seen:
+            kind = release.kind.value if release.kind else ""
+            if release.prid in seen or (_before_move(release) and (kind, release.title) in old_site):
                 continue
-            if release.prid in failed and fetcher.latest(press_release_url(release.prid)) is not None:
+            if release.prid in failed and fetcher.latest(release_url(release)) is not None:
                 # Read again from the kept copy, outside the fetch budget, so a parser fix picks it up.
                 ok = read_release(fetcher, store, release)
-                store.mark_seen(release.prid, release.kind.value if release.kind else "", release.title, ok)
+                store.mark_seen(release.prid, kind, release.title, ok, release.slug)
                 seen.add(release.prid)
-                counts[f"{release.kind.value}_{'ok' if ok else 'unparsed'}_again"] += 1
+                counts[f"{kind}_{'ok' if ok else 'unparsed'}_again"] += 1
                 continue
             if counts["fetched"] >= max_releases:
                 counts["releases_left"] += 1
                 continue
             ok = read_release(fetcher, store, release)
-            store.mark_seen(release.prid, release.kind.value if release.kind else "", release.title, ok)
+            store.mark_seen(release.prid, kind, release.title, ok, release.slug)
             seen.add(release.prid)
             counts["fetched"] += 1
-            counts[f"{release.kind.value}_{'ok' if ok else 'unparsed'}"] += 1
+            counts[f"{kind}_{'ok' if ok else 'unparsed'}"] += 1
     return counts
+
+
+def _before_move(release: ListedRelease) -> bool:
+    """Listed on the new site but put out before January 1, 2027, when the old site was still read."""
+    return release.listed_on is not None and release.listed_on < date(2027, 1, 1)
 
 
 WSS_GAP_TO_STOP = 40  # pages in a row with no table: past the newest published page
@@ -358,11 +385,11 @@ def reparse(fetcher: PoliteFetcher, store: Store) -> Counter:
     counts: Counter = Counter()
     for row in store.seen_rows():
         kind = ReleaseKind(row["kind"]) if row["kind"] else None
-        if kind not in READ_KINDS or fetcher.latest(press_release_url(int(row["prid"]))) is None:
+        listed = ListedRelease(int(row["prid"]), row["title"], None, kind, row.get("slug") or "")
+        if kind not in READ_KINDS or fetcher.latest(release_url(listed)) is None:
             continue
-        listed = ListedRelease(int(row["prid"]), row["title"], None, kind)
         ok = read_release(fetcher, store, listed)
-        store.mark_seen(listed.prid, row["kind"], row["title"], ok)
+        store.mark_seen(listed.prid, row["kind"], row["title"], ok, listed.slug)
         counts[f"{row['kind']}_{'ok' if ok else 'unparsed'}"] += 1
     return counts
 

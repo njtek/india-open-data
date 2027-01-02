@@ -1,0 +1,78 @@
+{
+ "lang": "en",
+ "content_types": [
+  "press_releases"
+ ],
+ "total_results": 3,
+ "items": [
+  {
+   "nid": 645787,
+   "type": "press_releases",
+   "type_label": "Press Releases",
+   "tag": "Press Release",
+   "title": "Calendar for Auction of Government of India Treasury Bills",
+   "slug": "press-releases/calendar-auction-government-india-treasury-bills-645787",
+   "date": "1 January 2027",
+   "date_iso": "2027-01-01T18:06:00",
+   "is_new": true,
+   "thumbnail": null,
+   "pdf": {
+    "url": "https://media.rbi.org.in/press-releases/2027-01/press-release-calendar-t-bill-q4-2026-27_jan-1-2027-002_0.pdf",
+    "filename": "press-release-calendar-t-bill-q4-2026-27_jan-1-2027-002_0.pdf",
+    "size_raw": 269,
+    "size_label": "269 KB",
+    "button_label": "PDF (269KB)"
+   },
+   "doc": null,
+   "langcode": "en"
+  },
+  {
+   "nid": 645759,
+   "type": "press_releases",
+   "type_label": "Press Releases",
+   "tag": "Press Release",
+   "title": "Money Market Operations as on December 31, 2026",
+   "slug": "press-releases/money-market-operations-december-31-2026-645759",
+   "date": "1 January 2027",
+   "date_iso": "2027-01-01T11:00:00",
+   "is_new": true,
+   "thumbnail": null,
+   "pdf": {
+    "url": "https://media.rbi.org.in/press-releases/2027-01/copy-of-mmo-december-31-2026.pdf",
+    "filename": "copy-of-mmo-december-31-2026.pdf",
+    "size_raw": 197,
+    "size_label": "197 KB",
+    "button_label": "PDF (197KB)"
+   },
+   "doc": null,
+   "langcode": "en"
+  },
+  {
+   "nid": 645760,
+   "type": "press_releases",
+   "type_label": "Press Releases",
+   "tag": "Press Release",
+   "title": "Money Market Operations as on x",
+   "slug": "press-releases/money-market-operations-december-31-2026-645760",
+   "date": "1 January 2027",
+   "date_iso": "2027-01-01T11:00:00",
+   "is_new": true,
+   "thumbnail": null,
+   "pdf": {
+    "url": "https://media.rbi.org.in/press-releases/2027-01/copy-of-mmo-december-31-2026.pdf",
+    "filename": "copy-of-mmo-december-31-2026.pdf",
+    "size_raw": 197,
+    "size_label": "197 KB",
+    "button_label": "PDF (197KB)"
+   },
+   "doc": null,
+   "langcode": "en"
+  }
+ ],
+ "pagination": {
+  "page": 1,
+  "per_page": 50,
+  "total_items": 3,
+  "total_pages": 1
+ }
+}

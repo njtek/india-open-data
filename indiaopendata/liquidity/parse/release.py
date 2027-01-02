@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import html as html_lib
+import json
 from dataclasses import dataclass
 from datetime import date
 
@@ -37,3 +39,25 @@ def parse_release(html: str) -> Release:
     body = table.find("tr", class_="tablecontent1")
     text = cell_text(body) if body is not None else ""
     return Release(title, released_on, body, text)
+
+
+def release_from_api(text: str) -> str:
+    """A new-site press release (its content API's JSON) laid out as an old-site release page, so the same
+    parsers read both: the title in bold and the date in header cells, the text in the content row."""
+    data = json.loads(text)
+    sections = data.get("sections") or []
+    hero = next((s.get("data") or {} for s in sections if s.get("widget") == "press_release_hero"), {})
+    content = next((s.get("data") or {} for s in sections if s.get("widget") == "press_release_content"), {})
+    title = html_lib.escape(" ".join(str(hero.get("title") or data.get("title") or "").split()))
+    on = str(hero.get("date_iso") or "")[:10]
+    when = date.fromisoformat(on).strftime("%B %d, %Y") if len(on) == 10 else ""
+    return (
+        '<table class="tablebg"><tr><td class="tableheader"><b>' + title + "</b></td></tr>"
+        '<tr><td class="tableheader">Date : ' + when + "</td></tr>"
+        '<tr class="tablecontent1"><td>' + str(content.get("body") or "") + "</td></tr></table>"
+    )
+
+
+def release_text(text: str) -> str:
+    """A kept release as HTML to parse: old-site pages as they are, new-site API answers laid out alike."""
+    return release_from_api(text) if text.lstrip().startswith("{") else text
