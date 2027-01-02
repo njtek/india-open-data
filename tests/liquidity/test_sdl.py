@@ -212,3 +212,31 @@ def test_notice_without_greenshoe_column():
     assert sum(o.amount for o in offered) == 36550.0
     assert offered[0].state == "Assam" and offered[0].security == "7.66% Assam SGS 2036"
     assert {o.greenshoe for o in offered} == {None}
+
+
+def test_outstanding_list_from_csv():
+    from indiaopendata.liquidity.parse.sdl import parse_sdl_outstanding
+
+    found = parse_sdl_outstanding((FIXTURES / "sdl_outstanding_excerpt.csv").read_text(encoding="utf-8-sig"))
+    assert found.as_on == date(2026, 12, 30)
+    assert [loan.state for loan in found.loans] == ["Andhra Pradesh"] * 3 + ["Tamil Nadu", "Jammu and Kashmir"]
+    first = found.loans[0]
+    assert (first.isin, first.security, first.amount) == ("IN1020160421", "7.14% ANDHRA SDL 2027", 1000.0)
+    assert (first.issued_on, first.matures_on) == (date(2017, 1, 11), date(2027, 1, 11))
+    assert found.total == 3000.0
+
+
+def test_lists_are_saved_once_by_date(tmp_path):
+    from indiaopendata.liquidity.sdl import save_lists
+
+    folder = tmp_path / "lists"
+    folder.mkdir()
+    (folder / "2026-12-30.csv").write_bytes((FIXTURES / "sdl_outstanding_excerpt.csv").read_bytes())
+    (folder / "broken.csv").write_text("not a list", encoding="utf-8")
+    store = Store(tmp_path / "data")
+    assert save_lists(folder, store) == {"lists": 1, "list_unparsed": 1}
+    save_lists(folder, store)
+    rows = [
+        json.loads(line) for line in (tmp_path / "data" / "parsed" / "sdl_outstanding.jsonl").read_text().splitlines()
+    ]
+    assert len(rows) == 1 and rows[0]["as_on"] == "2026-12-30" and len(rows[0]["loans"]) == 5
