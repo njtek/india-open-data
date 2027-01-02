@@ -1,27 +1,25 @@
-"""One-off check of the WSS crawl on RBI's new website: this month and last into an empty folder, then
-March 2023 going back (a few requests, 2.5 s apart)."""
+"""One-off probe of RBI's new website: its layout (menus) and sitemap from the content API, to find where the
+SDDS reserves template and the Bulletin's tables now live. Two requests."""
 
 from __future__ import annotations
 
-import json
 import sys
-from datetime import date
+import time
+import urllib.request
 from pathlib import Path
 
-from indiaopendata.liquidity.crawl import crawl_wss
-from indiaopendata.liquidity.fetch import PoliteFetcher
-from indiaopendata.liquidity.http import HttpBackend
-from indiaopendata.liquidity.parse.money_map import BALANCE, RESERVE, STOCK
-from indiaopendata.liquidity.store import Store
+from indiaopendata.liquidity.http import USER_AGENT
+
+API = "https://services.rbi.org.in/content/api/v1"
 
 
 def main(out: Path) -> None:
-    fetcher = PoliteFetcher(HttpBackend(), out / "raw", min_interval_s=2.5)
-    store = Store(out)
-    print(json.dumps(dict(crawl_wss(fetcher, store, 20, date.today()))))
-    print(json.dumps(dict(crawl_wss(fetcher, store, 4, date(2023, 4, 5), oldest=date(2023, 3, 1)))))
-    for kind in (BALANCE, RESERVE, STOCK):
-        print(kind, [(str(t.as_on), str(t.year_ago_on), str(t.year_end_on)) for t in store.money_tables(kind)])
+    out.mkdir(parents=True, exist_ok=True)
+    for name, url in (("layout", API + "/layout?lang=en"), ("sitemap", API + "/sitemap?lang=en")):
+        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 - fixed host
+            (out / f"{name}.json").write_bytes(response.read())
+        time.sleep(8)
 
 
 if __name__ == "__main__":
