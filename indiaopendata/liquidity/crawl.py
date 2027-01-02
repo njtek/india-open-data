@@ -15,6 +15,7 @@ month's lists are read again after six hours, because RBI adds to them; older li
 from __future__ import annotations
 
 import argparse
+import json
 import re
 from collections import Counter
 from datetime import date, timedelta
@@ -92,7 +93,7 @@ def list_month(fetcher: PoliteFetcher, month: date, today: date) -> list[ListedR
     max_age = LIST_MAX_AGE_S if recent else None
     found: list[ListedRelease] = []
     for page in range(1, MAX_LISTING_PAGES + 1):
-        items, pages = parse_listing_items(fetcher.get(listing_url(month, page), max_age_s=max_age).text())
+        items, pages = parse_listing_items(api_text(fetcher, listing_url(month, page), max_age))
         found += items
         if not items or page >= pages:
             break
@@ -105,7 +106,8 @@ def release_url(listed: ListedRelease) -> str:
 
 
 def read_release(fetcher: PoliteFetcher, store: Store, listed: ListedRelease) -> bool:
-    html = release_text(fetcher.get(release_url(listed)).text())
+    url = release_url(listed)
+    html = release_text(api_text(fetcher, url, None) if listed.slug else fetcher.get(url).text())
     kind = listed.kind
     try:
         if kind is ReleaseKind.MONEY_MARKET_OPERATIONS:
@@ -150,15 +152,29 @@ def crawl(
         if counts["fetched"] >= max_releases:
             counts["months_left"] += 1
             continue
-        listed = [r for r in list_month(fetcher, month, today) if r.kind in kinds]
+        if counts["rejected"]:
+            counts["months_left"] += 1
+            continue
+        try:
+            listed = [r for r in list_month(fetcher, month, today) if r.kind in kinds]
+        except RbiRefused:
+            counts["rejected"] += 1
+            continue
         counts["months"] += 1
         for release in listed:
+            if counts["rejected"]:
+                counts["releases_left"] += 1
+                continue
             kind = release.kind.value if release.kind else ""
             if release.prid in seen or (_before_move(release) and (kind, release.title) in old_site):
                 continue
             if release.prid in failed and fetcher.latest(release_url(release)) is not None:
                 # Read again from the kept copy, outside the fetch budget, so a parser fix picks it up.
-                ok = read_release(fetcher, store, release)
+                try:
+                    ok = read_release(fetcher, store, release)
+                except RbiRefused:
+                    counts["rejected"] += 1
+                    continue
                 store.mark_seen(release.prid, kind, release.title, ok, release.slug)
                 seen.add(release.prid)
                 counts[f"{kind}_{'ok' if ok else 'unparsed'}_again"] += 1
@@ -166,7 +182,11 @@ def crawl(
             if counts["fetched"] >= max_releases:
                 counts["releases_left"] += 1
                 continue
-            ok = read_release(fetcher, store, release)
+            try:
+                ok = read_release(fetcher, store, release)
+            except RbiRefused:
+                counts["rejected"] += 1
+                continue
             store.mark_seen(release.prid, kind, release.title, ok, release.slug)
             seen.add(release.prid)
             counts["fetched"] += 1
@@ -187,6 +207,23 @@ def rejected(html: str) -> bool:
     return REJECTED in html[:500]
 
 
+class RbiRefused(Exception):
+    """RBI's firewall refused a request, or the site answered with something that is not its content API:
+    the run stops reading that kind of page and tries again next time."""
+
+
+def api_text(fetcher: PoliteFetcher, url: str, max_age_s: float | None) -> str:
+    """An answer from the new site's content API. A kept firewall page is asked for again; a new one, or an
+    answer that is not JSON (the site changed), raises RbiRefused rather than being read as empty."""
+    kept = fetcher.latest(url)
+    if kept is not None and rejected(kept.text()):
+        max_age_s = 0.0
+    text = fetcher.get(url, max_age_s=max_age_s).text()
+    if rejected(text) or not text.lstrip().startswith("{"):
+        raise RbiRefused(url)
+    return text
+
+
 # The three WSS tables read: the forecast's two (RBI's balance sheet, reserve money) and the money stock.
 WSS_TITLES = re.compile(r"liabilities and assets|reserve money\s*:?\s*components|money stock\s*:?\s*components", re.I)
 
@@ -194,10 +231,9 @@ WSS_TITLES = re.compile(r"liabilities and assets|reserve money\s*:?\s*components
 def read_wss_table(fetcher: PoliteFetcher, store: Store, table: ListedWssTable) -> str:
     """Fetch one WSS table from the new site and keep what it holds. Returns what it held, or "rejected"
     when RBI's firewall turned the request away (then nothing is kept, and it is asked for again)."""
-    url = wss_table_api_url(table.slug)
-    kept = fetcher.latest(url)
-    text = fetcher.get(url, max_age_s=0.0 if kept is not None and rejected(kept.text()) else None).text()
-    if rejected(text):
+    try:
+        text = api_text(fetcher, wss_table_api_url(table.slug), None)
+    except RbiRefused:
         return "rejected"
     return save_wss(store, wss_table_text(text), table.nid)
 
@@ -245,7 +281,7 @@ def list_wss_tables(fetcher: PoliteFetcher, month: date, max_age_s: float | None
     """The month's WSS tables that are read here, from the new site's list, newest first."""
     found: list[ListedWssTable] = []
     for page in range(1, MAX_LISTING_PAGES + 1):
-        items, pages = parse_wss_listing(fetcher.get(wss_listing_url(month, page), max_age_s=max_age_s).text())
+        items, pages = parse_wss_listing(api_text(fetcher, wss_listing_url(month, page), max_age_s))
         found += [t for t in items if WSS_TITLES.search(t.title)]
         if not items or page >= pages:
             break
@@ -273,7 +309,11 @@ def crawl_wss(fetcher: PoliteFetcher, store: Store, max_pages: int, today: date,
         if counts["fetched"] >= max_pages or counts["rejected"] or empty_months >= WSS_BACK_MONTHS_EMPTY:
             counts["months_left"] += 1
             continue
-        tables = list_wss_tables(fetcher, month, max_age)
+        try:
+            tables = list_wss_tables(fetcher, month, max_age)
+        except RbiRefused:
+            counts["rejected"] += 1
+            continue
         counts["months"] += 1
         empty_months = empty_months + 1 if oldest is not None and not tables else 0
         for table in tables:
@@ -451,8 +491,9 @@ def crawl_outstanding(fetcher: PoliteFetcher, store: Store) -> Counter:
     so the data job's log shows it.
     """
     counts: Counter = Counter()
-    text = fetcher.get(GSEC_OUTSTANDING_URL, max_age_s=DAY_S).text()
-    if rejected(text):
+    try:
+        text = api_text(fetcher, GSEC_OUTSTANDING_URL, DAY_S)
+    except RbiRefused:
         counts["rejected"] += 1
         return counts
     try:
@@ -567,6 +608,8 @@ def main(argv: list[str] | None = None) -> None:
             counts.update({f"bulletin_{k}": v for k, v in forwards.items()})
     for key in sorted(counts):
         print(f"{key}: {counts[key]}")
+    # For finish.py's health check: what this run read, refused and could not parse.
+    (args.data / "crawl_counts.json").write_text(json.dumps(dict(sorted(counts.items())), indent=1) + "\n", "utf-8")
 
 
 if __name__ == "__main__":
