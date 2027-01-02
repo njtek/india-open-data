@@ -66,7 +66,9 @@ from, one gzipped file per distinct answer, so a revised figure keeps its earlie
   (a new loan: settlement on the next weekday plus its tenor; a re-issue: its first issue date in the year its
   name gives). `sdl_seen` lists the releases read. `sdl_outstanding` holds RBI's list of State Government Securities
   outstanding (every loan's ISIN, issue and maturity date and amount), read from CSV copies in `dataupload/sdl_outstanding/`
-  (named by the list's date; RBI's own file is shown to GitHub's machines as a bot check).
+  (named by the list's date; RBI's own file is shown to GitHub's machines as a bot check). `market_borrowings` holds
+  RBI's market borrowings table (WSS Table 14): the Centre's and States' gross and net borrowing so far in each fiscal
+  year, week by week since 2011-12 (repaid = gross less net), read from CSV copies in `dataupload/market_borrowings/`.
 
 ### `fx/`
 

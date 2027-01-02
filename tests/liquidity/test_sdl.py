@@ -240,3 +240,32 @@ def test_lists_are_saved_once_by_date(tmp_path):
         json.loads(line) for line in (tmp_path / "data" / "parsed" / "sdl_outstanding.jsonl").read_text().splitlines()
     ]
     assert len(rows) == 1 and rows[0]["as_on"] == "2026-12-30" and len(rows[0]["loans"]) == 5
+
+
+def test_market_borrowings_from_csv():
+    from indiaopendata.liquidity.parse.borrowings import NotMarketBorrowings, parse_market_borrowings
+
+    weeks = parse_market_borrowings((FIXTURES / "market_borrowings_excerpt.csv").read_text(encoding="utf-8-sig"))
+    latest = weeks[0]
+    assert (latest.as_on, latest.fy) == (date(2026, 12, 25), "2026-27")
+    assert (latest.gsec_gross, latest.gsec_net, latest.sdl_gross, latest.sdl_net) == (1216183, 841731, 815048, 546082)
+    april = next(w for w in weeks if w.as_on == date(2012, 4, 6))
+    assert (april.fy, april.gsec_net, april.sdl_gross) == ("2012-13", -8000, None)
+    assert weeks[-1].as_on == date(2012, 3, 30) and weeks[-1].fy == "2011-12"
+    with pytest.raises(NotMarketBorrowings):
+        parse_market_borrowings("a,b\n1,2\n")
+
+
+def test_market_borrowings_saved_by_week(tmp_path):
+    from indiaopendata.liquidity.sdl import save_borrowings
+
+    folder = tmp_path / "borrowings"
+    folder.mkdir()
+    (folder / "2026-12-25.csv").write_bytes((FIXTURES / "market_borrowings_excerpt.csv").read_bytes())
+    store = Store(tmp_path / "data")
+    first = save_borrowings(folder, store)
+    save_borrowings(folder, store)
+    rows = [
+        json.loads(line) for line in (tmp_path / "data" / "parsed" / "market_borrowings.jsonl").read_text().splitlines()
+    ]
+    assert first["borrowing_weeks"] == len(rows) and rows[-1]["as_on"] == "2026-12-25"
