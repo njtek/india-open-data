@@ -15,6 +15,7 @@ month's lists are read again after six hours, because RBI adds to them; older li
 from __future__ import annotations
 
 import argparse
+import re
 from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
@@ -24,12 +25,12 @@ from indiaopendata.liquidity.http import HttpBackend
 from indiaopendata.liquidity.parse.calendars import parse_fx_swap, parse_gsec_calendar, parse_tbill_calendar
 from indiaopendata.liquidity.parse.cga import NotCgaAccounts, parse_cga_accounts
 from indiaopendata.liquidity.parse.forwards import NotForwardBook, parse_forward_book
-from indiaopendata.liquidity.parse.listing import ListedRelease, parse_listing_items
+from indiaopendata.liquidity.parse.listing import ListedRelease, ListedWssTable, parse_listing_items, parse_wss_listing
 from indiaopendata.liquidity.parse.mmo import NotMoneyMarketOperations, parse_mmo
-from indiaopendata.liquidity.parse.money_map import STOCK, parse_money_table
+from indiaopendata.liquidity.parse.money_map import BALANCE, RESERVE, STOCK, parse_money_table
 from indiaopendata.liquidity.parse.notices import parse_notice
 from indiaopendata.liquidity.parse.outstanding import NotOutstandingList, parse_outstanding
-from indiaopendata.liquidity.parse.release import parse_release, release_text
+from indiaopendata.liquidity.parse.release import parse_release, release_text, wss_table_text
 from indiaopendata.liquidity.parse.sdds import NotReservesTemplate, parse_release_calendar, parse_reserves_template
 from indiaopendata.liquidity.parse.wss import NotWssTable, parse_rbi_balance_sheet, parse_reserve_money
 from indiaopendata.liquidity.sources import (
@@ -38,7 +39,6 @@ from indiaopendata.liquidity.sources import (
     NEW_SITE_FROM,
     NEW_SITE_IDS,
     SDDS_CALENDAR_KNOWN_ID,
-    WSS_FIRST_KNOWN_ID,
     ReleaseKind,
     bulletin_page_url,
     cga_accounts_url,
@@ -47,7 +47,9 @@ from indiaopendata.liquidity.sources import (
     release_api_url,
     sdds_calendar_url,
     sdds_template_url,
+    wss_listing_url,
     wss_page_url,
+    wss_table_api_url,
 )
 from indiaopendata.liquidity.store import Store
 
@@ -177,9 +179,6 @@ def _before_move(release: ListedRelease) -> bool:
     return release.listed_on is not None and release.listed_on < date(2027, 1, 1)
 
 
-WSS_GAP_TO_STOP = 40  # pages in a row with no table: past the newest published page
-
-
 REJECTED = "<title>Request Rejected</title>"  # RBI's firewall page, sent instead of the page asked for
 
 
@@ -188,21 +187,23 @@ def rejected(html: str) -> bool:
     return REJECTED in html[:500]
 
 
-def _turned_away(fetcher: PoliteFetcher, page_id: int, kind: str) -> bool:
-    """A page marked empty whose kept copy is RBI's firewall page: it was never read."""
-    kept = fetcher.latest(wss_page_url(page_id)) if kind == "empty" else None
-    return kept is not None and rejected(kept.text())
+# The three WSS tables read: the forecast's two (RBI's balance sheet, reserve money) and the money stock.
+WSS_TITLES = re.compile(r"liabilities and assets|reserve money\s*:?\s*components|money stock\s*:?\s*components", re.I)
 
 
-def read_wss_page(fetcher: PoliteFetcher, store: Store, page_id: int, max_age_s: float | None = None) -> str:
-    """Fetch one WSS page and keep it if it is one of the two tables used. Returns what it held, or
-    "rejected" when RBI's firewall turned the request away (the kept copy of that is asked for again)."""
-    url = wss_page_url(page_id)
-    if _turned_away(fetcher, page_id, "empty"):
-        max_age_s = 0.0
-    html = fetcher.get(url, max_age_s=max_age_s).text()
-    if rejected(html):
+def read_wss_table(fetcher: PoliteFetcher, store: Store, table: ListedWssTable) -> str:
+    """Fetch one WSS table from the new site and keep what it holds. Returns what it held, or "rejected"
+    when RBI's firewall turned the request away (then nothing is kept, and it is asked for again)."""
+    url = wss_table_api_url(table.slug)
+    kept = fetcher.latest(url)
+    text = fetcher.get(url, max_age_s=0.0 if kept is not None and rejected(kept.text()) else None).text()
+    if rejected(text):
         return "rejected"
+    return save_wss(store, wss_table_text(text), table.nid)
+
+
+def save_wss(store: Store, html: str, page_id: int) -> str:
+    """Keep a WSS table's figures: the full money table, and the forecast's own records of the first two."""
     money = save_money_table(store, html, page_id)
     for kind, parse in (("wss_rbi_balance", parse_rbi_balance_sheet), ("wss_reserve_money", parse_reserve_money)):
         try:
@@ -228,52 +229,65 @@ FEW_TABLES = 20  # fewer fortnights of money stock than this: read them from the
 def fill_money_tables(fetcher: PoliteFetcher, store: Store) -> int:
     """Read the money tables from WSS pages already kept, with no request to RBI. Returns tables read.
     The forecast's own WSS records are left as they are."""
-    read = 0
+    read, slugs = 0, store.wss_slugs()
     for page_id, kind in sorted(store.wss_pages().items()):
-        kept = fetcher.latest(wss_page_url(page_id)) if kind != "empty" else None
+        url = wss_table_api_url(slugs[page_id]) if page_id in slugs else wss_page_url(page_id)
+        kept = fetcher.latest(url) if kind != "empty" else None
         if kept is not None:
-            read += save_money_table(store, kept.text(), page_id)
+            read += save_money_table(store, wss_table_text(kept.text()), page_id)
     return read
 
 
-def crawl_wss(fetcher: PoliteFetcher, store: Store, max_pages: int, oldest: date, forward: bool = True) -> Counter:
-    """Walk WSS page ids: first forward to the newest published page, then back for history.
+WSS_BACK_MONTHS_EMPTY = 3  # going back, stop after this many months in a row with none of the three tables
 
-    Each week's supplement is about 17 pages with consecutive ids, so going back a year costs about
-    900 pages. Pages already read are skipped; the walk stops at `max_pages` and resumes next run.
-    """
-    counts: Counter = Counter()
-    # A page marked empty only because RBI's firewall turned the request away is read again.
-    seen = {i: kind for i, kind in store.wss_pages().items() if not _turned_away(fetcher, i, kind)}
-    new: dict[int, str] = {}
-    newest = max(seen) if seen else WSS_FIRST_KNOWN_ID - 1
-    empty_run, page_id = 0, newest + 1
-    while forward and counts["fetched"] < max_pages and empty_run < WSS_GAP_TO_STOP:
-        kind = read_wss_page(fetcher, store, page_id, max_age_s=DAY_S)  # may not be published yet
-        counts["fetched"] += 1
-        counts[kind] += 1
-        if kind == "rejected":  # RBI is turning requests away: stop, and try again next run
+
+def list_wss_tables(fetcher: PoliteFetcher, month: date, max_age_s: float | None) -> list[ListedWssTable]:
+    """The month's WSS tables that are read here, from the new site's list, newest first."""
+    found: list[ListedWssTable] = []
+    for page in range(1, MAX_LISTING_PAGES + 1):
+        items, pages = parse_wss_listing(fetcher.get(wss_listing_url(month, page), max_age_s=max_age_s).text())
+        found += [t for t in items if WSS_TITLES.search(t.title)]
+        if not items or page >= pages:
             break
-        new[page_id] = kind
-        empty_run = empty_run + 1 if kind == "empty" else 0
-        page_id += 1
-    page_id = (min(seen) if seen else WSS_FIRST_KNOWN_ID) - 1
-    dates = [r.as_on for r in store.reserve_money()]
-    while counts["fetched"] < max_pages and page_id > 0 and (not dates or min(dates) > oldest):
-        if page_id not in seen:
-            kind = read_wss_page(fetcher, store, page_id)
+    return found
+
+
+def crawl_wss(fetcher: PoliteFetcher, store: Store, max_pages: int, today: date, oldest: date | None = None) -> Counter:
+    """WSS tables from the new site's monthly lists. With no `oldest`: this month and last, read again
+    after six hours since RBI adds to them. With `oldest`: from the earliest month held,
+    back towards `oldest`, a few tables a run. Tables already read are skipped; a run stops at `max_pages`
+    tables, or at the first request RBI's firewall turns away, and resumes next run. Going back, the month it
+    stopped in is listed again, and its tables not yet read are read."""
+    counts: Counter = Counter()
+    seen, new, slugs = store.wss_pages(), {}, {}
+    if oldest is None:
+        last = date(today.year, today.month, 1) - timedelta(days=1)
+        todo, max_age = months(last, today), LIST_MAX_AGE_S
+    else:
+        # From the month of the latest of the three tables' earliest dates, so all three go back together.
+        starts = [min(t.as_on for t in found) for k in (BALANCE, RESERVE, STOCK) if (found := store.money_tables(k))]
+        start = max(starts) if starts else today
+        todo, max_age = (months(oldest, start) if start >= oldest else []), None
+    empty_months = 0
+    for month in todo:
+        if counts["fetched"] >= max_pages or counts["rejected"] or empty_months >= WSS_BACK_MONTHS_EMPTY:
+            counts["months_left"] += 1
+            continue
+        tables = list_wss_tables(fetcher, month, max_age)
+        counts["months"] += 1
+        empty_months = empty_months + 1 if oldest is not None and not tables else 0
+        for table in tables:
+            if table.nid in seen or counts["rejected"]:
+                continue
+            if counts["fetched"] >= max_pages:
+                counts["left"] += 1
+                continue
+            kind = read_wss_table(fetcher, store, table)
             counts["fetched"] += 1
             counts[kind] += 1
-            if kind == "rejected":
-                break
-            new[page_id] = kind
-            if kind == "wss_reserve_money":
-                dates = [r.as_on for r in store.reserve_money()]
-        page_id -= 1
-    # Ids past the newest page are not yet published: do not remember them as empty.
-    while new and max(new) > newest and new[max(new)] == "empty":
-        new.pop(max(new))
-    store.mark_wss_pages(new)
+            if kind != "rejected":
+                new[table.nid], slugs[table.nid] = kind, table.slug
+    store.mark_wss_pages(new, slugs)
     return counts
 
 
@@ -420,10 +434,9 @@ def crawl_recent_first(
         older = crawl(fetcher, store, oldest, before, today, backfill_releases)
         counts.update({f"backfill_{k}": v for k, v in older.items()})
     if max_wss_pages:
-        counts.update({f"wss_{k}": v for k, v in crawl_wss(fetcher, store, max_wss_pages, recent).items()})
-        dates = [r.as_on for r in store.reserve_money()]
-        if backfill_wss_pages and dates and min(dates) <= recent + timedelta(days=7) and recent > oldest:
-            older = crawl_wss(fetcher, store, backfill_wss_pages, oldest, forward=False)
+        counts.update({f"wss_{k}": v for k, v in crawl_wss(fetcher, store, max_wss_pages, today).items()})
+        if backfill_wss_pages:
+            older = crawl_wss(fetcher, store, backfill_wss_pages, today, oldest=oldest)
             counts.update({f"backfill_wss_{k}": v for k, v in older.items()})
     return counts
 

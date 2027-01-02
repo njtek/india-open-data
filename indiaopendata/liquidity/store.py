@@ -164,8 +164,15 @@ class Store:
     def wss_pages(self) -> dict[int, str]:
         return {int(r["page_id"]): r["kind"] for r in self._read("wss_seen")}
 
-    def mark_wss_pages(self, pages: dict[int, str]) -> None:
-        self._upsert("wss_seen", "page_id", [{"page_id": k, "kind": v} for k, v in pages.items()])
+    def wss_slugs(self) -> dict[int, str]:
+        """New-site WSS tables: node id to address, so a kept copy can be read again."""
+        return {int(r["page_id"]): r["slug"] for r in self._read("wss_seen") if r.get("slug")}
+
+    def mark_wss_pages(self, pages: dict[int, str], slugs: dict[int, str] | None = None) -> None:
+        rows = [
+            {"page_id": k, "kind": v} | ({"slug": slugs[k]} if slugs and k in slugs else {}) for k, v in pages.items()
+        ]
+        self._upsert("wss_seen", "page_id", rows)
 
     # Which Bulletin pages have been probed for the forward book, and whether each held it.
     def bulletin_pages(self) -> dict[int, str]:

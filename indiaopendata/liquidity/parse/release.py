@@ -61,3 +61,21 @@ def release_from_api(text: str) -> str:
 def release_text(text: str) -> str:
     """A kept release as HTML to parse: old-site pages as they are, new-site API answers laid out alike."""
     return release_from_api(text) if text.lstrip().startswith("{") else text
+
+
+def wss_table_text(text: str) -> str:
+    """A kept WSS table: an old-site page as it is, or a new-site API answer laid out like one, with the
+    table's title above it, which the WSS parsers look for."""
+    if not text.lstrip().startswith("{"):
+        return text
+    data = json.loads(text)
+    sections = data.get("sections") or []
+    body = next((s.get("data") or {} for s in sections if s.get("widget") == "wss_content"), {}).get("body") or ""
+    title = html_lib.escape(" ".join(str(data.get("title") or "").split()))
+    return (
+        '<html><body><table><tr><td class="tableheader"><b>'
+        + title
+        + "</b></td></tr></table>"
+        + str(body)
+        + "</body></html>"
+    )

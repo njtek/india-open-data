@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from indiaopendata.liquidity.crawl import fill_money_tables, read_wss_page
+from indiaopendata.liquidity.crawl import fill_money_tables, save_wss
 from indiaopendata.liquidity.fetch import PoliteFetcher
 from indiaopendata.liquidity.parse.money_map import BALANCE, RESERVE, STOCK, parse_money_table
 from indiaopendata.liquidity.parse.wss import NotWssTable
@@ -77,7 +77,7 @@ def test_tables_are_filled_from_kept_pages_without_asking_rbi(tmp_path, fixture_
     backend = Backend({wss_page_url(i): fixture_html(name) for i, name in names.items()})
     fetcher = PoliteFetcher(backend, tmp_path / "raw", min_interval_s=0, sleep=lambda s: None)
     store = Store(tmp_path)
-    kinds = {i: read_wss_page(fetcher, store, i) for i in names}
+    kinds = {i: save_wss(store, fetcher.get(wss_page_url(i)).text(), i) for i in names}  # kept on the old site
     assert kinds == {1: "wss_rbi_balance", 2: "table", 3: "wss_reserve_money"}
     store.mark_wss_pages(kinds)
     for table in (BALANCE, RESERVE, STOCK):

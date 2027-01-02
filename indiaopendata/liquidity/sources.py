@@ -105,6 +105,35 @@ def release_api_url(slug: str) -> str:
     return f"{API}/{slug}?lang=en"
 
 
+# WSS tables on the new site: one page per table per issue, listed by month with the issues.
+WSS_PARENT = "publications/weekly-statistical-supplement/monthly-issues"
+WSS_SERIES = 40067
+_WSS_SLUG = re.compile(r"^publications/weekly-statistical-supplement/monthly-issues/[a-z0-9-]+/[a-z0-9-]+-(\d+)$")
+
+
+def wss_listing_url(month: date, page: int) -> str:
+    """One page of the new site's WSS list for a month: the issues and each of their tables, newest first."""
+    if page < 1:
+        raise ValueError(f"Pages start at 1, got {page!r}")
+    return (
+        f"{API}/listing/items?page={page}&per_page=100&sort=newest&content_type=weekly_statistical_supplement"
+        f"&parent={WSS_PARENT}&series={WSS_SERIES}&year={month.year}&month={month.month}&lang=en"
+    )
+
+
+def wss_table_id(slug: str) -> int | None:
+    """The node id at the end of a new-site WSS table address (an issue's address has no table part)."""
+    found = _WSS_SLUG.match(slug)
+    return int(found.group(1)) if found else None
+
+
+def wss_table_api_url(slug: str) -> str:
+    """A new-site WSS table, from the content API. Built from its checked address only."""
+    if wss_table_id(slug) is None:
+        raise ValueError(f"Not a WSS table address: {slug!r}")
+    return f"{API}/{slug}?lang=en"
+
+
 WSS_PAGE_URL = BASE + "/WSSView.aspx?Id={page_id}"
 WSS_FIRST_KNOWN_ID = 28749  # Reserve Money table, WSS of October 2, 2026, read on RBI's site
 
